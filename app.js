@@ -2,7 +2,7 @@
 'use strict';
 {
 const $ = id => document.getElementById(id);
-const VERSION = '2.0';
+const VERSION = '2.4';
 
 /* ========== 設定 ========== */
 const DEF = {
@@ -1441,7 +1441,8 @@ async function storage() {
   try {
     const e = await navigator.storage.estimate();
     const mb = x => x > 1e9 ? (x / 1e9).toFixed(1) + 'GB' : Math.round(x / 1e6) + 'MB';
-    $('store').textContent = t('storeUse', {u: mb(e.usage), f: mb(e.quota - e.usage)}) + (persistNG ? t('notPersist') : '');
+    $('ver').textContent = 'v' + VERSION;
+  $('store').textContent = t('storeUse', {u: mb(e.usage), f: mb(e.quota - e.usage)}) + (persistNG ? t('notPersist') : '');
     $('store').title = persistNG ? t('notPersistT') : '';
   } catch { $('store').textContent = ''; }
 }
@@ -1481,6 +1482,17 @@ async function storage() {
 })();
 
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  navigator.serviceWorker.register('sw.js').catch(() => {});
+  const hadCtl = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).then(reg => {
+    reg.update().catch(() => {});
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
+  }).catch(() => {});
+  // 新しい版に切り替わったら:再生中でなければ自動で読み直す。再生中ならお知らせだけ
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadCtl || reloaded) return;
+    if (isPlaying()) { toast(t('updateReady')); return; }
+    reloaded = true; location.reload();
+  });
 }
 }
