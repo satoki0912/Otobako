@@ -51,28 +51,21 @@ input[type=text]:focus,input[type=search]:focus,input[type=number]:focus{outline
 
 <style>
 header{display:flex;align-items:center;gap:12px;padding:10px 16px 8px;flex-wrap:wrap}
-.logo{display:flex;align-items:center;gap:10px;font-weight:600;font-size:14px}
-.logo i{width:24px;height:24px;border-radius:6px;background:linear-gradient(135deg,#ff8a3d,#e6457a);display:grid;place-items:center;color:#fff}
+.status{display:flex;align-items:center;gap:10px;padding:6px 12px;border-top:1px solid var(--line);font-size:13px;color:var(--sub);white-space:nowrap;overflow:hidden}
+.logo{display:flex;align-items:center;gap:6px;font-weight:700;color:var(--ink)}
+.logo i{width:20px;height:20px;border-radius:6px;background:linear-gradient(135deg,#ff8a3d,#e6457a);display:grid;place-items:center;color:#fff}
 .logo i svg{width:14px;height:14px}
 header .sp{flex:1}
 #drop{position:fixed;inset:0;background:color-mix(in srgb,var(--acc) 14%,transparent);border:2px dashed var(--acc);border-radius:8px;display:none;place-items:center;font-size:20px;font-weight:600;z-index:50}
 #drop.on{display:grid}
-#prog{height:3px;margin:0 16px;border-radius:2px;background:var(--acc);width:0;transition:width .2s}
+#prog{height:3px;border-radius:2px;background:var(--acc);width:0;transition:width .2s;margin:-6px 0 0}
 </style>
-<header>
-  <div class="logo"><i data-ic="note"></i>おとばこ</div>
-  <span class="muted" id="store">保存領域を確認中…</span>
-  <span class="sp"></span>
-  <button class="pri" id="bFiles"><span data-ic="add"></span><span class="ll">ファイルを取り込む</span><span class="ls">取り込む</span></button>
-  <button id="bDir"><span data-ic="folder"></span><span class="ll">フォルダごと取り込む</span><span class="ls">フォルダ</span></button>
-  <input type="file" id="fFiles" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.oga,.opus,.flac,.webm" multiple hidden>
-  <input type="file" id="fDir" webkitdirectory multiple hidden>
-</header>
-<div id="prog"></div>
+<input type="file" id="fFiles" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.oga,.opus,.flac,.webm" multiple hidden>
+<input type="file" id="fDir" webkitdirectory multiple hidden>
 <div id="drop">ここに音声ファイルをドロップ</div>
 
 <style>
-main{flex:1;display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:8px;padding:4px 12px 8px;overflow:hidden}
+main{flex:1;display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:8px;padding:10px 12px 8px;overflow:hidden}
 main>section{background:var(--layer);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden}
 .tabs{display:none}
 @media (max-width:820px){main{grid-template-columns:minmax(0,1fr)}main>section{display:none}main>section.show{display:flex}.tabs{display:flex;gap:4px;padding:0 12px 4px}.tabs button{border:0;background:transparent;position:relative}.tabs button:hover{background:var(--hover)}.tabs button.on{font-weight:600}.tabs button.on::after{content:"";position:absolute;left:50%;bottom:0;width:16px;height:3px;margin-left:-8px;border-radius:2px;background:var(--acc)}}
@@ -106,8 +99,13 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--acc);margin:0}
 <main>
   <section id="sLib">
     <div class="bar">
-      <h2>ライブラリ <span class="muted" id="libCount"></span>
-        <span class="seg" id="libSeg"><button data-v="songs" class="on">曲</button><button data-v="sk">スケーター</button></span></h2>
+      <div class="row lbtop">
+        <span class="seg" id="libSeg"><button data-v="songs" class="on">曲</button><button data-v="sk">スケーター</button></span>
+        <span style="flex:1"></span>
+        <button class="pri" id="bFiles" title="音声ファイルを選んで取り込む(Googleドライブ・USBメモリも可)"><span data-ic="add"></span>ファイル</button>
+        <button id="bDir" title="フォルダごと取り込む(フォルダ名が分類になります)"><span data-ic="folder"></span>フォルダ</button>
+      </div>
+      <div id="prog"></div>
       <div id="barSongs" style="display:flex;flex-direction:column;gap:8px">
         <div class="row">
           <input type="search" id="q" placeholder="曲名で検索" style="flex:2 1 140px">
@@ -158,6 +156,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--acc);margin:0}
     </style>
     <div class="list" id="libList"></div>
     <div class="list" id="skList" style="display:none"></div>
+    <div class="status"><span class="logo"><i data-ic="note"></i>おとばこ</span><span id="libCount"></span><span id="store" style="margin-left:auto"></span></div>
   </section>
 
   <section id="sPl" class="show">
@@ -181,10 +180,11 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--acc);margin:0}
       </style>
       <div class="calc">
         <div class="rnd">
-          <span>この巡でスケーターに流す曲</span>
+          <span>この巡</span>
           <span class="seg" id="progSeg"><button data-p="FP" class="on">FP</button><button data-p="SP">SP</button></span>
           <span id="rndN" title="最後まで流れて先頭に戻るたびに FP と SP が入れ替わります。SP未登録の人は FP を流します。">第1巡</span>
-          <button id="bRndReset" class="ghost" style="min-height:28px;padding:2px 8px">1巡目に戻す</button>
+          <button id="bRndReset" class="ghost" style="min-height:28px;padding:2px 8px">1巡目へ</button>
+          <span class="vsep"></span><span>巡回 1〜</span><span class="stpw"><button class="stp" id="cyMinus" aria-label="1つ減らす">−</button><b id="cyVal">全部</b><button class="stp" id="cyPlus" aria-label="1つ増やす">+</button></span><span>番目</span><button id="cyAll" class="ghost" style="min-height:40px;padding:2px 8px">全部</button>
         </div>
         <div class="ln"><span>1番目から</span><span class="stpw"><button class="stp" id="uMinus" aria-label="1つ減らす">−</button><input type="number" id="upto" min="1" value="1" inputmode="numeric"><button class="stp" id="uPlus" aria-label="1つ増やす">+</button></span><span>番目までの合計</span><b id="cTot">0:00</b><span class="muted" id="cGap"></span></div>
         <div class="ln muted"><span id="cNow"></span><span id="cAll" style="margin-left:auto"></span></div>
@@ -258,6 +258,7 @@ input[type=range]{flex:1;accent-color:var(--acc);height:20px}
     <button id="bNext" title="次へ(スキップ)" data-ic="next"></button>
     <button id="bRep" title="リピート" data-ic="repeat"></button>
     <div class="gap" title="曲が終わってから次を流すまでの秒数"><span>曲間</span><button id="gMinus" aria-label="曲間を短く">−</button><b id="gVal">1秒</b><button id="gPlus" aria-label="曲間を長く">+</button></div>
+    <div class="gap" title="この時間を過ぎたら、音を小さくして次の曲へ進みます(オフで最後まで流す)"><span>時間で次へ</span><button id="lMinus" aria-label="短く">−</button><b id="lVal">オフ</b><button id="lPlus" aria-label="長く">+</button></div>
   </div>
   <div class="vol"><span data-ic="vol" title="音量" style="display:flex"></span><input type="range" id="vol" min="0" max="1" step="0.01" value="0.9" aria-label="音量"></div>
   <div class="seek"><span id="tCur">0:00</span><input type="range" id="seek" min="0" max="1000" value="0" aria-label="再生位置"><span id="tDur">0:00</span></div>
@@ -378,6 +379,48 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 }
 @media (max-width:640px){ .gap{margin-left:0;border-left:0;padding-left:0} }
 </style>
+<style>
+/* ===== 文字を大きく(老眼対応) ===== */
+body{font-size:17px}
+button{font-size:16px}
+input[type=text],input[type=search],input[type=number],select{font-size:17px}
+.muted{font-size:15px}
+.t{font-size:17px}
+.dur,.cum{font-size:15px}
+.dur small{font-size:12px;color:var(--sub);margin-left:2px}
+.pm .sub{font-size:15px}
+.chip{font-size:14px}
+.pg{font-size:13px;padding:1px 8px}
+.club{font-size:13px}
+.num{font-size:18px}
+.gt{font-size:17px}
+.skn{font-size:18px}
+.skp{font-size:15px}
+.skf label{font-size:14px}
+.seg button{font-size:17px}
+.calc{font-size:16px}
+.calc b{font-size:30px}
+.calc #cyVal{font-size:20px;color:var(--ink);min-width:3.4em;text-align:center}
+.calc .ln.muted{font-size:15px}
+.np .t{font-size:21px}
+#npS{font-size:16px}
+.gap{font-size:15px}
+.gap b{font-size:19px}
+.seek{font-size:16px}
+.tabs button{font-size:18px}
+.empty{font-size:17px}
+.lbtop{flex-wrap:nowrap!important}
+.lbtop button{flex:none}
+.vsep{width:1px;align-self:stretch;background:var(--line);margin:0 4px}
+#cyVal{font-size:20px;min-width:3.2em;text-align:center}
+.cycline{margin:6px 0 8px;padding:4px 10px;border-top:3px solid var(--sp);color:var(--sp);font-weight:700;font-size:15px;text-align:center}
+.pi.offc{opacity:.5;background:repeating-linear-gradient(135deg,var(--row1) 0 10px,var(--row2) 10px 20px)!important}
+footer{grid-template-columns:minmax(0,1fr) auto minmax(0,.6fr)}
+.gap{margin-left:6px;padding-left:10px}
+@media (max-width:1250px){ .vol input{max-width:110px} }
+@media (max-width:820px){ .status #store{display:none} footer{grid-template-columns:minmax(0,1fr)!important} .ctl{justify-content:center} .calc .ln{font-size:16px} .gap{margin-left:0;padding-left:8px} }
+@media (max-width:1100px) and (min-width:821px){ footer{grid-template-columns:minmax(0,1fr) auto} .vol{display:none} }
+</style>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -454,7 +497,10 @@ const sel = new Set(), skSel = new Set(), openSk = new Set();
 let collapsed = new Set();
 let queue = [], qi = -1, ctx = null;
 let shuffle = false, repeat = 0, order = [];
-let gap = 1, gapT = null;
+let gap = 1, gapT = null, limit = 0, limitHit = false;
+const LIMITS = [0, 15, 30, 45, 60, 75, 90, 105, 120, 150, 180, 210, 240, 300];
+const effDur = d => limit && d > limit ? limit : d;
+const cycleEnd = p => p ? (p.cycle && p.cycle < p.ids.length ? p.cycle : p.ids.length) : queue.length;
 let curUrl = null, libView = 'songs';
 const au = $('au');
 const byId = id => tracks.find(t => t.id === id);
@@ -794,7 +840,7 @@ $('skList').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target
 
 /* ---------- プレイリスト ---------- */
 async function newPl(name) {
-  const p = {id: uid(), name, ids: [], prog: 'FP', round: 1};
+  const p = {id: uid(), name, ids: [], prog: 'FP', round: 1, cycle: 0};
   pls.push(p); curPl = p.id; await put('playlists', p); await put('kv', curPl, 'curPl');
   return p;
 }
@@ -825,6 +871,15 @@ $('progSeg').onclick = async e => {
   p.prog = b.dataset.p; await put('playlists', p); renderPl(); updateNp();
   toast(`この巡はスケーターの${p.prog}を流します`);
 };
+async function setCycle(v) {
+  const p = curP(); if (!p || !p.ids.length) return;
+  p.cycle = v >= p.ids.length || v <= 0 ? 0 : v;
+  uptoAuto = true; await put('playlists', p); if (shuffle && ctxPl() === p.id) makeOrder(); renderPl();
+  toast(p.cycle ? `1〜${p.cycle}番目を巡回します` : '全部を巡回します');
+}
+$('cyMinus').onclick = () => { const p = curP(); if (p) setCycle(Math.max(1, cycleEnd(p) - 1)); };
+$('cyPlus').onclick = () => { const p = curP(); if (p) setCycle(cycleEnd(p) + 1); };
+$('cyAll').onclick = () => setCycle(0);
 $('bRndReset').onclick = async () => {
   const p = curP(); if (!p) return;
   p.prog = 'FP'; p.round = 1; await put('playlists', p); renderPl(); updateNp(); toast('1巡目(FP)に戻しました');
@@ -834,7 +889,8 @@ async function nextRound(p) {
   await put('playlists', p);
   toast(`第${p.round}巡:スケーターは${p.prog}を流します`);
 }
-const entryDur = (e, plId) => byId(resolve(e, plId))?.dur || 0;
+const rawDur = (e, plId) => byId(resolve(e, plId))?.dur || 0;
+const entryDur = (e, plId) => effDur(rawDur(e, plId));
 function plDur(p, from, to) { let s = 0; for (let i = from; i <= to && i < p.ids.length; i++) s += entryDur(p.ids[i], p.id); return s; }
 function entryHtml(e, plId) {
   if (isSk(e)) {
@@ -861,16 +917,19 @@ function renderPl() {
     renderCalc(); return;
   }
   $('upto').max = p.ids.length;
-  if (uptoAuto || +$('upto').value > p.ids.length) $('upto').value = p.ids.length;
+  const ce = cycleEnd(p);
+  if (uptoAuto || +$('upto').value > p.ids.length) $('upto').value = ce;
+  $('cyVal').textContent = p.cycle && p.cycle < p.ids.length ? p.cycle : `全${p.ids.length}`;
   let cum = 0;
   const playing = ctxPl() === p.id ? qi : -1;
   $('plList').innerHTML = p.ids.map((e, i) => {
     const d = entryDur(e, p.id); cum += d + (i ? gap : 0);
-    return `<div class="it pi${isSk(e) ? ' isk' : ''}${i === playing ? ' now' : ''}" data-i="${i}">
+    const rd = rawDur(e, p.id);
+    return `${i === ce && ce < p.ids.length ? '<div class="cycline">ここまでを巡回 ↑ ・ 下は巡回しません</div>' : ''}<div class="it pi${isSk(e) ? ' isk' : ''}${i === playing ? ' now' : ''}${i >= ce ? ' offc' : ''}" data-i="${i}">
       <span class="hd" title="ドラッグで並び替え">${ic('grip')}</span>
       <span class="num" title="ここまでの合計時間を表示">${i + 1}</span>
       ${entryHtml(e, p.id)}
-      <span class="dur">${d ? fmt(d) : '—'}</span>
+      <span class="dur">${d ? fmt(d) : '—'}${rd > d ? `<small title="元の長さ">/${fmt(rd)}</small>` : ''}</span>
       <span class="cum" title="1番目からこの曲の終わりまで(曲間込み)">計 ${fmt(cum)}</span>
       <span class="mini"><button class="up" title="上へ">${ic('up')}</button><button class="dn" title="下へ">${ic('down')}</button><button class="rm" title="プレイリストから外す">${ic('x')}</button></span>
     </div>`;
@@ -882,7 +941,6 @@ function markUpto() {
   document.querySelectorAll('#plList .pi').forEach(r => {
     const i = +r.dataset.i;
     r.classList.toggle('mark', i === n - 1);
-    r.classList.toggle('out', i > n - 1);
   });
 }
 const gapTxt = g => (Number.isInteger(g) ? g : g.toFixed(1)) + '秒';
@@ -891,11 +949,12 @@ function renderCalc() {
   if (!p || !p.ids.length) { $('cTot').textContent = '0:00'; $('cNow').textContent = ''; $('cAll').textContent = ''; $('cGap').textContent = ''; return; }
   const n = Math.max(1, Math.min(p.ids.length, +$('upto').value || 1));
   $('cTot').textContent = fmt(plDur(p, 0, n - 1) + gap * (n - 1));
-  $('cGap').textContent = gap ? `(曲間${gapTxt(gap)}込み)` : '';
-  $('cAll').textContent = `プレイリスト全体:${p.ids.length}件・${fmt(plDur(p, 0, p.ids.length - 1) + gap * (p.ids.length - 1))}`;
+  $('cGap').textContent = [gap ? `曲間${gapTxt(gap)}` : '', limit ? `${fmt(limit)}で次へ` : ''].filter(Boolean).join('・') + (gap || limit ? 'を含む' : '');
+  const ce = cycleEnd(p);
+  $('cAll').textContent = `1巡:${ce}件・${fmt(plDur(p, 0, ce - 1) + gap * (ce - 1))}` + (ce < p.ids.length ? `(全体${p.ids.length}件)` : '');
   const playing = ctxPl() === p.id && qi >= 0;
   if (playing && qi <= n - 1 && !shuffle) {
-    const cur = gapT ? 0 : Math.max(0, (au.duration || entryDur(queue[qi], p.id)) - au.currentTime);
+    const cur = gapT ? 0 : Math.max(0, (au.duration ? effDur(au.duration) : entryDur(queue[qi], p.id)) - au.currentTime);
     const rest = cur + plDur(p, qi + 1, n - 1) + gap * (n - 1 - qi);
     $('cNow').textContent = `${n}番目の終わりまで あと ${fmt(rest)}・${au.paused && !gapT ? '再生すると' : ''}${clock(new Date(Date.now() + rest * 1000))}ごろ終了`;
   } else if (playing && shuffle) {
@@ -1000,7 +1059,8 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && drag?.on) finishDra
 
 /* ---------- 再生 ---------- */
 function makeOrder() {
-  order = queue.map((_, i) => i).filter(i => i !== qi);
+  const lim = ctx?.type === 'pl' ? cycleEnd(pls.find(x => x.id === ctx.id)) : queue.length;
+  order = queue.map((_, i) => i).filter(i => i !== qi && i < lim);
   for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
 }
 function startQueue(ids, i, c) {
@@ -1021,6 +1081,7 @@ function syncQueue() {
 }
 let loadSeq = 0, wantPlay = false, lastPos = 0, recov = 0, fails = 0;
 function setSrc(blob, pos, autoplay) {
+  limitHit = false; if (fading) { clearInterval(fading); fading = null; au.volume = +$('vol').value; }
   const old = curUrl;
   curUrl = URL.createObjectURL(blob);
   au.src = curUrl;
@@ -1114,7 +1175,7 @@ async function next(auto) {
   if (auto && repeat === 2) { au.currentTime = 0; playSafe(); return; }
   const p = ctx?.type === 'pl' ? pls.find(x => x.id === ctx.id) : null;
   if (shuffle) {
-    while (order.length && order[0] >= queue.length) order.shift();
+    while (order.length && order[0] >= cycleEnd(p)) order.shift();
     if (!order.length) {
       if (p) await nextRound(p);
       if (repeat !== 1 && auto) { stopEnd(); return; }
@@ -1122,7 +1183,8 @@ async function next(auto) {
     }
     playAt(order.shift()); return;
   }
-  if (qi + 1 < queue.length) { playAt(qi + 1); return; }
+  const end = p && qi < cycleEnd(p) ? cycleEnd(p) : queue.length;
+  if (qi + 1 < end) { playAt(qi + 1); return; }
   // 最後まで来た → 次の巡へ
   if (p) await nextRound(p);
   if (repeat === 1 || !auto) playAt(0);
@@ -1158,16 +1220,28 @@ $('bShuf').onclick = () => { shuffle = !shuffle; $('bShuf').classList.toggle('on
 const repIcons = [ic('repeat'), ic('repeat'), ic('repeat1')], repTitles = ['リピートなし', '全体をリピート(巡を続ける)', '1曲リピート'];
 const setRep = () => { $('bRep').innerHTML = repIcons[repeat]; $('bRep').classList.toggle('on', repeat > 0); $('bRep').title = repTitles[repeat]; };
 $('bRep').onclick = () => { repeat = (repeat + 1) % 3; setRep(); toast(repTitles[repeat]); put('kv', repeat, 'repeat'); };
-au.onended = () => {
+function onEnded() {
   cancelGap();
   if (gap <= 0) { next(true); return; }
   gapT = setTimeout(() => { gapT = null; next(true); }, gap * 1000);
   updateNp(); renderCalc();
-};
+}
+au.onended = onEnded;
+let fading = null;
+function limitReached() {
+  limitHit = true;
+  const v0 = +$('vol').value; let k = 0;
+  clearInterval(fading);
+  fading = setInterval(() => {
+    k++; au.volume = Math.max(0, v0 * (1 - k / 12));
+    if (k >= 12) { clearInterval(fading); fading = null; au.pause(); au.volume = v0; onEnded(); }
+  }, 70);
+}
 au.onplay = () => { $('bPP').innerHTML = ic('pause'); renderCalc(); };
 au.onpause = () => { $('bPP').innerHTML = ic('play'); renderCalc(); };
 let seeking = false;
 au.ontimeupdate = () => {
+  if (limit && !limitHit && !fading && !au.paused && au.currentTime >= limit) limitReached();
   if (au.currentTime > 0 && !au.seeking) lastPos = au.currentTime;
   $('tCur').textContent = fmt(au.currentTime);
   $('tDur').textContent = fmt(au.duration);
@@ -1175,12 +1249,16 @@ au.ontimeupdate = () => {
 };
 setInterval(() => { if (!au.paused) renderCalc(); }, 1000);
 $('seek').oninput = () => { seeking = true; fill($('seek')); $('tCur').textContent = fmt($('seek').value / 1000 * (au.duration || 0)); };
-$('seek').onchange = () => { if (au.duration) au.currentTime = $('seek').value / 1000 * au.duration; seeking = false; renderCalc(); };
+$('seek').onchange = () => { if (au.duration) au.currentTime = $('seek').value / 1000 * au.duration; if (au.currentTime < limit) limitHit = false; seeking = false; renderCalc(); };
 $('vol').oninput = () => { fill($('vol')); au.volume = +$('vol').value; put('kv', au.volume, 'vol'); };
 const setGap = g => {
   gap = Math.max(0, Math.min(30, Math.round(g * 2) / 2));
   $('gVal').textContent = gapTxt(gap); put('kv', gap, 'gap'); renderPl();
 };
+const limTxt = l => l ? fmt(l) : 'オフ';
+const setLimit = l => { limit = l; $('lVal').textContent = limTxt(limit); put('kv', limit, 'limit'); if (au.currentTime < limit) limitHit = false; renderPl(); };
+$('lMinus').onclick = () => setLimit(LIMITS[Math.max(0, LIMITS.indexOf(limit) - 1)] ?? 0);
+$('lPlus').onclick = () => setLimit(LIMITS[Math.min(LIMITS.length - 1, LIMITS.indexOf(limit) + 1)]);
 $('gMinus').onclick = () => setGap(gap - 0.5);
 $('gPlus').onclick = () => setGap(gap + 0.5);
 if ('mediaSession' in navigator) {
@@ -1205,11 +1283,11 @@ let toastEl;
 function toast(msg) {
   if (!toastEl) {
     toastEl = document.createElement('div');
-    toastEl.style.cssText = 'position:fixed;left:50%;bottom:150px;transform:translateX(-50%);background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.22);padding:10px 16px;border-radius:8px;z-index:60;max-width:90vw;transition:opacity .3s;pointer-events:none';
+    toastEl.style.cssText = 'position:fixed;left:50%;top:10px;transform:translateX(-50%);font-size:16px;background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.22);padding:10px 16px;border-radius:8px;z-index:60;max-width:90vw;transition:opacity .3s;pointer-events:none';
     document.body.appendChild(toastEl);
   }
   toastEl.textContent = msg; toastEl.style.opacity = 1;
-  clearTimeout(toastEl.t); toastEl.t = setTimeout(() => toastEl.style.opacity = 0, 2600);
+  clearTimeout(toastEl.t); toastEl.t = setTimeout(() => toastEl.style.opacity = 0, 2200);
 }
 let persistNG = false;
 async function storage() {
@@ -1228,13 +1306,14 @@ async function storage() {
   tracks = await getAll('tracks'); sortTracks();
   skaters = (await getAll('skaters')).map(s => ({club: '', songs: [], fp: null, sp: null, ...s}));
   skaters.sort((a, b) => jaSort(a.club || '￿', b.club || '￿') || jaSort(a.name, b.name));
-  pls = (await getAll('playlists')).map(p => ({prog: 'FP', round: 1, ...p}));
+  pls = (await getAll('playlists')).map(p => ({prog: 'FP', round: 1, cycle: 0, ...p}));
   curPl = await getOne('kv', 'curPl');
   if (!pls.find(p => p.id === curPl)) curPl = pls[0]?.id || null;
   collapsed = new Set((await getOne('kv', 'collapsed')) || []);
   libView = (await getOne('kv', 'libView')) || 'songs'; showLibView();
   const v = await getOne('kv', 'vol'); if (v != null) { au.volume = v; $('vol').value = v; }
   fill($('vol')); fill($('seek'));
+  const lm = await getOne('kv', 'limit'); limit = LIMITS.includes(lm) ? lm : 0; $('lVal').textContent = limTxt(limit);
   const g = await getOne('kv', 'gap'); gap = g != null ? g : 1; $('gVal').textContent = gapTxt(gap);
   shuffle = !!(await getOne('kv', 'shuffle')); $('bShuf').classList.toggle('on', shuffle);
   repeat = (await getOne('kv', 'repeat')) || 0; setRep();
