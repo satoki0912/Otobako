@@ -743,6 +743,27 @@ html[data-skin=ios] .calc{background:light-dark(rgba(255,255,255,.6),rgba(255,25
 html[data-skin=ios] .status{background:transparent}
 html[data-skin=ios] .art{box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 6px 18px color-mix(in srgb,var(--acc) 30%,rgba(0,0,0,.2))}
 html[data-skin=ios] ::-webkit-scrollbar-thumb{background-color:light-dark(rgba(0,0,0,.18),rgba(255,255,255,.2))}
+
+/* 見切れた文字を流して表示 */
+.mqon{text-overflow:clip!important}
+.mq{display:inline-block;white-space:nowrap;will-change:transform;animation:mq var(--mqt,8s) ease-in-out infinite alternate}
+.mq.hov{animation-play-state:paused}
+.it:hover .mq.hov,.sk:hover .mq.hov,.sks:hover .mq.hov{animation-play-state:running}
+@keyframes mq{0%,18%{transform:translateX(0)}82%,100%{transform:translateX(var(--mqd))}}
+@media (prefers-reduced-motion:reduce){.mq{animation:none!important}.mqon{text-overflow:ellipsis!important}}
+#bLibOpen svg{width:22px;height:22px}
+
+/* 窓が狭いときの再生バーとステータス行 */
+@media (max-width:1250px) and (min-width:821px){
+  footer{grid-template-columns:minmax(0,1fr) auto!important}
+  .vol{display:none}
+  .ctl{flex-wrap:wrap;max-width:520px;row-gap:4px}
+  .ctl .gap{order:2;margin-left:0;padding-left:0;border-left:0}
+  .ctl .gap+.gap{margin-left:12px;padding-left:12px;border-left:1px solid var(--line)}
+}
+.status>*{flex:none}
+.status #libCount{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:0 1 auto}
+.status #store{flex:1 1 0;min-width:0;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -808,7 +829,7 @@ html[data-skin=ios] ::-webkit-scrollbar-thumb{background-color:light-dark(rgba(0
   <section id="sPl" class="show">
     <div class="bar">
       <div class="row plbar">
-        <button id="bLibOpen" data-t-title="libOpenT"><span data-ic="lib"></span><span class="ll" data-t="library"></span></button>
+        <button id="bLibOpen" class="ic" data-t-title="libOpenT" data-t-aria="libOpenT" data-ic="lib"></button>
         <select id="plSel" data-t-aria="choosePl" style="flex:1 1 140px"></select>
         <span class="bgrp" role="group">
           <button id="bNew" class="ic" data-t-title="newPlT" data-t-aria="newPlT" data-ic="add"></button>

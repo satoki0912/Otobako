@@ -9,7 +9,7 @@ const DEF = {
   autoNext: true, fadeIn: false, fadeInSec: 1.5, fadeOut: true, fadeOutSec: 2, seekSec: 10,
   trackVol: false, silence: true,
   eqOn: true, eq: [0, 0, 0, 0, 0],
-  nextBig: true, speak: false, clock: true,
+  nextBig: true, speak: false, clock: true, marquee: true,
   skin: 'win', mode: 'auto', accent: 'blue', fs: 'm', den: 'normal', btn: 'l', libShow: 'both',
   keys: null, lang: 'ja'
 };
@@ -448,7 +448,7 @@ function renderLib() {
       </div>`;
     }).join('');
   }
-  $('selN').textContent = sel.size ? t('selSongs', {n: sel.size}) : ''; updSelBar();
+  $('selN').textContent = sel.size ? t('selSongs', {n: sel.size}) : ''; updSelBar(); marquee();
   $('selAll').checked = v.length > 0 && v.every(x => sel.has(x.id));
 }
 $('q').oninput = renderLib;
@@ -599,7 +599,7 @@ function renderSk() {
     </div>`;
   }).join('') : `<div class="empty">${skaters.length ? t('noMatchSk') : t('emptySk')}</div>`;
   $('skAll').checked = v.length > 0 && v.every(s => skSel.has(s.id));
-  $('skSelN').textContent = skSel.size ? t('selSk', {n: skSel.size}) : ''; updSelBar();
+  $('skSelN').textContent = skSel.size ? t('selSk', {n: skSel.size}) : ''; updSelBar(); marquee();
 }
 $('skQ').oninput = renderSk;
 $('skClub').onchange = renderSk;
@@ -754,7 +754,7 @@ function renderPl() {
       <span class="mini"><button class="up" title="${t('moveUp')}">${ic('up')}</button><button class="dn" title="${t('moveDown')}">${ic('down')}</button><button class="rm" title="${t('removeFromPl')}">${ic('x')}</button></span>
     </div>`;
   }).join('');
-  renderCalc(); markUpto(); updNextBar();
+  renderCalc(); markUpto(); updNextBar(); marquee();
 }
 function markUpto() {
   const n = +$('upto').value;
@@ -976,7 +976,7 @@ function updateNp() {
     $('npS').innerHTML = `${wait}<em>${tr ? esc(tr.cat) : ''} ・ ${pos}</em>`;
     document.title = `${tr ? tr.title : ''} - ${t('appName')}`;
   }
-  updNextBar();
+  updNextBar(); marquee();
 }
 $('bNpEd').onclick = () => {
   const tid = nowTid(), tr = byId(tid); if (!tr) return;
@@ -1157,7 +1157,32 @@ function updNextBar() {
   }
   const lab = gapT ? t('nextSoon') : t('nextLabel');
   bar.innerHTML = `<span class="nlab">${lab}${ic('right')}</span><span class="nmain">${main}</span><span class="nsub">${sub}</span>${n.wrap && ctxPl() ? `<span class="nr">${t('roundN', {n: n.round})}</span>` : ''}${!S.autoNext ? `<span class="nr">${t('manualStart')}</span>` : ''}`;
+  marquee();
 }
+
+/* ========== 見切れた文字を流して表示 ========== */
+const MQ_SEL = '#libList .tt .t, #skList .skn, #skList .skp em, #skList .sks .t, #plList .pm .t, #plList .pm .sub em, #npT, #npS em, #nextBar .nmain b, #nextBar .nsub em';
+const MQ_AUTO = '#npT, #npS em, #nextBar .nmain b, #nextBar .nsub em';
+let mqT = null;
+function marquee() {
+  cancelAnimationFrame(mqT);
+  mqT = requestAnimationFrame(() => {
+    for (const el of document.querySelectorAll(MQ_SEL)) {
+      const old = el.firstElementChild;
+      if (old && old.classList.contains('mq') && el.childElementCount === 1) { old.replaceWith(...old.childNodes); }
+      el.classList.remove('mqon');
+      if (!S.marquee || el.closest('.dghost')) continue;
+      const over = el.scrollWidth - el.clientWidth;
+      if (over <= 3) continue;
+      const w = document.createElement('span'); w.className = 'mq';
+      if (!el.matches(MQ_AUTO) && !el.closest('.now')) w.classList.add('hov');
+      w.append(...el.childNodes); el.appendChild(w); el.classList.add('mqon');
+      w.style.setProperty('--mqd', `-${over + 6}px`);
+      w.style.setProperty('--mqt', `${Math.max(5, over / 28 + 3).toFixed(1)}s`);
+    }
+  });
+}
+addEventListener('resize', marquee);
 
 /* ========== 時計 ========== */
 const LOCALE = {ja: 'ja-JP', en: 'en-US', ko: 'ko-KR', zht: 'zh-TW', zhs: 'zh-CN'};
@@ -1220,7 +1245,8 @@ const SET = [
     {k: 'den', type: 'seg', opts: ['compact', 'normal', 'comfy']},
     {k: 'btn', type: 'seg', opts: ['l', 's']},
     {k: 'libShow', type: 'seg', opts: ['both', 'pl']},
-    {k: 'clock', type: 'sw'}]},
+    {k: 'clock', type: 'sw'},
+    {k: 'marquee', type: 'sw'}]},
   {id: 'keys', icon: 'key', items: [{type: 'keys'}]},
   {id: 'lang', icon: 'globe', items: [{k: 'lang', type: 'seg', opts: ['ja', 'en', 'ko', 'zht', 'zhs']}]},
   {id: 'about', icon: 'info', items: [{type: 'about'}]}
@@ -1291,6 +1317,7 @@ function setVal(k, v) {
   if (k === 'trackVol') { applyTrackGain(); renderLib(); }
   if (k === 'silence') { renderAll(); if (v) scanSilence(); }
   if (k === 'nextBig') updNextBar();
+  if (k === 'marquee') marquee();
   if (k === 'autoNext') updNextBar();
   if (k === 'speak' && v && 'speechSynthesis' in window) speechSynthesis.getVoices();
   renderSetBody();
