@@ -1,5 +1,5 @@
 // おとばこ:オフライン用サービスワーカー
-const CACHE = 'otobako-v9';
+const CACHE = 'otobako-v11';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
