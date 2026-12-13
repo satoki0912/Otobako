@@ -11,7 +11,7 @@ ja: {
   playFromTop: '最初から再生', progT: 'この巡でスケーターに流す曲', roundT: '最後まで流れて先頭に戻るたびに FP と SP が入れ替わります。SP未登録の人は FP を流します。',
   details: '詳細', detT: '巡回範囲や合計時間の設定を開く', roundReset: '1巡目へ戻す', cycleFrom: '巡回 1〜', cycleTo: '番目', uptoFrom: '1番目から', uptoTo: '番目までの合計',
   editTitle: '曲名を編集', shuffle: 'シャッフル', prevT: '前へ', playPause: '再生/一時停止', nextT: '次へ(スキップ)', gap: '曲間', gapT: '曲が終わってから次を流すまでの秒数',
-  limit: '時間で次へ', limitT: 'この時間を過ぎたら次の曲へ進みます(オフで最後まで流す)', volume: '音量', position: '再生位置', dropHere: 'ここに音声ファイルをドロップ',
+  limit: '曲切り', limitT: '曲切り:この時間で曲を切って次の曲へ進みます(オフで最後まで流す)', volume: '音量', position: '再生位置', dropHere: 'ここに音声ファイルをドロップ',
   secN: '{n}秒', off: 'オフ', uncat: '未分類', noAudio: '音声ファイルが見つかりませんでした', saveFail: '保存できませんでした(空き容量を確認してください)',
   imported: '{n}曲を取り込みました', importedSkip: '({n}曲は取り込み済み)', renamed: '曲名を「{v}」にしました',
   scanRunning: '無音を確認中…(残り{n}曲)', scanFound: '無音が見つかった曲:{n}曲',
@@ -34,7 +34,7 @@ ja: {
   noPl: 'プレイリストがありません', roundN: '第{n}巡', emptyPl: 'ライブラリの「曲」や「スケーター」から追加してください', noPlYet: '「新規」でプレイリストを作るか、ライブラリから追加してください',
   allN: '全{n}', cycleLine: 'ここまでを巡回 ↑ ・ 下は巡回しません', dragTitle: 'ドラッグで並び替え', numTitle: 'ここまでの合計時間を表示', origLen: '元の長さ',
   cumTitle: '1番目からこの曲の終わりまで(曲間込み)', cum: '計 {d}', moveUp: '上へ', moveDown: '下へ', removeFromPl: 'プレイリストから外す',
-  gapN: '曲間{g}', limitN: '{l}で次へ', including: '{x}を含む', oneRound: '1巡:{n}件・{d}', ofAll: '(全体{n}件)',
+  gapN: '曲間{g}', limitN: '曲切り{l}', including: '{x}を含む', oneRound: '1巡:{n}件・{d}', ofAll: '(全体{n}件)',
   nowRest: '{n}番目の終わりまで あと {r}・{w}{e}ごろ終了', ifPlay: '再生すると', sumPlaying: '{n}番目まで あと {r} → {e}ごろ終了',
   shuffleNoCalc: 'シャッフル中は残り時間を計算しません', shuffling: 'シャッフル中', fromTop: '今から最初から再生すると {e}ごろ{n}番目が終了',
   sumIdle: '{n}番目まで {d} ・ 今から流すと {e}ごろ終了', cycleShort: '(巡回1〜{n})',
@@ -57,7 +57,7 @@ ja: {
   'cat.play': '再生', 'cat.tracks': '曲の調整', 'cat.sound': '音質', 'cat.skate': 'スケート', 'cat.display': '表示', 'cat.keys': 'キーボード', 'cat.lang': '言語', 'cat.about': '情報',
   'set.autoNext': '自動で連続再生', 'set.autoNext.d': 'オフにすると、1曲終わるごとに止まり、次の曲を用意して待ちます。再生ボタンで次が始まります。',
   'set.fadeIn': 'フェードイン', 'set.fadeIn.d': '曲の始まりと再開のときに、音をだんだん大きくします。', 'set.fadeInSec': 'フェードインの長さ',
-  'set.fadeOut': 'フェードアウト', 'set.fadeOut.d': '次へ・前へ・曲の切り替え・「時間で次へ」のときに(一時停止はすぐ止まります)、音をだんだん小さくしてから切り替えます。', 'set.fadeOutSec': 'フェードアウトの長さ',
+  'set.fadeOut': 'フェードアウト', 'set.fadeOut.d': '次へ・前へ・曲の切り替え・「曲切り」のときに(一時停止はすぐ止まります)、音をだんだん小さくしてから切り替えます。', 'set.fadeOutSec': 'フェードアウトの長さ',
   'set.seekSec': '矢印キーで飛ばす秒数', 'set.seekSec.d': '← → キーで戻す・進める秒数です。',
   'set.trackVol': '曲ごとの音量調整', 'set.trackVol.d': 'オンにすると、曲の行に「…」ボタンが出て、曲ごとに音量を ±12dB で調整できます。',
   'set.silence': '無音の検出と通知', 'set.silence.d': '曲の頭や最後の長い無音を見つけて、曲の行に印を出します。印を押すと、無音を飛ばすかどうかを選べます。',
@@ -93,7 +93,7 @@ en: {
   playFromTop: 'Play from top', progT: 'Program to play for skaters this round', roundT: 'Each time the list wraps to the top, FP and SP swap. Skaters without an SP play their FP.',
   details: 'Details', detT: 'Open loop range and total time settings', roundReset: 'Back to round 1', cycleFrom: 'Loop 1 –', cycleTo: '', uptoFrom: 'Total from 1 to', uptoTo: '',
   editTitle: 'Edit title', shuffle: 'Shuffle', prevT: 'Previous', playPause: 'Play / pause', nextT: 'Next (skip)', gap: 'Gap', gapT: 'Seconds to wait before the next song',
-  limit: 'Next after', limitT: 'Move to the next song after this time (Off plays to the end)', volume: 'Volume', position: 'Position', dropHere: 'Drop audio files here',
+  limit: 'Song cut', limitT: 'Move to the next song after this time (Off plays to the end)', volume: 'Volume', position: 'Position', dropHere: 'Drop audio files here',
   secN: '{n}s', off: 'Off', uncat: 'Uncategorized', noAudio: 'No audio files were found', saveFail: 'Could not save (check free space)',
   imported: 'Imported {n} songs', importedSkip: ' ({n} already imported)', renamed: 'Renamed to "{v}"',
   scanRunning: 'Checking silence… ({n} left)', scanFound: 'Songs with silence: {n}',
@@ -116,7 +116,7 @@ en: {
   noPl: 'No playlists', roundN: 'Round {n}', emptyPl: 'Add songs or skaters from the library', noPlYet: 'Create one with "New" or add from the library',
   allN: 'All {n}', cycleLine: 'Loop ends here ↑ · items below are not looped', dragTitle: 'Drag to reorder', numTitle: 'Show total time up to here', origLen: 'Original length',
   cumTitle: 'From item 1 to the end of this song (gaps included)', cum: 'Σ {d}', moveUp: 'Move up', moveDown: 'Move down', removeFromPl: 'Remove from playlist',
-  gapN: '{g} gaps', limitN: 'next after {l}', including: 'incl. {x}', oneRound: '1 round: {n} items · {d}', ofAll: ' (of {n})',
+  gapN: '{g} gaps', limitN: 'song cut {l}', including: 'incl. {x}', oneRound: '1 round: {n} items · {d}', ofAll: ' (of {n})',
   nowRest: '{r} left until item {n} ends · {w}ends ~{e}', ifPlay: 'if played, ', sumPlaying: 'To item {n}: {r} left → ends ~{e}',
   shuffleNoCalc: 'Remaining time is not calculated while shuffling', shuffling: 'Shuffling', fromTop: 'Starting now from the top, item {n} ends ~{e}',
   sumIdle: 'To item {n}: {d} · starting now ends ~{e}', cycleShort: '(loop 1–{n})',
@@ -139,7 +139,7 @@ en: {
   'cat.play': 'Playback', 'cat.tracks': 'Songs', 'cat.sound': 'Sound', 'cat.skate': 'Skating', 'cat.display': 'Display', 'cat.keys': 'Keyboard', 'cat.lang': 'Language', 'cat.about': 'About',
   'set.autoNext': 'Continuous playback', 'set.autoNext.d': 'When off, playback stops after each song and the next one waits. Press play to start it.',
   'set.fadeIn': 'Fade in', 'set.fadeIn.d': 'Gradually raise the volume when a song starts or resumes.', 'set.fadeInSec': 'Fade-in length',
-  'set.fadeOut': 'Fade out', 'set.fadeOut.d': 'Gradually lower the volume before Next, Previous, switching songs and "Next after" (pause stops at once).', 'set.fadeOutSec': 'Fade-out length',
+  'set.fadeOut': 'Fade out', 'set.fadeOut.d': 'Gradually lower the volume before Next, Previous, switching songs and "Song cut" (pause stops at once).', 'set.fadeOutSec': 'Fade-out length',
   'set.seekSec': 'Arrow-key skip', 'set.seekSec.d': 'Seconds to go back / forward with the ← → keys.',
   'set.trackVol': 'Per-song volume', 'set.trackVol.d': 'When on, each song row gets a "…" button to adjust its volume by ±12 dB.',
   'set.silence': 'Detect silence', 'set.silence.d': 'Finds long silence at the start or end of songs and marks the row. Tap the mark to choose whether to skip it.',
@@ -175,7 +175,7 @@ ko: {
   playFromTop: '처음부터 재생', progT: '이번 회차에 스케이터에게 틀 곡', roundT: '끝까지 재생하고 처음으로 돌아올 때마다 FP와 SP가 바뀝니다. SP가 없는 사람은 FP를 틉니다.',
   details: '자세히', detT: '반복 범위와 합계 시간 설정 열기', roundReset: '1회차로', cycleFrom: '반복 1〜', cycleTo: '번째', uptoFrom: '1번째부터', uptoTo: '번째까지 합계',
   editTitle: '곡 이름 편집', shuffle: '셔플', prevT: '이전', playPause: '재생/일시정지', nextT: '다음(건너뛰기)', gap: '곡 간격', gapT: '곡이 끝나고 다음 곡까지 기다리는 초',
-  limit: '시간 후 다음', limitT: '이 시간이 지나면 다음 곡으로 넘어갑니다(끄면 끝까지 재생)', volume: '음량', position: '재생 위치', dropHere: '여기에 오디오 파일을 놓으세요',
+  limit: '곡 끊기', limitT: '이 시간이 지나면 다음 곡으로 넘어갑니다(끄면 끝까지 재생)', volume: '음량', position: '재생 위치', dropHere: '여기에 오디오 파일을 놓으세요',
   secN: '{n}초', off: '끄기', uncat: '미분류', noAudio: '오디오 파일을 찾을 수 없습니다', saveFail: '저장할 수 없습니다(남은 용량을 확인하세요)',
   imported: '{n}곡을 가져왔습니다', importedSkip: '({n}곡은 이미 있음)', renamed: '곡 이름을 「{v}」(으)로 바꿨습니다',
   scanRunning: '무음 확인 중…(남은 {n}곡)', scanFound: '무음이 있는 곡: {n}곡',
@@ -198,7 +198,7 @@ ko: {
   noPl: '재생목록이 없습니다', roundN: '{n}회차', emptyPl: '라이브러리의 「곡」이나 「스케이터」에서 추가하세요', noPlYet: '「새로 만들기」로 재생목록을 만들거나 라이브러리에서 추가하세요',
   allN: '전체 {n}', cycleLine: '여기까지 반복 ↑ · 아래는 반복하지 않음', dragTitle: '드래그해서 순서 바꾸기', numTitle: '여기까지의 합계 시간 표시', origLen: '원래 길이',
   cumTitle: '1번째부터 이 곡 끝까지(곡 간격 포함)', cum: '계 {d}', moveUp: '위로', moveDown: '아래로', removeFromPl: '재생목록에서 빼기',
-  gapN: '곡 간격 {g}', limitN: '{l} 후 다음', including: '{x} 포함', oneRound: '1회차: {n}개·{d}', ofAll: '(전체 {n}개)',
+  gapN: '곡 간격 {g}', limitN: '곡 끊기 {l}', including: '{x} 포함', oneRound: '1회차: {n}개·{d}', ofAll: '(전체 {n}개)',
   nowRest: '{n}번째가 끝날 때까지 {r} 남음·{w}{e}쯤 종료', ifPlay: '재생하면 ', sumPlaying: '{n}번째까지 {r} 남음 → {e}쯤 종료',
   shuffleNoCalc: '셔플 중에는 남은 시간을 계산하지 않습니다', shuffling: '셔플 중', fromTop: '지금 처음부터 재생하면 {e}쯤 {n}번째가 끝납니다',
   sumIdle: '{n}번째까지 {d} · 지금 틀면 {e}쯤 종료', cycleShort: '(반복 1〜{n})',
@@ -221,7 +221,7 @@ ko: {
   'cat.play': '재생', 'cat.tracks': '곡 조정', 'cat.sound': '음질', 'cat.skate': '스케이트', 'cat.display': '표시', 'cat.keys': '키보드', 'cat.lang': '언어', 'cat.about': '정보',
   'set.autoNext': '자동 연속 재생', 'set.autoNext.d': '끄면 한 곡이 끝날 때마다 멈추고 다음 곡을 준비해 기다립니다. 재생 버튼으로 시작합니다.',
   'set.fadeIn': '페이드 인', 'set.fadeIn.d': '곡을 시작하거나 다시 재생할 때 소리를 점점 크게 합니다.', 'set.fadeInSec': '페이드 인 길이',
-  'set.fadeOut': '페이드 아웃', 'set.fadeOut.d': '다음·이전·곡 전환·「시간 후 다음」 때(일시정지는 바로 멈춥니다) 소리를 점점 줄인 뒤 바꿉니다.', 'set.fadeOutSec': '페이드 아웃 길이',
+  'set.fadeOut': '페이드 아웃', 'set.fadeOut.d': '다음·이전·곡 전환·「곡 끊기」 때(일시정지는 바로 멈춥니다) 소리를 점점 줄인 뒤 바꿉니다.', 'set.fadeOutSec': '페이드 아웃 길이',
   'set.seekSec': '화살표 키 이동 초', 'set.seekSec.d': '← → 키로 뒤로/앞으로 이동하는 초입니다.',
   'set.trackVol': '곡별 음량 조정', 'set.trackVol.d': '켜면 곡 행에 「…」 버튼이 생겨 곡마다 ±12dB로 음량을 조정할 수 있습니다.',
   'set.silence': '무음 감지와 알림', 'set.silence.d': '곡 앞뒤의 긴 무음을 찾아 곡 행에 표시합니다. 표시를 누르면 무음을 건너뛸지 고를 수 있습니다.',
@@ -311,9 +311,9 @@ ja: [
     <li>プレイリストの行をダブルクリックすると、その曲から再生します。</li>
     <li>キーボード:Space で再生/停止、← → で戻す/進める、Shift+← → で前/次の曲(設定で変更できます)。</li>
     <li>設定で「次の人を大きく表示」をオンにすると、再生バーの上に次のスケーターが大きく出ます。</li></ul>`},
-  {t: '10. 曲間と「時間で次へ」', b: x => `
+  {t: '10. 曲間と「曲切り」', b: x => `
     <ul><li><b>曲間</b>:曲が終わってから次の曲を流すまでの秒数です(0〜30秒)。待っている間に再生ボタンを押すと、すぐ次へ進みます。</li>
-    <li><b>時間で次へ</b>:例えば「1:00」にすると、どの曲も1分たったら次へ進みます。「オフ」で最後まで流します。</li>
+    <li><b>曲切り</b>:例えば「1:00」にすると、どの曲も1分たったら次へ進みます。「オフ」で最後まで流します。</li>
     <li>合計時間や終了時刻は、どちらも含めて計算されます。</li>
     <li>1曲ごとに止めたいときは、設定の「自動で連続再生」をオフにします。</li></ul>`},
   {t: '11. 設定', b: x => `
@@ -392,9 +392,9 @@ en: [
     <li>Double-click a playlist row to play from there.</li>
     <li>Keyboard: Space plays/pauses, ← → seek, Shift+← → previous/next song (changeable in Settings).</li>
     <li>With "Show next skater large" on, the next skater appears in large text above the player.</li></ul>`},
-  {t: '10. Gap and "Next after"', b: x => `
+  {t: '10. Gap and "Song cut"', b: x => `
     <ul><li><b>Gap</b>: seconds to wait after a song before the next one (0–30s). Press play while waiting to go on at once.</li>
-    <li><b>Next after</b>: for example "1:00" moves on after one minute of every song. "Off" plays to the end.</li>
+    <li><b>Song cut</b>: for example "1:00" moves on after one minute of every song. "Off" plays to the end.</li>
     <li>Total and end times include both.</li>
     <li>To stop after every song, turn off "Continuous playback" in Settings.</li></ul>`},
   {t: '11. Settings', b: x => `
@@ -473,9 +473,9 @@ ko: [
     <li>재생목록 행을 더블클릭하면 그 곡부터 재생합니다.</li>
     <li>키보드: Space로 재생/정지, ← →로 뒤로/앞으로, Shift+← →로 이전/다음 곡(설정에서 바꿀 수 있습니다).</li>
     <li>설정에서 「다음 사람 크게 표시」를 켜면 재생 바 위에 다음 스케이터가 크게 나옵니다.</li></ul>`},
-  {t: '10. 곡 간격과 「시간 후 다음」', b: x => `
+  {t: '10. 곡 간격과 「곡 끊기」', b: x => `
     <ul><li><b>곡 간격</b>: 곡이 끝나고 다음 곡을 틀 때까지의 초입니다(0〜30초). 기다리는 동안 재생 버튼을 누르면 바로 다음으로 넘어갑니다.</li>
-    <li><b>시간 후 다음</b>: 예를 들어 「1:00」으로 하면 모든 곡이 1분 지나면 다음으로 넘어갑니다. 「끄기」면 끝까지 틉니다.</li>
+    <li><b>곡 끊기</b>: 예를 들어 「1:00」으로 하면 모든 곡이 1분 지나면 다음으로 넘어갑니다. 「끄기」면 끝까지 틉니다.</li>
     <li>합계 시간과 종료 시각은 둘 다 포함해서 계산됩니다.</li>
     <li>한 곡마다 멈추고 싶으면 설정의 「자동 연속 재생」을 끕니다.</li></ul>`},
   {t: '11. 설정', b: x => `
@@ -506,7 +506,7 @@ I18N.zht = {
   playFromTop: '從頭播放', progT: '本輪為選手播放的曲目', roundT: '每次播放到最後回到開頭時,FP 和 SP 會互換。沒有 SP 的選手播放 FP。',
   details: '詳細', detT: '開啟迴圈範圍和總時長設定', roundReset: '回到第1輪', cycleFrom: '迴圈 1〜', cycleTo: '首', uptoFrom: '從第1首到', uptoTo: '首的總時長',
   editTitle: '編輯歌名', shuffle: '隨機播放', prevT: '上一首', playPause: '播放/暫停', nextT: '下一首(跳過)', gap: '間隔', gapT: '一首歌結束後等待多少秒再播放下一首',
-  limit: '定時切換', limitT: '超過這個時間就切到下一首(關閉則播放到最後)', volume: '音量', position: '播放位置', dropHere: '把音訊檔案拖放到這裡',
+  limit: '切歌', limitT: '超過這個時間就切到下一首(關閉則播放到最後)', volume: '音量', position: '播放位置', dropHere: '把音訊檔案拖放到這裡',
   secN: '{n}秒', off: '關', uncat: '未分類', noAudio: '沒有找到音訊檔案', saveFail: '無法儲存(請檢查剩餘空間)',
   imported: '已匯入{n}首', importedSkip: '(其中{n}首已匯入過)', renamed: '歌名已改為「{v}」',
   scanRunning: '正在檢查靜音…(剩餘{n}首)', scanFound: '有靜音的歌曲:{n}首',
@@ -529,7 +529,7 @@ I18N.zht = {
   noPl: '沒有播放清單', roundN: '第{n}輪', emptyPl: '請從曲庫的「歌曲」或「選手」中新增', noPlYet: '請用「新建」建立播放清單,或從曲庫中新增',
   allN: '全部{n}', cycleLine: '迴圈到這裡 ↑ ・ 下面不迴圈', dragTitle: '拖動以調整順序', numTitle: '顯示到這裡的總時長', origLen: '原長度',
   cumTitle: '從第1首到這首歌結束(含間隔)', cum: '共 {d}', moveUp: '上移', moveDown: '下移', removeFromPl: '從播放清單中移除',
-  gapN: '間隔{g}', limitN: '{l}後切換', including: '含{x}', oneRound: '1輪:{n}項・{d}', ofAll: '(全部{n}項)',
+  gapN: '間隔{g}', limitN: '切歌{l}', including: '含{x}', oneRound: '1輪:{n}項・{d}', ofAll: '(全部{n}項)',
   nowRest: '到第{n}首結束還剩 {r}・{w}約{e}結束', ifPlay: '若播放,', sumPlaying: '到第{n}首還剩 {r} → 約{e}結束',
   shuffleNoCalc: '隨機播放時不計算剩餘時間', shuffling: '隨機播放中', fromTop: '現在從頭播放,第{n}首約{e}結束',
   sumIdle: '到第{n}首 {d} ・ 現在播放約{e}結束', cycleShort: '(迴圈1〜{n})',
@@ -552,7 +552,7 @@ I18N.zht = {
   'cat.play': '播放', 'cat.tracks': '歌曲調整', 'cat.sound': '音質', 'cat.skate': '滑冰', 'cat.display': '顯示', 'cat.keys': '鍵盤', 'cat.lang': '語言', 'cat.about': '資訊',
   'set.autoNext': '自動連續播放', 'set.autoNext.d': '關閉後,每首歌結束都會停下,準備好下一首等待。按播放按鈕開始。',
   'set.fadeIn': '淡入', 'set.fadeIn.d': '歌曲開始和恢復播放時,音量逐漸變大。', 'set.fadeInSec': '淡入時長',
-  'set.fadeOut': '淡出', 'set.fadeOut.d': '在下一首、上一首、切換歌曲和「定時切換」時(暫停會立即停止),先逐漸減小音量再切換。', 'set.fadeOutSec': '淡出時長',
+  'set.fadeOut': '淡出', 'set.fadeOut.d': '在下一首、上一首、切換歌曲和「切歌」時(暫停會立即停止),先逐漸減小音量再切換。', 'set.fadeOutSec': '淡出時長',
   'set.seekSec': '方向鍵跳轉秒數', 'set.seekSec.d': '用 ← → 鍵後退/前進的秒數。',
   'set.trackVol': '單曲音量調整', 'set.trackVol.d': '開啟後,歌曲行會出現「…」按鈕,可按 ±12dB 調整每首歌的音量。',
   'set.silence': '靜音檢測與提示', 'set.silence.d': '找出歌曲開頭或結尾的長靜音,並在歌曲行上標記。點選標記可選擇是否跳過靜音。',
@@ -638,9 +638,9 @@ TUT_I18N.zht = [
     <li>雙擊播放清單的一行,會從那首歌開始播放。</li>
     <li>鍵盤:Space 播放/暫停,← → 後退/前進,Shift+← → 上一首/下一首(可在設定中更改)。</li>
     <li>在設定中開啟「放大顯示下一位」後,播放欄上方會大字顯示下一位選手。</li></ul>`},
-  {t: '10. 間隔與「定時切換」', b: x => `
+  {t: '10. 間隔與「切歌」', b: x => `
     <ul><li><b>間隔</b>:一首歌結束後到播放下一首之間的秒數(0〜30秒)。等待時按播放按鈕會立刻進入下一首。</li>
-    <li><b>定時切換</b>:例如設為「1:00」,每首歌播放1分鐘後就切到下一首。「關」則播放到最後。</li>
+    <li><b>切歌</b>:例如設為「1:00」,每首歌播放1分鐘後就切到下一首。「關」則播放到最後。</li>
     <li>總時長和結束時間都會把這兩項計算在內。</li>
     <li>想每首歌都停下時,請在設定中關閉「自動連續播放」。</li></ul>`},
   {t: '11. 設定', b: x => `
@@ -670,7 +670,7 @@ I18N.zhs = {
   playFromTop: '从头播放', progT: '本轮为选手播放的曲目', roundT: '每次播放到最后回到开头时,FP 和 SP 会互换。没有 SP 的选手播放 FP。',
   details: '详细', detT: '打开循环范围和总时长设置', roundReset: '回到第1轮', cycleFrom: '循环 1〜', cycleTo: '首', uptoFrom: '从第1首到', uptoTo: '首的总时长',
   editTitle: '编辑歌名', shuffle: '随机播放', prevT: '上一首', playPause: '播放/暂停', nextT: '下一首(跳过)', gap: '间隔', gapT: '一首歌结束后等待多少秒再播放下一首',
-  limit: '定时切换', limitT: '超过这个时间就切到下一首(关闭则播放到最后)', volume: '音量', position: '播放位置', dropHere: '把音频文件拖放到这里',
+  limit: '切歌', limitT: '超过这个时间就切到下一首(关闭则播放到最后)', volume: '音量', position: '播放位置', dropHere: '把音频文件拖放到这里',
   secN: '{n}秒', off: '关', uncat: '未分类', noAudio: '没有找到音频文件', saveFail: '无法保存(请检查剩余空间)',
   imported: '已导入{n}首', importedSkip: '(其中{n}首已导入过)', renamed: '歌名已改为「{v}」',
   scanRunning: '正在检查静音…(剩余{n}首)', scanFound: '有静音的歌曲:{n}首',
@@ -693,7 +693,7 @@ I18N.zhs = {
   noPl: '没有播放列表', roundN: '第{n}轮', emptyPl: '请从曲库的「歌曲」或「选手」中添加', noPlYet: '请用「新建」创建播放列表,或从曲库中添加',
   allN: '全部{n}', cycleLine: '循环到这里 ↑ ・ 下面不循环', dragTitle: '拖动以调整顺序', numTitle: '显示到这里的总时长', origLen: '原长度',
   cumTitle: '从第1首到这首歌结束(含间隔)', cum: '共 {d}', moveUp: '上移', moveDown: '下移', removeFromPl: '从播放列表中移除',
-  gapN: '间隔{g}', limitN: '{l}后切换', including: '含{x}', oneRound: '1轮:{n}项・{d}', ofAll: '(全部{n}项)',
+  gapN: '间隔{g}', limitN: '切歌{l}', including: '含{x}', oneRound: '1轮:{n}项・{d}', ofAll: '(全部{n}项)',
   nowRest: '到第{n}首结束还剩 {r}・{w}约{e}结束', ifPlay: '若播放,', sumPlaying: '到第{n}首还剩 {r} → 约{e}结束',
   shuffleNoCalc: '随机播放时不计算剩余时间', shuffling: '随机播放中', fromTop: '现在从头播放,第{n}首约{e}结束',
   sumIdle: '到第{n}首 {d} ・ 现在播放约{e}结束', cycleShort: '(循环1〜{n})',
@@ -716,7 +716,7 @@ I18N.zhs = {
   'cat.play': '播放', 'cat.tracks': '歌曲调整', 'cat.sound': '音质', 'cat.skate': '滑冰', 'cat.display': '显示', 'cat.keys': '键盘', 'cat.lang': '语言', 'cat.about': '信息',
   'set.autoNext': '自动连续播放', 'set.autoNext.d': '关闭后,每首歌结束都会停下,准备好下一首等待。按播放按钮开始。',
   'set.fadeIn': '淡入', 'set.fadeIn.d': '歌曲开始和恢复播放时,音量逐渐变大。', 'set.fadeInSec': '淡入时长',
-  'set.fadeOut': '淡出', 'set.fadeOut.d': '在下一首、上一首、切换歌曲和「定时切换」时(暂停会立即停止),先逐渐减小音量再切换。', 'set.fadeOutSec': '淡出时长',
+  'set.fadeOut': '淡出', 'set.fadeOut.d': '在下一首、上一首、切换歌曲和「切歌」时(暂停会立即停止),先逐渐减小音量再切换。', 'set.fadeOutSec': '淡出时长',
   'set.seekSec': '方向键跳转秒数', 'set.seekSec.d': '用 ← → 键后退/前进的秒数。',
   'set.trackVol': '单曲音量调整', 'set.trackVol.d': '开启后,歌曲行会出现「…」按钮,可按 ±12dB 调整每首歌的音量。',
   'set.silence': '静音检测与提示', 'set.silence.d': '找出歌曲开头或结尾的长静音,并在歌曲行上标记。点击标记可选择是否跳过静音。',
@@ -802,9 +802,9 @@ TUT_I18N.zhs = [
     <li>双击播放列表的一行,会从那首歌开始播放。</li>
     <li>键盘:Space 播放/暂停,← → 后退/前进,Shift+← → 上一首/下一首(可在设置中更改)。</li>
     <li>在设置中开启「放大显示下一位」后,播放栏上方会大字显示下一位选手。</li></ul>`},
-  {t: '10. 间隔与「定时切换」', b: x => `
+  {t: '10. 间隔与「切歌」', b: x => `
     <ul><li><b>间隔</b>:一首歌结束后到播放下一首之间的秒数(0〜30秒)。等待时按播放按钮会立刻进入下一首。</li>
-    <li><b>定时切换</b>:例如设为「1:00」,每首歌播放1分钟后就切到下一首。「关」则播放到最后。</li>
+    <li><b>切歌</b>:例如设为「1:00」,每首歌播放1分钟后就切到下一首。「关」则播放到最后。</li>
     <li>总时长和结束时间都会把这两项计算在内。</li>
     <li>想每首歌都停下时,请在设置中关闭「自动连续播放」。</li></ul>`},
   {t: '11. 设置', b: x => `

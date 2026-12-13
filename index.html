@@ -753,17 +753,47 @@ html[data-skin=ios] ::-webkit-scrollbar-thumb{background-color:light-dark(rgba(0
 @media (prefers-reduced-motion:reduce){.mq{animation:none!important}.mqon{text-overflow:ellipsis!important}}
 #bLibOpen svg{width:22px;height:22px}
 
-/* 窓が狭いときの再生バーとステータス行 */
-@media (max-width:1250px) and (min-width:821px){
-  footer{grid-template-columns:minmax(0,1fr) auto!important}
-  .vol{display:none}
-  .ctl{flex-wrap:wrap;max-width:520px;row-gap:4px}
-  .ctl .gap{order:2;margin-left:0;padding-left:0;border-left:0}
-  .ctl .gap+.gap{margin-left:12px;padding-left:12px;border-left:1px solid var(--line)}
-}
+/* ステータス行 */
 .status>*{flex:none}
 .status #libCount{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:0 1 auto}
 .status #store{flex:1 1 0;min-width:0;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ===================== 再生バー(1段・コンパクト) ===================== */
+footer{display:grid!important;grid-template-columns:minmax(0,1.25fr) auto auto!important;gap:0 26px!important;align-items:center!important;padding:8px 18px 8px 10px!important}
+footer .np{gap:12px;min-width:0}
+footer .npm{flex:1;min-width:0;display:grid;gap:1px}
+footer .art{width:62px;height:62px}
+footer .npt{min-width:0}
+footer .np .t{font-size:calc(19px*var(--fz));line-height:1.25}
+footer #npS{font-size:calc(14px*var(--fz));line-height:1.3}
+footer .seek{grid-column:auto!important;order:0!important;display:flex;gap:10px;align-items:center;font-size:calc(13px*var(--fz))!important;margin-top:2px}
+footer .seek input[type=range]{height:22px}
+footer .ctl{flex-wrap:nowrap!important;gap:4px!important;max-width:none!important;justify-content:center}
+footer .ctl>button{width:46px!important;height:46px!important}
+footer .ctl #bPP{width:58px!important;height:58px!important;margin:0 6px!important}
+footer .vol{display:flex!important;align-items:center;gap:4px;margin-left:10px;padding-left:12px;border-left:1px solid var(--line);color:var(--sub)}
+footer .vol input{width:110px;max-width:110px}
+footer .gaps{display:grid;gap:4px;justify-items:end}
+footer .gap{display:grid!important;grid-template-columns:auto 36px 4.2em 36px;align-items:center;gap:4px!important;margin:0!important;padding:0!important;border:0!important}
+footer .gap span{text-align:right;padding-right:4px;white-space:nowrap}
+footer .gap button{min-width:36px!important;min-height:34px!important;height:34px;font-size:20px!important;border-radius:8px}
+footer .gap b{text-align:center;font-size:calc(17px*var(--fz))!important;min-width:0!important}
+html[data-btn=s] footer .ctl>button{width:40px!important;height:40px!important}
+html[data-btn=s] footer .ctl #bPP{width:48px!important;height:48px!important}
+html[data-btn=s] footer .gap button{min-height:30px!important;height:30px;min-width:30px!important}
+html[data-btn=s] footer .gap{grid-template-columns:auto 30px 4em 30px}
+#nextBar{min-height:46px;padding-top:6px;padding-bottom:6px}
+footer #bNpEd{min-height:28px!important;min-width:28px!important;height:28px;padding:2px!important}
+footer #bNpEd svg{width:16px;height:16px}
+footer .gap button{min-height:32px!important;height:32px}
+footer .art{width:58px;height:58px}
+@media (max-width:1180px){ footer .vol{display:none!important} footer{gap:0 16px!important} }
+@media (max-width:820px){
+  footer{grid-template-columns:minmax(0,1fr) auto!important;row-gap:6px!important}
+  footer .np{grid-column:1/-1}
+  footer .ctl{justify-content:flex-start}
+  footer .art{width:48px;height:48px}
+}
 </style>
 </head>
 <body>
@@ -860,9 +890,10 @@ html[data-skin=ios] ::-webkit-scrollbar-thumb{background-color:light-dark(rgba(0
 <div id="nextBar" hidden></div>
 <footer>
   <div class="np"><div class="art" data-ic="note"></div>
-    <div style="min-width:0;flex:1">
+    <div class="npm">
       <div class="npt"><div class="t" id="npT"></div><button id="bNpEd" class="ghost" data-t-title="editTitle" data-ic="edit" hidden></button></div>
       <div class="muted" id="npS"></div>
+      <div class="seek"><span id="tCur">0:00</span><input type="range" id="seek" min="0" max="1000" value="0" data-t-aria="position"><span id="tDur">0:00</span></div>
     </div></div>
   <div class="ctl">
     <button id="bShuf" data-t-title="shuffle" data-ic="shuffle"></button>
@@ -870,11 +901,12 @@ html[data-skin=ios] ::-webkit-scrollbar-thumb{background-color:light-dark(rgba(0
     <button id="bPP" data-t-title="playPause" data-ic="play"></button>
     <button id="bNext" data-t-title="nextT" data-ic="next"></button>
     <button id="bRep" data-ic="repeat"></button>
+    <div class="vol"><span data-ic="vol" style="display:flex"></span><input type="range" id="vol" min="0" max="1" step="0.01" value="0.9" data-t-aria="volume"></div>
+  </div>
+  <div class="gaps">
     <div class="gap" data-t-title="gapT"><span data-t="gap"></span><button id="gMinus" aria-label="-">−</button><b id="gVal"></b><button id="gPlus" aria-label="+">+</button></div>
     <div class="gap" data-t-title="limitT"><span data-t="limit"></span><button id="lMinus" aria-label="-">−</button><b id="lVal"></b><button id="lPlus" aria-label="+">+</button></div>
   </div>
-  <div class="vol"><span data-ic="vol" style="display:flex"></span><input type="range" id="vol" min="0" max="1" step="0.01" value="0.9" data-t-aria="volume"></div>
-  <div class="seek"><span id="tCur">0:00</span><input type="range" id="seek" min="0" max="1000" value="0" data-t-aria="position"><span id="tDur">0:00</span></div>
 </footer>
 <audio id="au" preload="auto"></audio>
 <script src="i18n.js"></script>
