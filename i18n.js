@@ -1,0 +1,824 @@
+// おとばこ ことば(日本語・English・한국어)
+const I18N = {
+ja: {
+  appName: 'おとばこ', songs: '曲', skaters: 'スケーター', library: 'ライブラリ', playlist: 'プレイリスト',
+  searchSong: '曲名で検索', searchName: '名前で検索', ops: '操作', opsTitle: '取り込み・分類・追加などの操作を開く',
+  addToList: 'リストへ追加', add: '追加', clearSel: '選択解除', importFiles: 'ファイルを取り込む', importFilesT: '音声ファイルを選んで取り込む(Googleドライブ・USBメモリも可)',
+  importDir: 'フォルダごと', importDirT: 'フォルダごと取り込む(フォルダ名が分類になります)', foldAll: '分類を開閉', foldT: '分類をすべて閉じる/開く',
+  selectAll: 'すべて選択', selectAllShown: '表示中をすべて選択', all: 'すべて', allBtn: '全部', catName: '分類名', setCat: '分類する', addToPlTitle: 'プレイリストへ追加',
+  delSelT: '選択した曲を削除', skNew: 'スケーター登録', addSkToPlT: '選んだスケーターをプレイリストへ', helpT: '使い方(チュートリアル)', settings: '設定',
+  libOpenT: 'ライブラリを開く/閉じる', choosePl: 'プレイリストを選ぶ', new: '新規', newPlT: '新しいプレイリスト', rename: '名前変更', delPlT: 'プレイリストを削除',
+  playFromTop: '最初から再生', progT: 'この巡でスケーターに流す曲', roundT: '最後まで流れて先頭に戻るたびに FP と SP が入れ替わります。SP未登録の人は FP を流します。',
+  details: '詳細', detT: '巡回範囲や合計時間の設定を開く', roundReset: '1巡目へ戻す', cycleFrom: '巡回 1〜', cycleTo: '番目', uptoFrom: '1番目から', uptoTo: '番目までの合計',
+  editTitle: '曲名を編集', shuffle: 'シャッフル', prevT: '前へ', playPause: '再生/一時停止', nextT: '次へ(スキップ)', gap: '曲間', gapT: '曲が終わってから次を流すまでの秒数',
+  limit: '時間で次へ', limitT: 'この時間を過ぎたら次の曲へ進みます(オフで最後まで流す)', volume: '音量', position: '再生位置', dropHere: 'ここに音声ファイルをドロップ',
+  secN: '{n}秒', off: 'オフ', uncat: '未分類', noAudio: '音声ファイルが見つかりませんでした', saveFail: '保存できませんでした(空き容量を確認してください)',
+  imported: '{n}曲を取り込みました', importedSkip: '({n}曲は取り込み済み)', renamed: '曲名を「{v}」にしました',
+  scanRunning: '無音を確認中…(残り{n}曲)', scanFound: '無音が見つかった曲:{n}曲',
+  silMsg: '曲の頭に {h}秒、最後に {e}秒 の無音があります。', silAsk: '再生するときに無音を飛ばしますか?(元のファイルは変わりません)', silNowCut: '今は無音を飛ばして再生しています。',
+  silCut: '無音を飛ばす', silKeep: 'そのまま流す', silCutDone: '無音を飛ばして再生します', silKeepDone: '無音もそのまま流します',
+  silCutting: '無音を飛ばして再生中(押すと変更)', silCutShort: '無音カット', silKept: '無音はそのまま(押すと変更)', silFoundT: '無音があります(押して選ぶ)', silShort: '無音 {s}秒',
+  trackVolT: 'この曲の音量', reset: 'リセット', allCats: 'すべての分類({n})', countSongs: '{n}曲・{d}', noMatchSong: '該当する曲がありません',
+  emptyLib: 'ライブラリ右上の「操作」→「ファイルを取り込む」から音声ファイルを選んでください。<br>選ぶ画面の左側から Google ドライブ・マイファイル・USBメモリを開けます。<br>使い方は左下の ? ボタンで見られます。',
+  selCat: 'この分類をすべて選択', select: '選択', unplayable: '再生不可?', playThis: 'この曲を再生', selSongs: '{n}曲を選択中', selSk: '{n}人を選択中',
+  needSelSong: '先に曲を選択してください', needCat: '分類名を入力してください', catSet: '{n}曲を「{c}」に分類しました', plDefault: 'プレイリスト{n}',
+  addedTo: '「{p}」に{x}を追加しました', nSongs: '{n}曲', delSongsQ: '選択した{n}曲をアプリから削除します。元のファイルは消えません。よろしいですか?',
+  allClubs: 'すべてのクラブ({n}人)', nPeople: '{n}人', noClub: 'クラブ未登録', notSet: '未設定', none: 'なし', close: '閉じる', skEdit: '曲の登録・編集',
+  name: '名前', club: 'クラブチーム', clubEx: '例:○○FSC', setFP: 'この曲をFPにする', setSP: 'この曲をSPにする', removeFromSk: 'このスケーターから外す',
+  skNoSongs: 'まだ曲がありません。下から追加してください。', addSong: '＋ 曲を追加…', delSk: 'スケーターを削除', noMatchSk: '該当するスケーターがいません',
+  emptySk: 'ライブラリ右上の「操作」→「スケーター登録」で名前を登録し、曲を割り当ててください。<br>FP(と必要ならSP)を決めておくと、プレイリストで自動で切り替わります。',
+  skDefault: 'スケーター{n}', needSelSk: '先にスケーターを選択してください', delSkQ: '「{n}」を削除しますか?(曲そのものは残ります)', skSongAdded: '{n}に「{s}」を追加しました',
+  newPlQ: '新しいプレイリストの名前', renPlQ: 'プレイリストの名前', delPlQ: '「{n}」を削除しますか?(曲とスケーターはライブラリに残ります)',
+  progSet: 'この巡はスケーターの{p}を流します', cycleSet: '1〜{n}番目を巡回します', cycleAll: '全部を巡回します', roundResetDone: '1巡目(FP)に戻しました',
+  roundNext: '第{n}巡:スケーターは{p}を流します', deletedSk: '(削除されたスケーター)', noSong: '曲なし', noSongReg: '曲が登録されていません', deletedSong: '(削除された曲)',
+  noPl: 'プレイリストがありません', roundN: '第{n}巡', emptyPl: 'ライブラリの「曲」や「スケーター」から追加してください', noPlYet: '「新規」でプレイリストを作るか、ライブラリから追加してください',
+  allN: '全{n}', cycleLine: 'ここまでを巡回 ↑ ・ 下は巡回しません', dragTitle: 'ドラッグで並び替え', numTitle: 'ここまでの合計時間を表示', origLen: '元の長さ',
+  cumTitle: '1番目からこの曲の終わりまで(曲間込み)', cum: '計 {d}', moveUp: '上へ', moveDown: '下へ', removeFromPl: 'プレイリストから外す',
+  gapN: '曲間{g}', limitN: '{l}で次へ', including: '{x}を含む', oneRound: '1巡:{n}件・{d}', ofAll: '(全体{n}件)',
+  nowRest: '{n}番目の終わりまで あと {r}・{w}{e}ごろ終了', ifPlay: '再生すると', sumPlaying: '{n}番目まで あと {r} → {e}ごろ終了',
+  shuffleNoCalc: 'シャッフル中は残り時間を計算しません', shuffling: 'シャッフル中', fromTop: '今から最初から再生すると {e}ごろ{n}番目が終了',
+  sumIdle: '{n}番目まで {d} ・ 今から流すと {e}ごろ終了', cycleShort: '(巡回1〜{n})',
+  dragSame: '{n}番目(元の位置)', dragHere: 'ここに入ります → {n}番目', dragOrig: '元の位置', dragTo: '→ {n}番目へ', moved: '{a}番目 → {b}番目に移動しました',
+  pressPlay: '再生ボタンを押してください', nothingPlayable: '再生できる曲がありません', cantPlaySkip: '「{s}」を再生できないため次へ飛ばします',
+  noDataSkip: '「{s}」のデータが見つからないため飛ばします', badFormat: '「{s}」はこの端末で再生できない形式のため飛ばします', recovered: '再生が途切れたので復帰しました',
+  stuckRecovered: '止まっていたので復帰しました', noTrack: '曲が選ばれていません', npHint: 'ファイルを取り込んで、再生ボタンで再生', nextIn: '次へ {g}',
+  skNoSongSkip: '{n} は曲が登録されていないため飛ばします', songMissingSkip: '曲が見つからないため飛ばします',
+  endReached: '最後まで流しました。再生ボタンで次の巡を始めます', readyNext: '次の曲を用意しました。再生ボタンで始めます',
+  rep0: 'リピートなし', rep1: '全体をリピート(巡を続ける)', rep2: '1曲リピート',
+  nextLabel: '次', nextSoon: 'まもなく', manualStart: '再生ボタンで開始',
+  sayFree: '{n}さん、フリー', sayShort: '{n}さん、ショート',
+  pressKey: 'キーを押してください…', unset: '未設定', change: '変更', resetDefault: '初期設定に戻す',
+  keysDesc: '「変更」を押してから、割り当てたいキーを押してください(Shift・Ctrl・Altとの組み合わせも可)。Esc で取り消し。',
+  version: 'バージョン', tutorial: '使い方(チュートリアル)', tutorialD: '例を使って、すべての機能を順番に説明します。', open: '開く', storage: '保存領域',
+  scanNow: '全曲をもう一度確認', speakNote: 'ネットにつながっていないと読み上げられないことがあります。', speakTest: '読み上げテスト', presets: 'おすすめ設定', beta: '試験版',
+  storeUse: '使用 {u} / 空き {f}', notPersist: '・保存未固定', notPersistT: '保存が固定されていません。アプリとしてインストールすると、曲データが消されにくくなります。',
+  noStorage: 'このブラウザでは保存機能が使えません', toc: '目次', prev: '前へ', next: '次へ', finish: '終わる',
+  'ex.songA': '曲A', 'ex.songB': '曲B', 'ex.songC': '曲C', 'ex.songD': '曲D', 'ex.skA': 'スケーターA', 'ex.skB': 'スケーターB', 'ex.clubA': 'クラブA', 'ex.clubB': 'クラブB',
+  'cat.play': '再生', 'cat.tracks': '曲の調整', 'cat.sound': '音質', 'cat.skate': 'スケート', 'cat.display': '表示', 'cat.keys': 'キーボード', 'cat.lang': '言語', 'cat.about': '情報',
+  'set.autoNext': '自動で連続再生', 'set.autoNext.d': 'オフにすると、1曲終わるごとに止まり、次の曲を用意して待ちます。再生ボタンで次が始まります。',
+  'set.fadeIn': 'フェードイン', 'set.fadeIn.d': '曲の始まりと再開のときに、音をだんだん大きくします。', 'set.fadeInSec': 'フェードインの長さ',
+  'set.fadeOut': 'フェードアウト', 'set.fadeOut.d': '次へ・前へ・一時停止・「時間で次へ」のときに、音をだんだん小さくしてから切り替えます。', 'set.fadeOutSec': 'フェードアウトの長さ',
+  'set.seekSec': '矢印キーで飛ばす秒数', 'set.seekSec.d': '← → キーで戻す・進める秒数です。',
+  'set.trackVol': '曲ごとの音量調整', 'set.trackVol.d': 'オンにすると、曲の行に「…」ボタンが出て、曲ごとに音量を ±12dB で調整できます。',
+  'set.silence': '無音の検出と通知', 'set.silence.d': '曲の頭や最後の長い無音を見つけて、曲の行に印を出します。印を押すと、無音を飛ばすかどうかを選べます。',
+  'set.eqOn': 'イコライザー', 'set.eqOn.d': 'すべての曲の音質(低音〜高音)をまとめて調整します。',
+  'set.nextBig': '次の人を大きく表示', 'set.nextBig.d': '再生バーの上に、次に流すスケーターと曲を大きく表示します。',
+  'set.speak': '名前の読み上げ', 'set.speak.d': 'スケーターの曲の前に「○○さん、フリー」と読み上げてから再生します。ネット接続中のみ使えます。',
+  'set.skin': 'デザイン', 'set.skin.d': '並びや使い方は同じで、見た目だけが変わります。',
+  'set.mode': '明るさ', 'set.mode.d': '「自動」は Chromebook の設定に合わせます。',
+  'set.accent': 'アクセントカラー', 'set.accent.d': 'デザインBのときに、ボタンや選択中の色を変えます。',
+  'set.fs': '文字の大きさ', 'set.fs.d': 'アプリ全体の文字の大きさを変えます。',
+  'set.den': '一覧の詰め具合', 'set.den.d': '曲やスケーターの行の高さを変えます。',
+  'set.btn': 'ボタンの大きさ', 'set.btn.d': 'タッチ操作なら「大きい」、マウス中心なら「小さい」がおすすめです。',
+  'set.libShow': 'ライブラリの表示', 'set.libShow.d': '「プレイリストだけ」にすると右側が画面いっぱいになり、ライブラリは上のボタンで必要なときだけ開きます。',
+  'set.lang': '言語 / Language / 언어 / 語言', 'set.lang.d': 'アプリの表示言語を選びます。',
+  'opt.seekSec.5': '5秒', 'opt.seekSec.10': '10秒', 'opt.seekSec.15': '15秒', 'opt.skin.win': 'A', 'opt.skin.ios': 'B',
+  'opt.mode.auto': '自動', 'opt.mode.light': 'ライト', 'opt.mode.dark': 'ダーク',
+  'opt.fs.s': '小', 'opt.fs.m': '標準', 'opt.fs.l': '大', 'opt.fs.xl': '特大',
+  'opt.den.compact': 'コンパクト', 'opt.den.normal': '標準', 'opt.den.comfy': 'ゆったり',
+  'opt.btn.l': '大きい', 'opt.btn.s': '小さい', 'opt.libShow.both': '並べて表示', 'opt.libShow.pl': 'プレイリストだけ',
+  'opt.lang.ja': '日本語', 'opt.lang.en': 'English', 'opt.lang.ko': '한국어', 'opt.lang.zht': '繁體中文', 'opt.lang.zhs': '简体中文',
+  'opt.accent.blue': '青', 'opt.accent.indigo': '藍', 'opt.accent.purple': '紫', 'opt.accent.pink': 'ピンク', 'opt.accent.red': '赤', 'opt.accent.orange': 'オレンジ', 'opt.accent.green': '緑', 'opt.accent.teal': '水色',
+  'eqp.flat': 'フラット', 'eqp.bass': '低音を強く', 'eqp.vocal': '声・高音をはっきり', 'eqp.rink': '響きを抑える(リンク)', 'eqp.small': '小さいスピーカー',
+  'act.play': '再生 / 一時停止', 'act.next': '次の曲', 'act.prev': '前の曲', 'act.fwd': '早送り', 'act.back': '巻き戻し', 'act.volUp': '音量を上げる', 'act.volDown': '音量を下げる', 'act.prog': 'FP / SP の切り替え'
+},
+en: {
+  appName: 'Otobako', songs: 'Songs', skaters: 'Skaters', library: 'Library', playlist: 'Playlist',
+  searchSong: 'Search songs', searchName: 'Search names', ops: 'Tools', opsTitle: 'Open import, category and add tools',
+  addToList: 'Add to list', add: 'Add', clearSel: 'Clear', importFiles: 'Import files', importFilesT: 'Choose audio files (Google Drive and USB drives work too)',
+  importDir: 'Import folder', importDirT: 'Import a whole folder (the folder name becomes the category)', foldAll: 'Fold all', foldT: 'Collapse / expand all categories',
+  selectAll: 'Select all', selectAllShown: 'Select all shown', all: 'All', allBtn: 'All', catName: 'Category', setCat: 'Set category', addToPlTitle: 'Add to playlist',
+  delSelT: 'Delete selected songs', skNew: 'New skater', addSkToPlT: 'Add selected skaters to the playlist', helpT: 'How to use (tutorial)', settings: 'Settings',
+  libOpenT: 'Show / hide the library', choosePl: 'Choose a playlist', new: 'New', newPlT: 'New playlist', rename: 'Rename', delPlT: 'Delete playlist',
+  playFromTop: 'Play from top', progT: 'Program to play for skaters this round', roundT: 'Each time the list wraps to the top, FP and SP swap. Skaters without an SP play their FP.',
+  details: 'Details', detT: 'Open loop range and total time settings', roundReset: 'Back to round 1', cycleFrom: 'Loop 1 –', cycleTo: '', uptoFrom: 'Total from 1 to', uptoTo: '',
+  editTitle: 'Edit title', shuffle: 'Shuffle', prevT: 'Previous', playPause: 'Play / pause', nextT: 'Next (skip)', gap: 'Gap', gapT: 'Seconds to wait before the next song',
+  limit: 'Next after', limitT: 'Move to the next song after this time (Off plays to the end)', volume: 'Volume', position: 'Position', dropHere: 'Drop audio files here',
+  secN: '{n}s', off: 'Off', uncat: 'Uncategorized', noAudio: 'No audio files were found', saveFail: 'Could not save (check free space)',
+  imported: 'Imported {n} songs', importedSkip: ' ({n} already imported)', renamed: 'Renamed to "{v}"',
+  scanRunning: 'Checking silence… ({n} left)', scanFound: 'Songs with silence: {n}',
+  silMsg: 'There is {h}s of silence at the start and {e}s at the end.', silAsk: 'Skip the silence when playing? (The original file is not changed.)', silNowCut: 'Silence is currently skipped.',
+  silCut: 'Skip silence', silKeep: 'Play as is', silCutDone: 'Silence will be skipped', silKeepDone: 'Silence will be played',
+  silCutting: 'Skipping silence (tap to change)', silCutShort: 'Trimmed', silKept: 'Silence kept (tap to change)', silFoundT: 'Silence found (tap to choose)', silShort: 'Silence {s}s',
+  trackVolT: 'Volume of this song', reset: 'Reset', allCats: 'All categories ({n})', countSongs: '{n} song(s) · {d}', noMatchSong: 'No matching songs',
+  emptyLib: 'Open "Tools" at the top right of the library and choose "Import files".<br>Google Drive, My files and USB drives are on the left of the file picker.<br>Tap ? at the bottom left for a guide.',
+  selCat: 'Select this whole category', select: 'Select', unplayable: 'Unplayable?', playThis: 'Play this song', selSongs: '{n} songs selected', selSk: '{n} skaters selected',
+  needSelSong: 'Select songs first', needCat: 'Enter a category name', catSet: 'Moved {n} songs to "{c}"', plDefault: 'Playlist {n}',
+  addedTo: 'Added {x} to "{p}"', nSongs: '{n} song(s)', delSongsQ: 'Delete {n} selected songs from the app? The original files stay.',
+  allClubs: 'All clubs ({n})', nPeople: '{n} skater(s)', noClub: 'No club', notSet: 'Not set', none: 'None', close: 'Close', skEdit: 'Songs & details',
+  name: 'Name', club: 'Club', clubEx: 'e.g. City FSC', setFP: 'Use this song as FP', setSP: 'Use this song as SP', removeFromSk: 'Remove from this skater',
+  skNoSongs: 'No songs yet. Add one below.', addSong: '+ Add a song…', delSk: 'Delete skater', noMatchSk: 'No matching skaters',
+  emptySk: 'Open "Tools" at the top right and choose "New skater", then assign songs.<br>Set an FP (and an SP if needed) and the playlist switches automatically.',
+  skDefault: 'Skater {n}', needSelSk: 'Select skaters first', delSkQ: 'Delete "{n}"? (Songs are kept.)', skSongAdded: 'Added "{s}" to {n}',
+  newPlQ: 'Name of the new playlist', renPlQ: 'Playlist name', delPlQ: 'Delete "{n}"? (Songs and skaters stay in the library.)',
+  progSet: 'This round plays the skaters\' {p}', cycleSet: 'Looping items 1–{n}', cycleAll: 'Looping all items', roundResetDone: 'Back to round 1 (FP)',
+  roundNext: 'Round {n}: skaters play their {p}', deletedSk: '(deleted skater)', noSong: 'No song', noSongReg: 'No song assigned', deletedSong: '(deleted song)',
+  noPl: 'No playlists', roundN: 'Round {n}', emptyPl: 'Add songs or skaters from the library', noPlYet: 'Create one with "New" or add from the library',
+  allN: 'All {n}', cycleLine: 'Loop ends here ↑ · items below are not looped', dragTitle: 'Drag to reorder', numTitle: 'Show total time up to here', origLen: 'Original length',
+  cumTitle: 'From item 1 to the end of this song (gaps included)', cum: 'Σ {d}', moveUp: 'Move up', moveDown: 'Move down', removeFromPl: 'Remove from playlist',
+  gapN: '{g} gaps', limitN: 'next after {l}', including: 'incl. {x}', oneRound: '1 round: {n} items · {d}', ofAll: ' (of {n})',
+  nowRest: '{r} left until item {n} ends · {w}ends ~{e}', ifPlay: 'if played, ', sumPlaying: 'To item {n}: {r} left → ends ~{e}',
+  shuffleNoCalc: 'Remaining time is not calculated while shuffling', shuffling: 'Shuffling', fromTop: 'Starting now from the top, item {n} ends ~{e}',
+  sumIdle: 'To item {n}: {d} · starting now ends ~{e}', cycleShort: '(loop 1–{n})',
+  dragSame: 'Position {n} (unchanged)', dragHere: 'Drop here → position {n}', dragOrig: 'Unchanged', dragTo: '→ position {n}', moved: 'Moved {a} → {b}',
+  pressPlay: 'Press the play button', nothingPlayable: 'No playable songs', cantPlaySkip: 'Cannot play "{s}", skipping',
+  noDataSkip: 'Data for "{s}" not found, skipping', badFormat: '"{s}" is in a format this device cannot play, skipping', recovered: 'Playback was interrupted and has resumed',
+  stuckRecovered: 'Playback was stuck and has resumed', noTrack: 'No song selected', npHint: 'Import files, then press play', nextIn: 'Next in {g}',
+  skNoSongSkip: '{n} has no song, skipping', songMissingSkip: 'Song not found, skipping',
+  endReached: 'Reached the end. Press play to start the next round', readyNext: 'Next song is ready. Press play to start',
+  rep0: 'Repeat off', rep1: 'Repeat all (continue rounds)', rep2: 'Repeat one',
+  nextLabel: 'Next', nextSoon: 'Soon', manualStart: 'Starts with play',
+  sayFree: '{n}, free skating', sayShort: '{n}, short program',
+  pressKey: 'Press a key…', unset: 'Not set', change: 'Change', resetDefault: 'Restore defaults',
+  keysDesc: 'Press "Change", then press the key to assign (combinations with Shift, Ctrl or Alt are fine). Esc cancels.',
+  version: 'Version', tutorial: 'How to use (tutorial)', tutorialD: 'Explains every feature step by step with examples.', open: 'Open', storage: 'Storage',
+  scanNow: 'Check all songs again', speakNote: 'Reading may not work without an internet connection.', speakTest: 'Test reading', presets: 'Presets', beta: 'Beta',
+  storeUse: 'Used {u} / free {f}', notPersist: ' · not persistent', notPersistT: 'Storage is not persistent. Installing the app makes song data less likely to be removed.',
+  noStorage: 'Saving is not available in this browser', toc: 'Contents', prev: 'Back', next: 'Next', finish: 'Done',
+  'ex.songA': 'Song A', 'ex.songB': 'Song B', 'ex.songC': 'Song C', 'ex.songD': 'Song D', 'ex.skA': 'Skater A', 'ex.skB': 'Skater B', 'ex.clubA': 'Club A', 'ex.clubB': 'Club B',
+  'cat.play': 'Playback', 'cat.tracks': 'Songs', 'cat.sound': 'Sound', 'cat.skate': 'Skating', 'cat.display': 'Display', 'cat.keys': 'Keyboard', 'cat.lang': 'Language', 'cat.about': 'About',
+  'set.autoNext': 'Continuous playback', 'set.autoNext.d': 'When off, playback stops after each song and the next one waits. Press play to start it.',
+  'set.fadeIn': 'Fade in', 'set.fadeIn.d': 'Gradually raise the volume when a song starts or resumes.', 'set.fadeInSec': 'Fade-in length',
+  'set.fadeOut': 'Fade out', 'set.fadeOut.d': 'Gradually lower the volume before Next, Previous, Pause and "Next after".', 'set.fadeOutSec': 'Fade-out length',
+  'set.seekSec': 'Arrow-key skip', 'set.seekSec.d': 'Seconds to go back / forward with the ← → keys.',
+  'set.trackVol': 'Per-song volume', 'set.trackVol.d': 'When on, each song row gets a "…" button to adjust its volume by ±12 dB.',
+  'set.silence': 'Detect silence', 'set.silence.d': 'Finds long silence at the start or end of songs and marks the row. Tap the mark to choose whether to skip it.',
+  'set.eqOn': 'Equalizer', 'set.eqOn.d': 'Adjust the tone (bass to treble) for all songs.',
+  'set.nextBig': 'Show next skater large', 'set.nextBig.d': 'Shows the next skater and song in large text above the player.',
+  'set.speak': 'Read names aloud', 'set.speak.d': 'Before a skater\'s song, reads "Name, free skating" aloud, then plays. Requires an internet connection.',
+  'set.skin': 'Design', 'set.skin.d': 'Only the look changes; the layout and controls stay the same.',
+  'set.mode': 'Appearance', 'set.mode.d': '"Auto" follows your Chromebook setting.',
+  'set.accent': 'Accent color', 'set.accent.d': 'Changes the color of buttons and selections in design B.',
+  'set.fs': 'Text size', 'set.fs.d': 'Changes the text size of the whole app.',
+  'set.den': 'List density', 'set.den.d': 'Changes the height of song and skater rows.',
+  'set.btn': 'Button size', 'set.btn.d': '"Large" suits touch screens; "Small" suits mouse use.',
+  'set.libShow': 'Library display', 'set.libShow.d': '"Playlist only" gives the playlist the full width; open the library with the button at the top when needed.',
+  'set.lang': '言語 / Language / 언어 / 語言', 'set.lang.d': 'Choose the display language.',
+  'opt.seekSec.5': '5s', 'opt.seekSec.10': '10s', 'opt.seekSec.15': '15s', 'opt.skin.win': 'A', 'opt.skin.ios': 'B',
+  'opt.mode.auto': 'Auto', 'opt.mode.light': 'Light', 'opt.mode.dark': 'Dark',
+  'opt.fs.s': 'Small', 'opt.fs.m': 'Normal', 'opt.fs.l': 'Large', 'opt.fs.xl': 'Extra large',
+  'opt.den.compact': 'Compact', 'opt.den.normal': 'Normal', 'opt.den.comfy': 'Spacious',
+  'opt.btn.l': 'Large', 'opt.btn.s': 'Small', 'opt.libShow.both': 'Side by side', 'opt.libShow.pl': 'Playlist only',
+  'opt.lang.ja': '日本語', 'opt.lang.en': 'English', 'opt.lang.ko': '한국어', 'opt.lang.zht': '繁體中文', 'opt.lang.zhs': '简体中文',
+  'opt.accent.blue': 'Blue', 'opt.accent.indigo': 'Indigo', 'opt.accent.purple': 'Purple', 'opt.accent.pink': 'Pink', 'opt.accent.red': 'Red', 'opt.accent.orange': 'Orange', 'opt.accent.green': 'Green', 'opt.accent.teal': 'Teal',
+  'eqp.flat': 'Flat', 'eqp.bass': 'Bass boost', 'eqp.vocal': 'Clear vocals', 'eqp.rink': 'Less echo (rink)', 'eqp.small': 'Small speaker',
+  'act.play': 'Play / pause', 'act.next': 'Next song', 'act.prev': 'Previous song', 'act.fwd': 'Fast forward', 'act.back': 'Rewind', 'act.volUp': 'Volume up', 'act.volDown': 'Volume down', 'act.prog': 'Switch FP / SP'
+},
+ko: {
+  appName: '오토바코', songs: '곡', skaters: '스케이터', library: '라이브러리', playlist: '재생목록',
+  searchSong: '곡 이름 검색', searchName: '이름 검색', ops: '도구', opsTitle: '가져오기·분류·추가 도구 열기',
+  addToList: '목록에 추가', add: '추가', clearSel: '선택 해제', importFiles: '파일 가져오기', importFilesT: '오디오 파일 선택(Google 드라이브·USB도 가능)',
+  importDir: '폴더째로', importDirT: '폴더째로 가져오기(폴더 이름이 분류가 됩니다)', foldAll: '분류 접기/펴기', foldT: '모든 분류를 접기/펴기',
+  selectAll: '모두 선택', selectAllShown: '표시된 항목 모두 선택', all: '모두', allBtn: '전체', catName: '분류 이름', setCat: '분류하기', addToPlTitle: '재생목록에 추가',
+  delSelT: '선택한 곡 삭제', skNew: '스케이터 등록', addSkToPlT: '선택한 스케이터를 재생목록에', helpT: '사용법(튜토리얼)', settings: '설정',
+  libOpenT: '라이브러리 열기/닫기', choosePl: '재생목록 선택', new: '새로 만들기', newPlT: '새 재생목록', rename: '이름 변경', delPlT: '재생목록 삭제',
+  playFromTop: '처음부터 재생', progT: '이번 회차에 스케이터에게 틀 곡', roundT: '끝까지 재생하고 처음으로 돌아올 때마다 FP와 SP가 바뀝니다. SP가 없는 사람은 FP를 틉니다.',
+  details: '자세히', detT: '반복 범위와 합계 시간 설정 열기', roundReset: '1회차로', cycleFrom: '반복 1〜', cycleTo: '번째', uptoFrom: '1번째부터', uptoTo: '번째까지 합계',
+  editTitle: '곡 이름 편집', shuffle: '셔플', prevT: '이전', playPause: '재생/일시정지', nextT: '다음(건너뛰기)', gap: '곡 간격', gapT: '곡이 끝나고 다음 곡까지 기다리는 초',
+  limit: '시간 후 다음', limitT: '이 시간이 지나면 다음 곡으로 넘어갑니다(끄면 끝까지 재생)', volume: '음량', position: '재생 위치', dropHere: '여기에 오디오 파일을 놓으세요',
+  secN: '{n}초', off: '끄기', uncat: '미분류', noAudio: '오디오 파일을 찾을 수 없습니다', saveFail: '저장할 수 없습니다(남은 용량을 확인하세요)',
+  imported: '{n}곡을 가져왔습니다', importedSkip: '({n}곡은 이미 있음)', renamed: '곡 이름을 「{v}」(으)로 바꿨습니다',
+  scanRunning: '무음 확인 중…(남은 {n}곡)', scanFound: '무음이 있는 곡: {n}곡',
+  silMsg: '곡 앞에 {h}초, 끝에 {e}초의 무음이 있습니다.', silAsk: '재생할 때 무음을 건너뛸까요?(원본 파일은 바뀌지 않습니다)', silNowCut: '지금은 무음을 건너뛰고 재생합니다.',
+  silCut: '무음 건너뛰기', silKeep: '그대로 재생', silCutDone: '무음을 건너뛰고 재생합니다', silKeepDone: '무음도 그대로 재생합니다',
+  silCutting: '무음 건너뛰는 중(눌러서 변경)', silCutShort: '무음 컷', silKept: '무음 그대로(눌러서 변경)', silFoundT: '무음이 있습니다(눌러서 선택)', silShort: '무음 {s}초',
+  trackVolT: '이 곡의 음량', reset: '초기화', allCats: '모든 분류({n})', countSongs: '{n}곡·{d}', noMatchSong: '해당하는 곡이 없습니다',
+  emptyLib: '라이브러리 오른쪽 위의 「도구」→「파일 가져오기」에서 오디오 파일을 고르세요.<br>선택 화면 왼쪽에서 Google 드라이브·내 파일·USB를 열 수 있습니다.<br>사용법은 왼쪽 아래 ? 버튼에서 볼 수 있습니다.',
+  selCat: '이 분류 모두 선택', select: '선택', unplayable: '재생 불가?', playThis: '이 곡 재생', selSongs: '{n}곡 선택됨', selSk: '{n}명 선택됨',
+  needSelSong: '먼저 곡을 선택하세요', needCat: '분류 이름을 입력하세요', catSet: '{n}곡을 「{c}」(으)로 분류했습니다', plDefault: '재생목록{n}',
+  addedTo: '「{p}」에 {x}을(를) 추가했습니다', nSongs: '{n}곡', delSongsQ: '선택한 {n}곡을 앱에서 삭제합니다. 원본 파일은 지워지지 않습니다. 계속할까요?',
+  allClubs: '모든 클럽({n}명)', nPeople: '{n}명', noClub: '클럽 미등록', notSet: '미설정', none: '없음', close: '닫기', skEdit: '곡 등록·편집',
+  name: '이름', club: '클럽', clubEx: '예: ○○FSC', setFP: '이 곡을 FP로', setSP: '이 곡을 SP로', removeFromSk: '이 스케이터에서 빼기',
+  skNoSongs: '아직 곡이 없습니다. 아래에서 추가하세요.', addSong: '＋ 곡 추가…', delSk: '스케이터 삭제', noMatchSk: '해당하는 스케이터가 없습니다',
+  emptySk: '라이브러리 오른쪽 위의 「도구」→「스케이터 등록」으로 이름을 등록하고 곡을 지정하세요.<br>FP(필요하면 SP)를 정해 두면 재생목록에서 자동으로 바뀝니다.',
+  skDefault: '스케이터{n}', needSelSk: '먼저 스케이터를 선택하세요', delSkQ: '「{n}」을(를) 삭제할까요?(곡은 남습니다)', skSongAdded: '{n}에게 「{s}」을(를) 추가했습니다',
+  newPlQ: '새 재생목록 이름', renPlQ: '재생목록 이름', delPlQ: '「{n}」을(를) 삭제할까요?(곡과 스케이터는 라이브러리에 남습니다)',
+  progSet: '이번 회차는 스케이터의 {p}를 틉니다', cycleSet: '1〜{n}번째를 반복합니다', cycleAll: '전체를 반복합니다', roundResetDone: '1회차(FP)로 돌아갔습니다',
+  roundNext: '{n}회차: 스케이터는 {p}를 틉니다', deletedSk: '(삭제된 스케이터)', noSong: '곡 없음', noSongReg: '등록된 곡이 없습니다', deletedSong: '(삭제된 곡)',
+  noPl: '재생목록이 없습니다', roundN: '{n}회차', emptyPl: '라이브러리의 「곡」이나 「스케이터」에서 추가하세요', noPlYet: '「새로 만들기」로 재생목록을 만들거나 라이브러리에서 추가하세요',
+  allN: '전체 {n}', cycleLine: '여기까지 반복 ↑ · 아래는 반복하지 않음', dragTitle: '드래그해서 순서 바꾸기', numTitle: '여기까지의 합계 시간 표시', origLen: '원래 길이',
+  cumTitle: '1번째부터 이 곡 끝까지(곡 간격 포함)', cum: '계 {d}', moveUp: '위로', moveDown: '아래로', removeFromPl: '재생목록에서 빼기',
+  gapN: '곡 간격 {g}', limitN: '{l} 후 다음', including: '{x} 포함', oneRound: '1회차: {n}개·{d}', ofAll: '(전체 {n}개)',
+  nowRest: '{n}번째가 끝날 때까지 {r} 남음·{w}{e}쯤 종료', ifPlay: '재생하면 ', sumPlaying: '{n}번째까지 {r} 남음 → {e}쯤 종료',
+  shuffleNoCalc: '셔플 중에는 남은 시간을 계산하지 않습니다', shuffling: '셔플 중', fromTop: '지금 처음부터 재생하면 {e}쯤 {n}번째가 끝납니다',
+  sumIdle: '{n}번째까지 {d} · 지금 틀면 {e}쯤 종료', cycleShort: '(반복 1〜{n})',
+  dragSame: '{n}번째(원래 위치)', dragHere: '여기에 들어갑니다 → {n}번째', dragOrig: '원래 위치', dragTo: '→ {n}번째로', moved: '{a}번째 → {b}번째로 옮겼습니다',
+  pressPlay: '재생 버튼을 누르세요', nothingPlayable: '재생할 수 있는 곡이 없습니다', cantPlaySkip: '「{s}」을(를) 재생할 수 없어 건너뜁니다',
+  noDataSkip: '「{s}」의 데이터를 찾을 수 없어 건너뜁니다', badFormat: '「{s}」은(는) 이 기기에서 재생할 수 없는 형식이라 건너뜁니다', recovered: '재생이 끊겨서 복구했습니다',
+  stuckRecovered: '멈춰 있어서 복구했습니다', noTrack: '선택된 곡이 없습니다', npHint: '파일을 가져온 뒤 재생 버튼을 누르세요', nextIn: '{g} 후 다음',
+  skNoSongSkip: '{n}은(는) 등록된 곡이 없어 건너뜁니다', songMissingSkip: '곡을 찾을 수 없어 건너뜁니다',
+  endReached: '끝까지 재생했습니다. 재생 버튼으로 다음 회차를 시작합니다', readyNext: '다음 곡을 준비했습니다. 재생 버튼으로 시작합니다',
+  rep0: '반복 안 함', rep1: '전체 반복(회차 계속)', rep2: '한 곡 반복',
+  nextLabel: '다음', nextSoon: '곧', manualStart: '재생 버튼으로 시작',
+  sayFree: '{n} 선수, 프리', sayShort: '{n} 선수, 쇼트',
+  pressKey: '키를 누르세요…', unset: '미설정', change: '변경', resetDefault: '기본값으로',
+  keysDesc: '「변경」을 누른 뒤 지정할 키를 누르세요(Shift·Ctrl·Alt 조합도 가능). Esc로 취소.',
+  version: '버전', tutorial: '사용법(튜토리얼)', tutorialD: '예시를 사용해 모든 기능을 차례대로 설명합니다.', open: '열기', storage: '저장 공간',
+  scanNow: '모든 곡 다시 확인', speakNote: '인터넷에 연결되어 있지 않으면 읽지 못할 수 있습니다.', speakTest: '읽기 테스트', presets: '추천 설정', beta: '시험판',
+  storeUse: '사용 {u} / 남음 {f}', notPersist: '·저장 미고정', notPersistT: '저장이 고정되지 않았습니다. 앱으로 설치하면 곡 데이터가 잘 지워지지 않습니다.',
+  noStorage: '이 브라우저에서는 저장 기능을 사용할 수 없습니다', toc: '목차', prev: '이전', next: '다음', finish: '끝내기',
+  'ex.songA': '곡A', 'ex.songB': '곡B', 'ex.songC': '곡C', 'ex.songD': '곡D', 'ex.skA': '스케이터A', 'ex.skB': '스케이터B', 'ex.clubA': '클럽A', 'ex.clubB': '클럽B',
+  'cat.play': '재생', 'cat.tracks': '곡 조정', 'cat.sound': '음질', 'cat.skate': '스케이트', 'cat.display': '표시', 'cat.keys': '키보드', 'cat.lang': '언어', 'cat.about': '정보',
+  'set.autoNext': '자동 연속 재생', 'set.autoNext.d': '끄면 한 곡이 끝날 때마다 멈추고 다음 곡을 준비해 기다립니다. 재생 버튼으로 시작합니다.',
+  'set.fadeIn': '페이드 인', 'set.fadeIn.d': '곡을 시작하거나 다시 재생할 때 소리를 점점 크게 합니다.', 'set.fadeInSec': '페이드 인 길이',
+  'set.fadeOut': '페이드 아웃', 'set.fadeOut.d': '다음·이전·일시정지·「시간 후 다음」 때 소리를 점점 줄인 뒤 바꿉니다.', 'set.fadeOutSec': '페이드 아웃 길이',
+  'set.seekSec': '화살표 키 이동 초', 'set.seekSec.d': '← → 키로 뒤로/앞으로 이동하는 초입니다.',
+  'set.trackVol': '곡별 음량 조정', 'set.trackVol.d': '켜면 곡 행에 「…」 버튼이 생겨 곡마다 ±12dB로 음량을 조정할 수 있습니다.',
+  'set.silence': '무음 감지와 알림', 'set.silence.d': '곡 앞뒤의 긴 무음을 찾아 곡 행에 표시합니다. 표시를 누르면 무음을 건너뛸지 고를 수 있습니다.',
+  'set.eqOn': '이퀄라이저', 'set.eqOn.d': '모든 곡의 음질(저음〜고음)을 한꺼번에 조정합니다.',
+  'set.nextBig': '다음 사람 크게 표시', 'set.nextBig.d': '재생 바 위에 다음에 틀 스케이터와 곡을 크게 표시합니다.',
+  'set.speak': '이름 읽어 주기', 'set.speak.d': '스케이터의 곡 앞에 「○○ 선수, 프리」라고 읽은 뒤 재생합니다. 인터넷 연결 중에만 사용할 수 있습니다.',
+  'set.skin': '디자인', 'set.skin.d': '배치와 사용법은 같고 겉모습만 바뀝니다.',
+  'set.mode': '밝기', 'set.mode.d': '「자동」은 크롬북 설정을 따릅니다.',
+  'set.accent': '강조 색상', 'set.accent.d': '디자인 B에서 버튼과 선택 색을 바꿉니다.',
+  'set.fs': '글자 크기', 'set.fs.d': '앱 전체의 글자 크기를 바꿉니다.',
+  'set.den': '목록 간격', 'set.den.d': '곡과 스케이터 행의 높이를 바꿉니다.',
+  'set.btn': '버튼 크기', 'set.btn.d': '터치 조작은 「크게」, 마우스 위주는 「작게」를 추천합니다.',
+  'set.libShow': '라이브러리 표시', 'set.libShow.d': '「재생목록만」으로 하면 오른쪽이 화면 가득 커지고, 라이브러리는 위 버튼으로 필요할 때만 엽니다.',
+  'set.lang': '言語 / Language / 언어 / 語言', 'set.lang.d': '앱의 표시 언어를 고릅니다.',
+  'opt.seekSec.5': '5초', 'opt.seekSec.10': '10초', 'opt.seekSec.15': '15초', 'opt.skin.win': 'A', 'opt.skin.ios': 'B',
+  'opt.mode.auto': '자동', 'opt.mode.light': '라이트', 'opt.mode.dark': '다크',
+  'opt.fs.s': '작게', 'opt.fs.m': '보통', 'opt.fs.l': '크게', 'opt.fs.xl': '아주 크게',
+  'opt.den.compact': '촘촘하게', 'opt.den.normal': '보통', 'opt.den.comfy': '넉넉하게',
+  'opt.btn.l': '크게', 'opt.btn.s': '작게', 'opt.libShow.both': '나란히 표시', 'opt.libShow.pl': '재생목록만',
+  'opt.lang.ja': '日本語', 'opt.lang.en': 'English', 'opt.lang.ko': '한국어', 'opt.lang.zht': '繁體中文', 'opt.lang.zhs': '简体中文',
+  'opt.accent.blue': '파랑', 'opt.accent.indigo': '남색', 'opt.accent.purple': '보라', 'opt.accent.pink': '분홍', 'opt.accent.red': '빨강', 'opt.accent.orange': '주황', 'opt.accent.green': '초록', 'opt.accent.teal': '하늘색',
+  'eqp.flat': '플랫', 'eqp.bass': '저음 강조', 'eqp.vocal': '목소리·고음 또렷하게', 'eqp.rink': '울림 줄이기(링크)', 'eqp.small': '작은 스피커',
+  'act.play': '재생 / 일시정지', 'act.next': '다음 곡', 'act.prev': '이전 곡', 'act.fwd': '빨리 감기', 'act.back': '되감기', 'act.volUp': '음량 올리기', 'act.volDown': '음량 내리기', 'act.prog': 'FP / SP 전환'
+}
+};
+
+/* 使い方(チュートリアル)。x.n は例の名前、x.sk / x.song は例の行 */
+const TUT_I18N = {
+ja: [
+  {t: 'おとばこへようこそ', b: x => `
+    <p>おとばこは、スケートの曲かけ用の音楽プレーヤーです。ネットがなくても使えます。</p>
+    <p>この説明では、例として <b>${x.n.sa}・${x.n.sb}・${x.n.sc}・${x.n.sd}</b> と、<b>${x.n.ka}・${x.n.kb}</b> を使います。</p>
+    <p>「次へ」で順番に進むか、下の目次から見たい項目を選んでください。説明中は、関係する場所が<span class="hlx">青く光り</span>ます。</p>
+    <div class="toc"></div>`},
+  {t: '1. 曲を取り込む', b: x => `
+    <p>左側(ライブラリ)の右上にある<b>「操作」</b>を押すと、取り込みのボタンが出ます。</p>
+    <ul><li><b>ファイルを取り込む</b>:${x.n.sa}・${x.n.sb}…を選びます。選ぶ画面の左側から <b>Googleドライブ・マイファイル・USBメモリ</b> を開けます。</li>
+    <li><b>フォルダごと</b>:フォルダの中の曲をまとめて取り込みます。フォルダ名がそのまま<b>分類</b>になります。</li>
+    <li>ファイルを画面にドラッグしても取り込めます。</li></ul>
+    <p class="note">曲はこの端末の中に保存されるので、USBメモリを抜いても再生できます。同じ曲は二重に入りません。</p>`},
+  {t: '2. 曲を整理する', b: x => `
+    ${x.song(x.n.sa, '0:30')}${x.song(x.n.sb, '2:50')}
+    <ul><li>曲は<b>分類ごと</b>にまとまっています。見出しを押すと開閉できます。上の<b>検索欄</b>で曲名を探せます。</li>
+    <li>鉛筆ボタンで<b>曲名を変更</b>できます(例:「track01」→「${x.n.sa}」)。元のファイル名は変わりません。</li>
+    <li>分類を変えたい曲にチェックを入れ、「操作」の分類名欄に入力して<b>「分類する」</b>。ゴミ箱でアプリから削除できます。</li>
+    <li>曲の頭や最後に長い無音があると、<b>「無音 ◯秒」</b>の印が出ます。押すと、無音を飛ばすかどうかを選べます。</li>
+    <li>設定で「曲ごとの音量調整」をオンにすると、<b>「…」ボタン</b>で曲ごとに音量を変えられます。</li></ul>`},
+  {t: '3. スケーターを登録する', b: x => `
+    <p>上の切り替えを<b>「スケーター」</b>にして、「操作」→<b>「スケーター登録」</b>を押します。</p>
+    <ol><li>名前に「${x.n.ka}」、クラブチームに「${x.n.ca}」と入力。</li>
+    <li>「＋曲を追加…」から <b>${x.n.sa}</b> と <b>${x.n.sb}</b> を追加(何曲でも可)。</li>
+    <li>${x.n.sa}の <span class="pg FP">FP</span>、${x.n.sb}の <span class="pg SP">SP</span> を押して決めます。最初に追加した曲は自動でFPになります。</li></ol>
+    ${x.sk(x.n.ka, x.n.ca, 'FP', x.n.sa)}${x.sk(x.n.kb, x.n.cb, 'FP', x.n.sc)}
+    <p class="note">${x.n.kb}のように <b>FPだけ</b>でもOKです。</p>`},
+  {t: '4. クラブで絞り込む', b: x => `
+    <ul><li>「操作」のクラブ欄で<b>${x.n.ca}</b>を選ぶと、${x.n.ca}の人だけ表示されます。</li>
+    <li>そのまま「すべて」にチェック → <b>「リストへ追加」</b>で、${x.n.ca}全員をまとめてプレイリストに入れられます。</li>
+    <li>名前の横にはいつもクラブ名が表示されます。</li></ul>`},
+  {t: '5. プレイリストを作る', b: x => `
+    <p>曲やスケーターにチェックを入れて<b>「リストへ追加」</b>(またはスケーターの「＋」)を押すと、右のプレイリストに入ります。チェックしたときは上に出るバーからも追加できます。</p>
+    <p>例:${x.n.ka} → ${x.n.kb} → ${x.n.sd} の順に並べる</p>
+    ${x.sk(x.n.ka, x.n.ca, 'FP', x.n.sa)}${x.sk(x.n.kb, x.n.cb, 'FP', x.n.sc)}${x.song(x.n.sd)}
+    <ul><li>上の欄で<b>新規・名前変更・削除</b>ができ、プレイリストはいくつでも作れます。</li></ul>`},
+  {t: '6. 並び替え・外す', b: x => `
+    <ul><li>行をつかんで上下に<b>ドラッグ</b>します(タッチ操作のときは左端の ⠿ をつかむ)。入る場所に点線の枠が出て、「→ ◯番目へ」と表示されます。</li>
+    <li><b>▲▼</b>ボタンでも1つずつ動かせます。<b>✕</b>でプレイリストから外します(曲そのものは消えません)。</li>
+    <li>ドラッグ中に Esc キーを押すと、元の位置に戻ります。</li></ul>`},
+  {t: '7. FPとSPの入れ替わり(巡)', b: x => `
+    <p>プレイリストを最後まで流して先頭に戻ることを<b>「巡」</b>と呼びます。巡ごとに FP と SP が自動で入れ替わります。</p>
+    <div class="ex-grid"><b>1巡目</b><span><span class="pg FP">FP</span> ${x.n.sa} → <span class="pg FP">FP</span> ${x.n.sc} → ${x.n.sd}</span>
+    <b>2巡目</b><span><span class="pg SP">SP</span> ${x.n.sb} → <span class="pg FP">FP</span> ${x.n.sc} → ${x.n.sd}</span>
+    <b>3巡目</b><span><span class="pg FP">FP</span> ${x.n.sa} → …(また交互)</span></div>
+    <ul><li>${x.n.kb}はSPがないので、いつもFPを流します。</li>
+    <li>上の <b>FP / SP</b> ボタンで、その巡に流す方を手動で変えられます。</li>
+    <li>続けて次の巡を流すには、リピートを「全体」にします。</li></ul>`},
+  {t: '8. 時間を見る・巡回する範囲', b: x => `
+    <ul><li>プレイリストの上の行に、<b>合計時間と終了予定の時刻</b>がいつも出ています。</li>
+    <li><b>「詳細」</b>を押すと、次の設定が出ます。
+      <ul><li><b>1巡目へ戻す</b>:FPから始め直します。</li>
+      <li><b>巡回 1〜◯番目</b>:例えば「2」にすると、${x.n.ka} → ${x.n.kb} だけを繰り返し、${x.n.sd}は流しません。</li>
+      <li><b>1番目から◯番目までの合計</b>:その曲が終わる時刻がわかります(曲の番号を押しても指定できます)。</li></ul></li>
+    <li>各行の「計」は、1番目からその曲の終わりまでの時間です。</li></ul>`},
+  {t: '9. 再生の操作', b: x => `
+    <ul><li>大きい丸で<b>再生/一時停止</b>。左右のボタンで<b>前へ・次へ(スキップ)</b>。</li>
+    <li>シャッフル、リピート(なし → 全体 → 1曲)を切り替えられます。</li>
+    <li>上の線で再生位置を動かせます。右端で音量を変えられます。</li>
+    <li>プレイリストの行をダブルクリックすると、その曲から再生します。</li>
+    <li>キーボード:Space で再生/停止、← → で戻す/進める、Shift+← → で前/次の曲(設定で変更できます)。</li>
+    <li>設定で「次の人を大きく表示」をオンにすると、再生バーの上に次のスケーターが大きく出ます。</li></ul>`},
+  {t: '10. 曲間と「時間で次へ」', b: x => `
+    <ul><li><b>曲間</b>:曲が終わってから次の曲を流すまでの秒数です(0〜30秒)。待っている間に再生ボタンを押すと、すぐ次へ進みます。</li>
+    <li><b>時間で次へ</b>:例えば「1:00」にすると、どの曲も1分たったら次へ進みます。「オフ」で最後まで流します。</li>
+    <li>合計時間や終了時刻は、どちらも含めて計算されます。</li>
+    <li>1曲ごとに止めたいときは、設定の「自動で連続再生」をオフにします。</li></ul>`},
+  {t: '11. 設定', b: x => `
+    <p>左下の<b>歯車ボタン</b>で設定を開きます。左の一覧からジャンルを選びます。</p>
+    <ul><li><b>再生</b>:自動で連続再生、フェードイン/フェードアウト(秒数)、矢印キーで飛ばす秒数</li>
+    <li><b>曲の調整</b>:曲ごとの音量調整、無音の検出と通知</li>
+    <li><b>音質</b>:イコライザー(おすすめ設定あり)</li>
+    <li><b>スケート</b>:次の人を大きく表示、名前の読み上げ(試験版)</li>
+    <li><b>表示</b>:デザインA/B、ライト/ダーク、アクセントカラー、文字の大きさ、詰め具合、ボタンの大きさ、ライブラリの表示</li>
+    <li><b>キーボード</b>:ショートカットの割り当て</li>
+    <li><b>言語</b>:日本語・English・한국어・繁體中文・简体中文</li></ul>`},
+  {t: '12. 困ったとき', b: x => `
+    <ul><li>再生が途中で止まったら、自動でその位置からやり直します。再生できないファイルは飛ばします。</li>
+    <li>取り込んだ曲・スケーター・プレイリストは<b>この端末の中</b>に保存されます。アプリを更新しても消えません。</li>
+    <li>左下に「保存未固定」と出たら、アプリとしてインストールすると消えにくくなります。</li>
+    <li>この説明は、いつでも左下の <b>?</b> ボタンで見られます。</li></ul>`}
+],
+en: [
+  {t: 'Welcome to Otobako', b: x => `
+    <p>Otobako is a music player for skating practice. It works without an internet connection.</p>
+    <p>This guide uses <b>${x.n.sa}, ${x.n.sb}, ${x.n.sc}, ${x.n.sd}</b> and <b>${x.n.ka}, ${x.n.kb}</b> as examples.</p>
+    <p>Use "Next" to go in order, or pick a topic below. The related part of the screen <span class="hlx">glows blue</span> while you read.</p>
+    <div class="toc"></div>`},
+  {t: '1. Import songs', b: x => `
+    <p>Press <b>"Tools"</b> at the top right of the library (left side) to show the import buttons.</p>
+    <ul><li><b>Import files</b>: choose ${x.n.sa}, ${x.n.sb}… <b>Google Drive, My files and USB drives</b> are on the left of the file picker.</li>
+    <li><b>Import folder</b>: imports every song in a folder. The folder name becomes the <b>category</b>.</li>
+    <li>You can also drag files onto the screen.</li></ul>
+    <p class="note">Songs are stored on this device, so they still play after you unplug the USB drive. The same song is never imported twice.</p>`},
+  {t: '2. Organize songs', b: x => `
+    ${x.song(x.n.sa, '0:30')}${x.song(x.n.sb, '2:50')}
+    <ul><li>Songs are grouped <b>by category</b>; tap a heading to fold it. Use the <b>search box</b> to find a title.</li>
+    <li>The pencil button <b>renames</b> a song (e.g. "track01" → "${x.n.sa}"). The original file name is unchanged.</li>
+    <li>Tick songs, type a category in "Tools" and press <b>"Set category"</b>. The trash button removes them from the app.</li>
+    <li>Songs with long silence at the start or end get a <b>"Silence ○s"</b> mark. Tap it to choose whether to skip the silence.</li>
+    <li>Turn on "Per-song volume" in Settings to adjust each song's volume with the <b>"…" button</b>.</li></ul>`},
+  {t: '3. Register skaters', b: x => `
+    <p>Switch the top toggle to <b>"Skaters"</b>, then press "Tools" → <b>"New skater"</b>.</p>
+    <ol><li>Enter "${x.n.ka}" as the name and "${x.n.ca}" as the club.</li>
+    <li>Add <b>${x.n.sa}</b> and <b>${x.n.sb}</b> from "+ Add a song…" (any number of songs).</li>
+    <li>Press <span class="pg FP">FP</span> on ${x.n.sa} and <span class="pg SP">SP</span> on ${x.n.sb}. The first song you add becomes the FP automatically.</li></ol>
+    ${x.sk(x.n.ka, x.n.ca, 'FP', x.n.sa)}${x.sk(x.n.kb, x.n.cb, 'FP', x.n.sc)}
+    <p class="note">An <b>FP only</b> skater, like ${x.n.kb}, is fine too.</p>`},
+  {t: '4. Filter by club', b: x => `
+    <ul><li>Choose <b>${x.n.ca}</b> in the club menu in "Tools" to show only its members.</li>
+    <li>Then tick "All" and press <b>"Add to list"</b> to add the whole club to the playlist.</li>
+    <li>The club name is always shown next to each name.</li></ul>`},
+  {t: '5. Build a playlist', b: x => `
+    <p>Tick songs or skaters and press <b>"Add to list"</b> (or a skater's "+") to add them to the playlist on the right. When something is ticked, you can also use the bar that appears at the top.</p>
+    <p>Example: ${x.n.ka} → ${x.n.kb} → ${x.n.sd}</p>
+    ${x.sk(x.n.ka, x.n.ca, 'FP', x.n.sa)}${x.sk(x.n.kb, x.n.cb, 'FP', x.n.sc)}${x.song(x.n.sd)}
+    <ul><li>Use the top row to create, rename or delete playlists. You can have as many as you like.</li></ul>`},
+  {t: '6. Reorder and remove', b: x => `
+    <ul><li><b>Drag</b> a row up or down (on touch screens, grab the ⠿ handle). A dashed box shows where it will land, with "→ position ○".</li>
+    <li>The <b>▲▼</b> buttons move one step at a time. <b>✕</b> removes it from the playlist (the song itself stays).</li>
+    <li>Press Esc while dragging to put it back.</li></ul>`},
+  {t: '7. FP / SP rounds', b: x => `
+    <p>Playing through to the end and wrapping to the top is one <b>"round"</b>. FP and SP swap automatically every round.</p>
+    <div class="ex-grid"><b>Round 1</b><span><span class="pg FP">FP</span> ${x.n.sa} → <span class="pg FP">FP</span> ${x.n.sc} → ${x.n.sd}</span>
+    <b>Round 2</b><span><span class="pg SP">SP</span> ${x.n.sb} → <span class="pg FP">FP</span> ${x.n.sc} → ${x.n.sd}</span>
+    <b>Round 3</b><span><span class="pg FP">FP</span> ${x.n.sa} → … (alternating)</span></div>
+    <ul><li>${x.n.kb} has no SP, so the FP always plays.</li>
+    <li>Use the <b>FP / SP</b> buttons at the top to choose manually for the current round.</li>
+    <li>To keep going into the next round, set repeat to "all".</li></ul>`},
+  {t: '8. Times and loop range', b: x => `
+    <ul><li>The row above the playlist always shows the <b>total time and the expected end time</b>.</li>
+    <li>Press <b>"Details"</b> for more:
+      <ul><li><b>Back to round 1</b>: start again from FP.</li>
+      <li><b>Loop 1 – ○</b>: for example "2" repeats only ${x.n.ka} → ${x.n.kb} and skips ${x.n.sd}.</li>
+      <li><b>Total from 1 to ○</b>: shows when that item will end (you can also tap a row number).</li></ul></li>
+    <li>"Σ" on each row is the time from item 1 to the end of that song.</li></ul>`},
+  {t: '9. Playback controls', b: x => `
+    <ul><li>The big circle is <b>play / pause</b>; the buttons beside it are <b>previous / next (skip)</b>.</li>
+    <li>Shuffle and repeat (off → all → one) can be switched.</li>
+    <li>Drag the line at the top to seek. Change the volume at the right.</li>
+    <li>Double-click a playlist row to play from there.</li>
+    <li>Keyboard: Space plays/pauses, ← → seek, Shift+← → previous/next song (changeable in Settings).</li>
+    <li>With "Show next skater large" on, the next skater appears in large text above the player.</li></ul>`},
+  {t: '10. Gap and "Next after"', b: x => `
+    <ul><li><b>Gap</b>: seconds to wait after a song before the next one (0–30s). Press play while waiting to go on at once.</li>
+    <li><b>Next after</b>: for example "1:00" moves on after one minute of every song. "Off" plays to the end.</li>
+    <li>Total and end times include both.</li>
+    <li>To stop after every song, turn off "Continuous playback" in Settings.</li></ul>`},
+  {t: '11. Settings', b: x => `
+    <p>Open Settings with the <b>gear button</b> at the bottom left and pick a section on the left.</p>
+    <ul><li><b>Playback</b>: continuous playback, fade in / fade out (seconds), arrow-key skip</li>
+    <li><b>Songs</b>: per-song volume, silence detection</li>
+    <li><b>Sound</b>: equalizer (with presets)</li>
+    <li><b>Skating</b>: show next skater large, read names aloud (beta)</li>
+    <li><b>Display</b>: design A/B, light/dark, accent color, text size, density, button size, library display</li>
+    <li><b>Keyboard</b>: shortcut keys</li>
+    <li><b>Language</b>: 日本語 · English · 한국어 · 繁體中文 · 简体中文</li></ul>`},
+  {t: '12. Troubleshooting', b: x => `
+    <ul><li>If playback stops unexpectedly, it resumes from the same spot automatically. Files that cannot be played are skipped.</li>
+    <li>Songs, skaters and playlists are saved <b>on this device</b>. Updating the app does not remove them.</li>
+    <li>If "not persistent" appears at the bottom left, installing the app makes data less likely to be removed.</li>
+    <li>You can open this guide any time with the <b>?</b> button at the bottom left.</li></ul>`}
+],
+ko: [
+  {t: '오토바코에 오신 것을 환영합니다', b: x => `
+    <p>오토바코는 스케이트 곡 틀기용 음악 플레이어입니다. 인터넷이 없어도 사용할 수 있습니다.</p>
+    <p>이 설명에서는 예시로 <b>${x.n.sa}·${x.n.sb}·${x.n.sc}·${x.n.sd}</b>와 <b>${x.n.ka}·${x.n.kb}</b>를 사용합니다.</p>
+    <p>「다음」으로 차례대로 보거나, 아래 목차에서 보고 싶은 항목을 고르세요. 설명 중에는 관련된 곳이 <span class="hlx">파랗게 빛납니다</span>.</p>
+    <div class="toc"></div>`},
+  {t: '1. 곡 가져오기', b: x => `
+    <p>왼쪽(라이브러리) 오른쪽 위의 <b>「도구」</b>를 누르면 가져오기 버튼이 나옵니다.</p>
+    <ul><li><b>파일 가져오기</b>: ${x.n.sa}·${x.n.sb}…를 고릅니다. 선택 화면 왼쪽에서 <b>Google 드라이브·내 파일·USB</b>를 열 수 있습니다.</li>
+    <li><b>폴더째로</b>: 폴더 안의 곡을 한꺼번에 가져옵니다. 폴더 이름이 그대로 <b>분류</b>가 됩니다.</li>
+    <li>파일을 화면에 끌어다 놓아도 가져올 수 있습니다.</li></ul>
+    <p class="note">곡은 이 기기 안에 저장되므로 USB를 빼도 재생할 수 있습니다. 같은 곡은 두 번 들어가지 않습니다.</p>`},
+  {t: '2. 곡 정리하기', b: x => `
+    ${x.song(x.n.sa, '0:30')}${x.song(x.n.sb, '2:50')}
+    <ul><li>곡은 <b>분류별</b>로 묶여 있습니다. 제목을 누르면 접고 펼 수 있습니다. 위의 <b>검색창</b>으로 곡을 찾을 수 있습니다.</li>
+    <li>연필 버튼으로 <b>곡 이름을 바꿀</b> 수 있습니다(예: 「track01」→「${x.n.sa}」). 원래 파일 이름은 바뀌지 않습니다.</li>
+    <li>분류를 바꿀 곡을 체크하고 「도구」의 분류 이름 칸에 입력한 뒤 <b>「분류하기」</b>. 휴지통으로 앱에서 삭제할 수 있습니다.</li>
+    <li>곡 앞이나 끝에 긴 무음이 있으면 <b>「무음 ○초」</b> 표시가 나옵니다. 누르면 무음을 건너뛸지 고를 수 있습니다.</li>
+    <li>설정에서 「곡별 음량 조정」을 켜면 <b>「…」 버튼</b>으로 곡마다 음량을 바꿀 수 있습니다.</li></ul>`},
+  {t: '3. 스케이터 등록하기', b: x => `
+    <p>위의 전환을 <b>「스케이터」</b>로 하고 「도구」→<b>「스케이터 등록」</b>을 누릅니다.</p>
+    <ol><li>이름에 「${x.n.ka}」, 클럽에 「${x.n.ca}」를 입력합니다.</li>
+    <li>「＋ 곡 추가…」에서 <b>${x.n.sa}</b>와 <b>${x.n.sb}</b>를 추가합니다(몇 곡이든 가능).</li>
+    <li>${x.n.sa}의 <span class="pg FP">FP</span>, ${x.n.sb}의 <span class="pg SP">SP</span>를 눌러 정합니다. 처음 추가한 곡은 자동으로 FP가 됩니다.</li></ol>
+    ${x.sk(x.n.ka, x.n.ca, 'FP', x.n.sa)}${x.sk(x.n.kb, x.n.cb, 'FP', x.n.sc)}
+    <p class="note">${x.n.kb}처럼 <b>FP만</b> 있어도 괜찮습니다.</p>`},
+  {t: '4. 클럽으로 좁히기', b: x => `
+    <ul><li>「도구」의 클럽 칸에서 <b>${x.n.ca}</b>를 고르면 ${x.n.ca} 사람만 표시됩니다.</li>
+    <li>그대로 「모두」를 체크 → <b>「목록에 추가」</b>로 ${x.n.ca} 전원을 한꺼번에 재생목록에 넣을 수 있습니다.</li>
+    <li>이름 옆에는 항상 클럽 이름이 표시됩니다.</li></ul>`},
+  {t: '5. 재생목록 만들기', b: x => `
+    <p>곡이나 스케이터를 체크하고 <b>「목록에 추가」</b>(또는 스케이터의 「＋」)를 누르면 오른쪽 재생목록에 들어갑니다. 체크하면 위에 나오는 바에서도 추가할 수 있습니다.</p>
+    <p>예: ${x.n.ka} → ${x.n.kb} → ${x.n.sd} 순서로 놓기</p>
+    ${x.sk(x.n.ka, x.n.ca, 'FP', x.n.sa)}${x.sk(x.n.kb, x.n.cb, 'FP', x.n.sc)}${x.song(x.n.sd)}
+    <ul><li>위 칸에서 <b>새로 만들기·이름 변경·삭제</b>를 할 수 있고, 재생목록은 몇 개든 만들 수 있습니다.</li></ul>`},
+  {t: '6. 순서 바꾸기·빼기', b: x => `
+    <ul><li>행을 잡고 위아래로 <b>드래그</b>합니다(터치 조작일 때는 왼쪽 끝의 ⠿를 잡습니다). 들어갈 곳에 점선 상자가 나오고 「→ ○번째로」가 표시됩니다.</li>
+    <li><b>▲▼</b> 버튼으로 한 칸씩 옮길 수도 있습니다. <b>✕</b>로 재생목록에서 뺍니다(곡 자체는 지워지지 않습니다).</li>
+    <li>드래그 중에 Esc 키를 누르면 원래 위치로 돌아갑니다.</li></ul>`},
+  {t: '7. FP와 SP 바뀜(회차)', b: x => `
+    <p>재생목록을 끝까지 틀고 처음으로 돌아오는 것을 <b>「회차」</b>라고 합니다. 회차마다 FP와 SP가 자동으로 바뀝니다.</p>
+    <div class="ex-grid"><b>1회차</b><span><span class="pg FP">FP</span> ${x.n.sa} → <span class="pg FP">FP</span> ${x.n.sc} → ${x.n.sd}</span>
+    <b>2회차</b><span><span class="pg SP">SP</span> ${x.n.sb} → <span class="pg FP">FP</span> ${x.n.sc} → ${x.n.sd}</span>
+    <b>3회차</b><span><span class="pg FP">FP</span> ${x.n.sa} → …(다시 번갈아)</span></div>
+    <ul><li>${x.n.kb}는 SP가 없어서 항상 FP를 틉니다.</li>
+    <li>위의 <b>FP / SP</b> 버튼으로 그 회차에 틀 곡을 직접 바꿀 수 있습니다.</li>
+    <li>다음 회차까지 이어서 틀려면 반복을 「전체」로 합니다.</li></ul>`},
+  {t: '8. 시간 보기·반복 범위', b: x => `
+    <ul><li>재생목록 위 행에 <b>합계 시간과 종료 예정 시각</b>이 항상 나와 있습니다.</li>
+    <li><b>「자세히」</b>를 누르면 다음 설정이 나옵니다.
+      <ul><li><b>1회차로</b>: FP부터 다시 시작합니다.</li>
+      <li><b>반복 1〜○번째</b>: 예를 들어 「2」로 하면 ${x.n.ka} → ${x.n.kb}만 반복하고 ${x.n.sd}는 틀지 않습니다.</li>
+      <li><b>1번째부터 ○번째까지 합계</b>: 그 곡이 끝나는 시각을 알 수 있습니다(곡 번호를 눌러도 지정할 수 있습니다).</li></ul></li>
+    <li>각 행의 「계」는 1번째부터 그 곡 끝까지의 시간입니다.</li></ul>`},
+  {t: '9. 재생 조작', b: x => `
+    <ul><li>큰 원으로 <b>재생/일시정지</b>. 양옆 버튼으로 <b>이전·다음(건너뛰기)</b>.</li>
+    <li>셔플, 반복(안 함 → 전체 → 한 곡)을 바꿀 수 있습니다.</li>
+    <li>위의 선으로 재생 위치를 옮길 수 있습니다. 오른쪽 끝에서 음량을 바꿉니다.</li>
+    <li>재생목록 행을 더블클릭하면 그 곡부터 재생합니다.</li>
+    <li>키보드: Space로 재생/정지, ← →로 뒤로/앞으로, Shift+← →로 이전/다음 곡(설정에서 바꿀 수 있습니다).</li>
+    <li>설정에서 「다음 사람 크게 표시」를 켜면 재생 바 위에 다음 스케이터가 크게 나옵니다.</li></ul>`},
+  {t: '10. 곡 간격과 「시간 후 다음」', b: x => `
+    <ul><li><b>곡 간격</b>: 곡이 끝나고 다음 곡을 틀 때까지의 초입니다(0〜30초). 기다리는 동안 재생 버튼을 누르면 바로 다음으로 넘어갑니다.</li>
+    <li><b>시간 후 다음</b>: 예를 들어 「1:00」으로 하면 모든 곡이 1분 지나면 다음으로 넘어갑니다. 「끄기」면 끝까지 틉니다.</li>
+    <li>합계 시간과 종료 시각은 둘 다 포함해서 계산됩니다.</li>
+    <li>한 곡마다 멈추고 싶으면 설정의 「자동 연속 재생」을 끕니다.</li></ul>`},
+  {t: '11. 설정', b: x => `
+    <p>왼쪽 아래의 <b>톱니바퀴 버튼</b>으로 설정을 엽니다. 왼쪽 목록에서 분야를 고릅니다.</p>
+    <ul><li><b>재생</b>: 자동 연속 재생, 페이드 인/아웃(초), 화살표 키 이동 초</li>
+    <li><b>곡 조정</b>: 곡별 음량 조정, 무음 감지와 알림</li>
+    <li><b>음질</b>: 이퀄라이저(추천 설정 있음)</li>
+    <li><b>스케이트</b>: 다음 사람 크게 표시, 이름 읽어 주기(시험판)</li>
+    <li><b>표시</b>: 디자인 A/B, 라이트/다크, 강조 색상, 글자 크기, 목록 간격, 버튼 크기, 라이브러리 표시</li>
+    <li><b>키보드</b>: 단축키 지정</li>
+    <li><b>언어</b>: 日本語·English·한국어·繁體中文·简体中文</li></ul>`},
+  {t: '12. 곤란할 때', b: x => `
+    <ul><li>재생이 도중에 멈추면 자동으로 그 위치부터 다시 재생합니다. 재생할 수 없는 파일은 건너뜁니다.</li>
+    <li>가져온 곡·스케이터·재생목록은 <b>이 기기 안</b>에 저장됩니다. 앱을 업데이트해도 지워지지 않습니다.</li>
+    <li>왼쪽 아래에 「저장 미고정」이 나오면 앱으로 설치하면 잘 지워지지 않습니다.</li>
+    <li>이 설명은 언제든 왼쪽 아래의 <b>?</b> 버튼으로 볼 수 있습니다.</li></ul>`}
+]
+};
+
+I18N.zht = {
+  appName: 'Otobako 音樂盒', songs: '歌曲', skaters: '選手', library: '曲庫', playlist: '播放清單',
+  searchSong: '搜尋歌曲', searchName: '搜尋姓名', ops: '操作', opsTitle: '開啟匯入、分類、新增等操作',
+  addToList: '新增到列表', add: '新增', clearSel: '取消選擇', importFiles: '匯入檔案', importFilesT: '選擇音訊檔案匯入(也可從 Google 雲端硬碟和 USB 隨身碟匯入)',
+  importDir: '匯入資料夾', importDirT: '匯入整個資料夾(資料夾名稱將成為分類)', foldAll: '摺疊/展開分類', foldT: '摺疊或展開所有分類',
+  selectAll: '全選', selectAllShown: '選擇所有顯示項', all: '全部', allBtn: '全部', catName: '分類名稱', setCat: '設為分類', addToPlTitle: '新增到播放清單',
+  delSelT: '刪除所選歌曲', skNew: '登記選手', addSkToPlT: '將所選選手新增到播放清單', helpT: '使用說明(教程)', settings: '設定',
+  libOpenT: '開啟/關閉曲庫', choosePl: '選擇播放清單', new: '新建', newPlT: '新建播放清單', rename: '重新命名', delPlT: '刪除播放清單',
+  playFromTop: '從頭播放', progT: '本輪為選手播放的曲目', roundT: '每次播放到最後回到開頭時,FP 和 SP 會互換。沒有 SP 的選手播放 FP。',
+  details: '詳細', detT: '開啟迴圈範圍和總時長設定', roundReset: '回到第1輪', cycleFrom: '迴圈 1〜', cycleTo: '首', uptoFrom: '從第1首到', uptoTo: '首的總時長',
+  editTitle: '編輯歌名', shuffle: '隨機播放', prevT: '上一首', playPause: '播放/暫停', nextT: '下一首(跳過)', gap: '間隔', gapT: '一首歌結束後等待多少秒再播放下一首',
+  limit: '定時切換', limitT: '超過這個時間就切到下一首(關閉則播放到最後)', volume: '音量', position: '播放位置', dropHere: '把音訊檔案拖放到這裡',
+  secN: '{n}秒', off: '關', uncat: '未分類', noAudio: '沒有找到音訊檔案', saveFail: '無法儲存(請檢查剩餘空間)',
+  imported: '已匯入{n}首', importedSkip: '(其中{n}首已匯入過)', renamed: '歌名已改為「{v}」',
+  scanRunning: '正在檢查靜音…(剩餘{n}首)', scanFound: '有靜音的歌曲:{n}首',
+  silMsg: '歌曲開頭有 {h}秒、結尾有 {e}秒 的靜音。', silAsk: '播放時跳過靜音嗎?(原檔案不會改變)', silNowCut: '目前會跳過靜音播放。',
+  silCut: '跳過靜音', silKeep: '照常播放', silCutDone: '將跳過靜音播放', silKeepDone: '靜音也照常播放',
+  silCutting: '正在跳過靜音(點選更改)', silCutShort: '已剪靜音', silKept: '保留靜音(點選更改)', silFoundT: '有靜音(點選選擇)', silShort: '靜音 {s}秒',
+  trackVolT: '這首歌的音量', reset: '重置', allCats: '所有分類({n})', countSongs: '{n}首・{d}', noMatchSong: '沒有符合的歌曲',
+  emptyLib: '請點選曲庫右上角的「操作」→「匯入檔案」選擇音訊檔案。<br>在選擇介面的左側可以開啟 Google 雲端硬碟、我的檔案和 USB 隨身碟。<br>使用說明請點左下角的 ? 按鈕。',
+  selCat: '選擇這個分類的全部歌曲', select: '選擇', unplayable: '無法播放?', playThis: '播放這首歌', selSongs: '已選擇{n}首', selSk: '已選擇{n}人',
+  needSelSong: '請先選擇歌曲', needCat: '請輸入分類名稱', catSet: '已將{n}首歌歸入「{c}」', plDefault: '播放清單{n}',
+  addedTo: '已將{x}新增到「{p}」', nSongs: '{n}首', delSongsQ: '要從應用程式中刪除所選的{n}首歌嗎?原檔案不會被刪除。',
+  allClubs: '所有俱樂部({n}人)', nPeople: '{n}人', noClub: '未登記俱樂部', notSet: '未設定', none: '無', close: '關閉', skEdit: '登記/編輯歌曲',
+  name: '姓名', club: '俱樂部', clubEx: '例:○○花滑俱樂部', setFP: '設為 FP', setSP: '設為 SP', removeFromSk: '從這位選手中移除',
+  skNoSongs: '還沒有歌曲,請在下方新增。', addSong: '＋ 新增歌曲…', delSk: '刪除選手', noMatchSk: '沒有符合的選手',
+  emptySk: '請在曲庫右上角的「操作」→「登記選手」中登記姓名並分配歌曲。<br>設好 FP(需要的話再設 SP)後,播放清單會自動切換。',
+  skDefault: '選手{n}', needSelSk: '請先選擇選手', delSkQ: '要刪除「{n}」嗎?(歌曲本身會保留)', skSongAdded: '已為{n}新增「{s}」',
+  newPlQ: '新播放清單的名稱', renPlQ: '播放清單名稱', delPlQ: '要刪除「{n}」嗎?(歌曲和選手會保留在曲庫中)',
+  progSet: '本輪為選手播放{p}', cycleSet: '迴圈第1〜{n}首', cycleAll: '迴圈全部', roundResetDone: '已回到第1輪(FP)',
+  roundNext: '第{n}輪:選手播放{p}', deletedSk: '(已刪除的選手)', noSong: '無歌曲', noSongReg: '沒有登記歌曲', deletedSong: '(已刪除的歌曲)',
+  noPl: '沒有播放清單', roundN: '第{n}輪', emptyPl: '請從曲庫的「歌曲」或「選手」中新增', noPlYet: '請用「新建」建立播放清單,或從曲庫中新增',
+  allN: '全部{n}', cycleLine: '迴圈到這裡 ↑ ・ 下面不迴圈', dragTitle: '拖動以調整順序', numTitle: '顯示到這裡的總時長', origLen: '原長度',
+  cumTitle: '從第1首到這首歌結束(含間隔)', cum: '共 {d}', moveUp: '上移', moveDown: '下移', removeFromPl: '從播放清單中移除',
+  gapN: '間隔{g}', limitN: '{l}後切換', including: '含{x}', oneRound: '1輪:{n}項・{d}', ofAll: '(全部{n}項)',
+  nowRest: '到第{n}首結束還剩 {r}・{w}約{e}結束', ifPlay: '若播放,', sumPlaying: '到第{n}首還剩 {r} → 約{e}結束',
+  shuffleNoCalc: '隨機播放時不計算剩餘時間', shuffling: '隨機播放中', fromTop: '現在從頭播放,第{n}首約{e}結束',
+  sumIdle: '到第{n}首 {d} ・ 現在播放約{e}結束', cycleShort: '(迴圈1〜{n})',
+  dragSame: '第{n}首(原位置)', dragHere: '放在這裡 → 第{n}首', dragOrig: '原位置', dragTo: '→ 第{n}首', moved: '已從第{a}首移到第{b}首',
+  pressPlay: '請按播放按鈕', nothingPlayable: '沒有可以播放的歌曲', cantPlaySkip: '無法播放「{s}」,已跳過',
+  noDataSkip: '找不到「{s}」的資料,已跳過', badFormat: '「{s}」的格式無法在此裝置上播放,已跳過', recovered: '播放中斷,已恢復',
+  stuckRecovered: '播放卡住,已恢復', noTrack: '未選擇歌曲', npHint: '匯入檔案後按播放按鈕', nextIn: '{g}後下一首',
+  skNoSongSkip: '{n} 沒有登記歌曲,已跳過', songMissingSkip: '找不到歌曲,已跳過',
+  endReached: '已播放到最後。按播放按鈕開始下一輪', readyNext: '已準備好下一首。按播放按鈕開始',
+  rep0: '不重複', rep1: '全部重複(繼續下一輪)', rep2: '單曲重複',
+  nextLabel: '下一位', nextSoon: '馬上', manualStart: '按播放開始',
+  sayFree: '{n},自由滑', sayShort: '{n},短節目',
+  pressKey: '請按鍵…', unset: '未設定', change: '更改', resetDefault: '恢復預設',
+  keysDesc: '點「更改」後按下要分配的鍵(也可與 Shift、Ctrl、Alt 組合)。按 Esc 取消。',
+  version: '版本', tutorial: '使用說明(教程)', tutorialD: '用例子依次說明所有功能。', open: '開啟', storage: '儲存空間',
+  scanNow: '重新檢查所有歌曲', speakNote: '未聯網時可能無法朗讀。', speakTest: '朗讀測試', presets: '推薦設定', beta: '測試版',
+  storeUse: '已用 {u} / 剩餘 {f}', notPersist: '・儲存未固定', notPersistT: '儲存未固定。安裝為應用程式後,歌曲資料不易被清除。',
+  noStorage: '這個瀏覽器無法使用儲存功能', toc: '目錄', prev: '上一頁', next: '下一頁', finish: '完成',
+  'ex.songA': '歌曲A', 'ex.songB': '歌曲B', 'ex.songC': '歌曲C', 'ex.songD': '歌曲D', 'ex.skA': '選手A', 'ex.skB': '選手B', 'ex.clubA': '俱樂部A', 'ex.clubB': '俱樂部B',
+  'cat.play': '播放', 'cat.tracks': '歌曲調整', 'cat.sound': '音質', 'cat.skate': '滑冰', 'cat.display': '顯示', 'cat.keys': '鍵盤', 'cat.lang': '語言', 'cat.about': '資訊',
+  'set.autoNext': '自動連續播放', 'set.autoNext.d': '關閉後,每首歌結束都會停下,準備好下一首等待。按播放按鈕開始。',
+  'set.fadeIn': '淡入', 'set.fadeIn.d': '歌曲開始和恢復播放時,音量逐漸變大。', 'set.fadeInSec': '淡入時長',
+  'set.fadeOut': '淡出', 'set.fadeOut.d': '在下一首、上一首、暫停和「定時切換」時,先逐漸減小音量再切換。', 'set.fadeOutSec': '淡出時長',
+  'set.seekSec': '方向鍵跳轉秒數', 'set.seekSec.d': '用 ← → 鍵後退/前進的秒數。',
+  'set.trackVol': '單曲音量調整', 'set.trackVol.d': '開啟後,歌曲行會出現「…」按鈕,可按 ±12dB 調整每首歌的音量。',
+  'set.silence': '靜音檢測與提示', 'set.silence.d': '找出歌曲開頭或結尾的長靜音,並在歌曲行上標記。點選標記可選擇是否跳過靜音。',
+  'set.eqOn': '均衡器', 'set.eqOn.d': '統一調整所有歌曲的音質(低音〜高音)。',
+  'set.nextBig': '放大顯示下一位', 'set.nextBig.d': '在播放欄上方以大字顯示下一位選手和歌曲。',
+  'set.speak': '朗讀姓名', 'set.speak.d': '在選手的歌曲前朗讀「○○,自由滑」再播放。僅聯網時可用。',
+  'set.skin': '設計', 'set.skin.d': '佈局和用法不變,只改變外觀。',
+  'set.mode': '明暗', 'set.mode.d': '「自動」跟隨 Chromebook 的設定。',
+  'set.accent': '強調色', 'set.accent.d': '在設計B中更改按鈕和選中項的顏色。',
+  'set.fs': '文字大小', 'set.fs.d': '更改整個應用程式的文字大小。',
+  'set.den': '列表密度', 'set.den.d': '更改歌曲和選手行的高度。',
+  'set.btn': '按鈕大小', 'set.btn.d': '觸屏操作建議「大」,主要用滑鼠建議「小」。',
+  'set.libShow': '曲庫顯示', 'set.libShow.d': '選「僅播放清單」時右側會佔滿螢幕,曲庫只在需要時用上方按鈕開啟。',
+  'set.lang': '言語 / Language / 언어 / 語言', 'set.lang.d': '選擇應用程式的顯示語言。',
+  'opt.seekSec.5': '5秒', 'opt.seekSec.10': '10秒', 'opt.seekSec.15': '15秒', 'opt.skin.win': 'A', 'opt.skin.ios': 'B',
+  'opt.mode.auto': '自動', 'opt.mode.light': '淺色', 'opt.mode.dark': '深色',
+  'opt.fs.s': '小', 'opt.fs.m': '標準', 'opt.fs.l': '大', 'opt.fs.xl': '特大',
+  'opt.den.compact': '緊湊', 'opt.den.normal': '標準', 'opt.den.comfy': '寬鬆',
+  'opt.btn.l': '大', 'opt.btn.s': '小', 'opt.libShow.both': '並排顯示', 'opt.libShow.pl': '僅播放清單',
+  'opt.lang.ja': '日本語', 'opt.lang.en': 'English', 'opt.lang.ko': '한국어', 'opt.lang.zht': '繁體中文', 'opt.lang.zhs': '简体中文',
+  'opt.accent.blue': '藍', 'opt.accent.indigo': '靛藍', 'opt.accent.purple': '紫', 'opt.accent.pink': '粉紅', 'opt.accent.red': '紅', 'opt.accent.orange': '橙', 'opt.accent.green': '綠', 'opt.accent.teal': '青',
+  'eqp.flat': '平直', 'eqp.bass': '增強低音', 'eqp.vocal': '人聲・高音更清晰', 'eqp.rink': '減少回聲(冰場)', 'eqp.small': '小音箱',
+  'act.play': '播放 / 暫停', 'act.next': '下一首', 'act.prev': '上一首', 'act.fwd': '快進', 'act.back': '快退', 'act.volUp': '音量加大', 'act.volDown': '音量減小', 'act.prog': '切換 FP / SP'
+};
+TUT_I18N.zht = [
+  {t: '歡迎使用 Otobako 音樂盒', b: x => `
+    <p>Otobako 是花樣滑冰放音樂用的播放器,沒有網路也能使用。</p>
+    <p>本說明以 <b>${x.n.sa}・${x.n.sb}・${x.n.sc}・${x.n.sd}</b> 和 <b>${x.n.ka}・${x.n.kb}</b> 為例。</p>
+    <p>用「下一頁」依次檢視,或從下面的目錄選擇想看的專案。說明時,相關位置會<span class="hlx">閃藍光</span>。</p>
+    <div class="toc"></div>`},
+  {t: '1. 匯入歌曲', b: x => `
+    <p>點選左側(曲庫)右上角的<b>「操作」</b>,會出現匯入按鈕。</p>
+    <ul><li><b>匯入檔案</b>:選擇${x.n.sa}、${x.n.sb}…。在選擇介面的左側可以開啟 <b>Google 雲端硬碟、我的檔案和 USB 隨身碟</b>。</li>
+    <li><b>匯入資料夾</b>:一次匯入資料夾中的所有歌曲。資料夾名稱直接成為<b>分類</b>。</li>
+    <li>也可以把檔案拖到畫面上匯入。</li></ul>
+    <p class="note">歌曲儲存在本裝置中,拔掉 USB 隨身碟也能播放。同一首歌不會重複匯入。</p>`},
+  {t: '2. 整理歌曲', b: x => `
+    ${x.song(x.n.sa, '0:30')}${x.song(x.n.sb, '2:50')}
+    <ul><li>歌曲按<b>分類</b>歸在一起,點選標題可以摺疊/展開。用上方的<b>搜尋框</b>查詢歌名。</li>
+    <li>用鉛筆按鈕可以<b>修改歌名</b>(例:「track01」→「${x.n.sa}」),原檔名不變。</li>
+    <li>勾選要改分類的歌曲,在「操作」的分類名稱欄輸入後點<b>「設為分類」</b>。用垃圾桶可從應用程式中刪除。</li>
+    <li>如果歌曲開頭或結尾有較長靜音,會顯示<b>「靜音 ○秒」</b>標記。點選可選擇是否跳過靜音。</li>
+    <li>在設定中開啟「單曲音量調整」後,可以用<b>「…」按鈕</b>調整每首歌的音量。</li></ul>`},
+  {t: '3. 登記選手', b: x => `
+    <p>把上方的切換設為<b>「選手」</b>,點選「操作」→<b>「登記選手」</b>。</p>
+    <ol><li>姓名輸入「${x.n.ka}」,俱樂部輸入「${x.n.ca}」。</li>
+    <li>從「＋ 新增歌曲…」新增 <b>${x.n.sa}</b> 和 <b>${x.n.sb}</b>(幾首都可以)。</li>
+    <li>點${x.n.sa}的 <span class="pg FP">FP</span> 和${x.n.sb}的 <span class="pg SP">SP</span> 來設定。第一首新增的歌會自動成為 FP。</li></ol>
+    ${x.sk(x.n.ka, x.n.ca, 'FP', x.n.sa)}${x.sk(x.n.kb, x.n.cb, 'FP', x.n.sc)}
+    <p class="note">像${x.n.kb}那樣<b>只有 FP</b> 也沒問題。</p>`},
+  {t: '4. 按俱樂部篩選', b: x => `
+    <ul><li>在「操作」的俱樂部欄選擇<b>${x.n.ca}</b>,就只顯示${x.n.ca}的選手。</li>
+    <li>接著勾選「全部」→ 點<b>「新增到列表」</b>,即可把${x.n.ca}全員一次加入播放清單。</li>
+    <li>姓名旁邊總會顯示俱樂部名稱。</li></ul>`},
+  {t: '5. 建立播放清單', b: x => `
+    <p>勾選歌曲或選手後點<b>「新增到列表」</b>(或選手的「＋」),就會加入右側的播放清單。勾選後也可以用上方出現的提示欄新增。</p>
+    <p>例:按 ${x.n.ka} → ${x.n.kb} → ${x.n.sd} 的順序排列</p>
+    ${x.sk(x.n.ka, x.n.ca, 'FP', x.n.sa)}${x.sk(x.n.kb, x.n.cb, 'FP', x.n.sc)}${x.song(x.n.sd)}
+    <ul><li>上方可以<b>新建、重新命名、刪除</b>,播放清單數量不限。</li></ul>`},
+  {t: '6. 調整順序・移除', b: x => `
+    <ul><li>按住一行上下<b>拖動</b>(觸屏時按住左端的 ⠿)。要放入的位置會出現虛線框,並顯示「→ 第○首」。</li>
+    <li>也可以用 <b>▲▼</b> 按鈕一格一格移動。用 <b>✕</b> 從播放清單中移除(歌曲本身不會刪除)。</li>
+    <li>拖動時按 Esc 鍵會回到原位置。</li></ul>`},
+  {t: '7. FP 與 SP 的輪換(輪)', b: x => `
+    <p>播放清單播放到最後再回到開頭叫做<b>「一輪」</b>。每一輪 FP 和 SP 會自動互換。</p>
+    <div class="ex-grid"><b>第1輪</b><span><span class="pg FP">FP</span> ${x.n.sa} → <span class="pg FP">FP</span> ${x.n.sc} → ${x.n.sd}</span>
+    <b>第2輪</b><span><span class="pg SP">SP</span> ${x.n.sb} → <span class="pg FP">FP</span> ${x.n.sc} → ${x.n.sd}</span>
+    <b>第3輪</b><span><span class="pg FP">FP</span> ${x.n.sa} → …(繼續交替)</span></div>
+    <ul><li>${x.n.kb}沒有 SP,所以總是播放 FP。</li>
+    <li>用上方的 <b>FP / SP</b> 按鈕可以手動更改本輪播放的曲目。</li>
+    <li>要接著播放下一輪,請把重複設為「全部」。</li></ul>`},
+  {t: '8. 檢視時間・迴圈範圍', b: x => `
+    <ul><li>播放清單上方一行會一直顯示<b>總時長和預計結束時間</b>。</li>
+    <li>點<b>「詳細」</b>會出現以下設定:
+      <ul><li><b>回到第1輪</b>:從 FP 重新開始。</li>
+      <li><b>迴圈 1〜○首</b>:例如設為「2」,就只重複 ${x.n.ka} → ${x.n.kb},不播放${x.n.sd}。</li>
+      <li><b>從第1首到○首的總時長</b>:可以知道那首歌的結束時間(點歌曲編號也能指定)。</li></ul></li>
+    <li>每行的「共」是從第1首到這首歌結束的時間。</li></ul>`},
+  {t: '9. 播放操作', b: x => `
+    <ul><li>大圓按鈕是<b>播放/暫停</b>,兩側按鈕是<b>上一首・下一首(跳過)</b>。</li>
+    <li>可以切換隨機播放和重複(不重複 → 全部 → 單曲)。</li>
+    <li>拖動上方的線條可以移動播放位置,右端可以調整音量。</li>
+    <li>雙擊播放清單的一行,會從那首歌開始播放。</li>
+    <li>鍵盤:Space 播放/暫停,← → 後退/前進,Shift+← → 上一首/下一首(可在設定中更改)。</li>
+    <li>在設定中開啟「放大顯示下一位」後,播放欄上方會大字顯示下一位選手。</li></ul>`},
+  {t: '10. 間隔與「定時切換」', b: x => `
+    <ul><li><b>間隔</b>:一首歌結束後到播放下一首之間的秒數(0〜30秒)。等待時按播放按鈕會立刻進入下一首。</li>
+    <li><b>定時切換</b>:例如設為「1:00」,每首歌播放1分鐘後就切到下一首。「關」則播放到最後。</li>
+    <li>總時長和結束時間都會把這兩項計算在內。</li>
+    <li>想每首歌都停下時,請在設定中關閉「自動連續播放」。</li></ul>`},
+  {t: '11. 設定', b: x => `
+    <p>用左下角的<b>齒輪按鈕</b>開啟設定,從左側列表選擇類別。</p>
+    <ul><li><b>播放</b>:自動連續播放、淡入/淡出(秒數)、方向鍵跳轉秒數</li>
+    <li><b>歌曲調整</b>:單曲音量調整、靜音檢測與提示</li>
+    <li><b>音質</b>:均衡器(含推薦設定)</li>
+    <li><b>滑冰</b>:放大顯示下一位、朗讀姓名(測試版)</li>
+    <li><b>顯示</b>:設計A/B、淺色/深色、強調色、文字大小、列表密度、按鈕大小、曲庫顯示</li>
+    <li><b>鍵盤</b>:快捷鍵分配</li>
+    <li><b>語言</b>:日本語・English・한국어・繁體中文・简体中文</li></ul>`},
+  {t: '12. 遇到問題時', b: x => `
+    <ul><li>如果播放中途停止,會自動從該位置重新播放。無法播放的檔案會被跳過。</li>
+    <li>匯入的歌曲、選手和播放清單儲存在<b>本裝置中</b>。更新應用程式也不會消失。</li>
+    <li>如果左下角顯示「儲存未固定」,安裝為應用程式後資料就不易被清除。</li>
+    <li>隨時可以用左下角的 <b>?</b> 按鈕檢視本說明。</li></ul>`}
+];
+
+I18N.zhs = {
+  appName: 'Otobako 音乐盒', songs: '歌曲', skaters: '选手', library: '曲库', playlist: '播放列表',
+  searchSong: '搜索歌曲', searchName: '搜索姓名', ops: '操作', opsTitle: '打开导入、分类、添加等操作',
+  addToList: '添加到列表', add: '添加', clearSel: '取消选择', importFiles: '导入文件', importFilesT: '选择音频文件导入(也可从 Google 云端硬盘和 U 盘导入)',
+  importDir: '导入文件夹', importDirT: '导入整个文件夹(文件夹名称将成为分类)', foldAll: '折叠/展开分类', foldT: '折叠或展开所有分类',
+  selectAll: '全选', selectAllShown: '选择所有显示项', all: '全部', allBtn: '全部', catName: '分类名称', setCat: '设为分类', addToPlTitle: '添加到播放列表',
+  delSelT: '删除所选歌曲', skNew: '登记选手', addSkToPlT: '将所选选手添加到播放列表', helpT: '使用说明(教程)', settings: '设置',
+  libOpenT: '打开/关闭曲库', choosePl: '选择播放列表', new: '新建', newPlT: '新建播放列表', rename: '重命名', delPlT: '删除播放列表',
+  playFromTop: '从头播放', progT: '本轮为选手播放的曲目', roundT: '每次播放到最后回到开头时,FP 和 SP 会互换。没有 SP 的选手播放 FP。',
+  details: '详细', detT: '打开循环范围和总时长设置', roundReset: '回到第1轮', cycleFrom: '循环 1〜', cycleTo: '首', uptoFrom: '从第1首到', uptoTo: '首的总时长',
+  editTitle: '编辑歌名', shuffle: '随机播放', prevT: '上一首', playPause: '播放/暂停', nextT: '下一首(跳过)', gap: '间隔', gapT: '一首歌结束后等待多少秒再播放下一首',
+  limit: '定时切换', limitT: '超过这个时间就切到下一首(关闭则播放到最后)', volume: '音量', position: '播放位置', dropHere: '把音频文件拖放到这里',
+  secN: '{n}秒', off: '关', uncat: '未分类', noAudio: '没有找到音频文件', saveFail: '无法保存(请检查剩余空间)',
+  imported: '已导入{n}首', importedSkip: '(其中{n}首已导入过)', renamed: '歌名已改为「{v}」',
+  scanRunning: '正在检查静音…(剩余{n}首)', scanFound: '有静音的歌曲:{n}首',
+  silMsg: '歌曲开头有 {h}秒、结尾有 {e}秒 的静音。', silAsk: '播放时跳过静音吗?(原文件不会改变)', silNowCut: '目前会跳过静音播放。',
+  silCut: '跳过静音', silKeep: '照常播放', silCutDone: '将跳过静音播放', silKeepDone: '静音也照常播放',
+  silCutting: '正在跳过静音(点击更改)', silCutShort: '已剪静音', silKept: '保留静音(点击更改)', silFoundT: '有静音(点击选择)', silShort: '静音 {s}秒',
+  trackVolT: '这首歌的音量', reset: '重置', allCats: '所有分类({n})', countSongs: '{n}首・{d}', noMatchSong: '没有符合的歌曲',
+  emptyLib: '请点击曲库右上角的「操作」→「导入文件」选择音频文件。<br>在选择界面的左侧可以打开 Google 云端硬盘、我的文件和 U 盘。<br>使用说明请点左下角的 ? 按钮。',
+  selCat: '选择这个分类的全部歌曲', select: '选择', unplayable: '无法播放?', playThis: '播放这首歌', selSongs: '已选择{n}首', selSk: '已选择{n}人',
+  needSelSong: '请先选择歌曲', needCat: '请输入分类名称', catSet: '已将{n}首歌归入「{c}」', plDefault: '播放列表{n}',
+  addedTo: '已将{x}添加到「{p}」', nSongs: '{n}首', delSongsQ: '要从应用中删除所选的{n}首歌吗?原文件不会被删除。',
+  allClubs: '所有俱乐部({n}人)', nPeople: '{n}人', noClub: '未登记俱乐部', notSet: '未设置', none: '无', close: '关闭', skEdit: '登记/编辑歌曲',
+  name: '姓名', club: '俱乐部', clubEx: '例:○○花滑俱乐部', setFP: '设为 FP', setSP: '设为 SP', removeFromSk: '从这位选手中移除',
+  skNoSongs: '还没有歌曲,请在下方添加。', addSong: '＋ 添加歌曲…', delSk: '删除选手', noMatchSk: '没有符合的选手',
+  emptySk: '请在曲库右上角的「操作」→「登记选手」中登记姓名并分配歌曲。<br>设好 FP(需要的话再设 SP)后,播放列表会自动切换。',
+  skDefault: '选手{n}', needSelSk: '请先选择选手', delSkQ: '要删除「{n}」吗?(歌曲本身会保留)', skSongAdded: '已为{n}添加「{s}」',
+  newPlQ: '新播放列表的名称', renPlQ: '播放列表名称', delPlQ: '要删除「{n}」吗?(歌曲和选手会保留在曲库中)',
+  progSet: '本轮为选手播放{p}', cycleSet: '循环第1〜{n}首', cycleAll: '循环全部', roundResetDone: '已回到第1轮(FP)',
+  roundNext: '第{n}轮:选手播放{p}', deletedSk: '(已删除的选手)', noSong: '无歌曲', noSongReg: '没有登记歌曲', deletedSong: '(已删除的歌曲)',
+  noPl: '没有播放列表', roundN: '第{n}轮', emptyPl: '请从曲库的「歌曲」或「选手」中添加', noPlYet: '请用「新建」创建播放列表,或从曲库中添加',
+  allN: '全部{n}', cycleLine: '循环到这里 ↑ ・ 下面不循环', dragTitle: '拖动以调整顺序', numTitle: '显示到这里的总时长', origLen: '原长度',
+  cumTitle: '从第1首到这首歌结束(含间隔)', cum: '共 {d}', moveUp: '上移', moveDown: '下移', removeFromPl: '从播放列表中移除',
+  gapN: '间隔{g}', limitN: '{l}后切换', including: '含{x}', oneRound: '1轮:{n}项・{d}', ofAll: '(全部{n}项)',
+  nowRest: '到第{n}首结束还剩 {r}・{w}约{e}结束', ifPlay: '若播放,', sumPlaying: '到第{n}首还剩 {r} → 约{e}结束',
+  shuffleNoCalc: '随机播放时不计算剩余时间', shuffling: '随机播放中', fromTop: '现在从头播放,第{n}首约{e}结束',
+  sumIdle: '到第{n}首 {d} ・ 现在播放约{e}结束', cycleShort: '(循环1〜{n})',
+  dragSame: '第{n}首(原位置)', dragHere: '放在这里 → 第{n}首', dragOrig: '原位置', dragTo: '→ 第{n}首', moved: '已从第{a}首移到第{b}首',
+  pressPlay: '请按播放按钮', nothingPlayable: '没有可以播放的歌曲', cantPlaySkip: '无法播放「{s}」,已跳过',
+  noDataSkip: '找不到「{s}」的数据,已跳过', badFormat: '「{s}」的格式无法在此设备上播放,已跳过', recovered: '播放中断,已恢复',
+  stuckRecovered: '播放卡住,已恢复', noTrack: '未选择歌曲', npHint: '导入文件后按播放按钮', nextIn: '{g}后下一首',
+  skNoSongSkip: '{n} 没有登记歌曲,已跳过', songMissingSkip: '找不到歌曲,已跳过',
+  endReached: '已播放到最后。按播放按钮开始下一轮', readyNext: '已准备好下一首。按播放按钮开始',
+  rep0: '不重复', rep1: '全部重复(继续下一轮)', rep2: '单曲重复',
+  nextLabel: '下一位', nextSoon: '马上', manualStart: '按播放开始',
+  sayFree: '{n},自由滑', sayShort: '{n},短节目',
+  pressKey: '请按键…', unset: '未设置', change: '更改', resetDefault: '恢复默认',
+  keysDesc: '点「更改」后按下要分配的键(也可与 Shift、Ctrl、Alt 组合)。按 Esc 取消。',
+  version: '版本', tutorial: '使用说明(教程)', tutorialD: '用例子依次说明所有功能。', open: '打开', storage: '存储空间',
+  scanNow: '重新检查所有歌曲', speakNote: '未联网时可能无法朗读。', speakTest: '朗读测试', presets: '推荐设置', beta: '测试版',
+  storeUse: '已用 {u} / 剩余 {f}', notPersist: '・存储未固定', notPersistT: '存储未固定。安装为应用后,歌曲数据不易被清除。',
+  noStorage: '此浏览器无法使用保存功能', toc: '目录', prev: '上一页', next: '下一页', finish: '完成',
+  'ex.songA': '歌曲A', 'ex.songB': '歌曲B', 'ex.songC': '歌曲C', 'ex.songD': '歌曲D', 'ex.skA': '选手A', 'ex.skB': '选手B', 'ex.clubA': '俱乐部A', 'ex.clubB': '俱乐部B',
+  'cat.play': '播放', 'cat.tracks': '歌曲调整', 'cat.sound': '音质', 'cat.skate': '滑冰', 'cat.display': '显示', 'cat.keys': '键盘', 'cat.lang': '语言', 'cat.about': '信息',
+  'set.autoNext': '自动连续播放', 'set.autoNext.d': '关闭后,每首歌结束都会停下,准备好下一首等待。按播放按钮开始。',
+  'set.fadeIn': '淡入', 'set.fadeIn.d': '歌曲开始和恢复播放时,音量逐渐变大。', 'set.fadeInSec': '淡入时长',
+  'set.fadeOut': '淡出', 'set.fadeOut.d': '在下一首、上一首、暂停和「定时切换」时,先逐渐减小音量再切换。', 'set.fadeOutSec': '淡出时长',
+  'set.seekSec': '方向键跳转秒数', 'set.seekSec.d': '用 ← → 键后退/前进的秒数。',
+  'set.trackVol': '单曲音量调整', 'set.trackVol.d': '开启后,歌曲行会出现「…」按钮,可按 ±12dB 调整每首歌的音量。',
+  'set.silence': '静音检测与提示', 'set.silence.d': '找出歌曲开头或结尾的长静音,并在歌曲行上标记。点击标记可选择是否跳过静音。',
+  'set.eqOn': '均衡器', 'set.eqOn.d': '统一调整所有歌曲的音质(低音〜高音)。',
+  'set.nextBig': '放大显示下一位', 'set.nextBig.d': '在播放栏上方以大字显示下一位选手和歌曲。',
+  'set.speak': '朗读姓名', 'set.speak.d': '在选手的歌曲前朗读「○○,自由滑」再播放。仅联网时可用。',
+  'set.skin': '设计', 'set.skin.d': '布局和用法不变,只改变外观。',
+  'set.mode': '明暗', 'set.mode.d': '「自动」跟随 Chromebook 的设置。',
+  'set.accent': '强调色', 'set.accent.d': '在设计B中更改按钮和选中项的颜色。',
+  'set.fs': '文字大小', 'set.fs.d': '更改整个应用的文字大小。',
+  'set.den': '列表密度', 'set.den.d': '更改歌曲和选手行的高度。',
+  'set.btn': '按钮大小', 'set.btn.d': '触屏操作建议「大」,主要用鼠标建议「小」。',
+  'set.libShow': '曲库显示', 'set.libShow.d': '选「仅播放列表」时右侧会占满屏幕,曲库只在需要时用上方按钮打开。',
+  'set.lang': '言語 / Language / 언어 / 语言', 'set.lang.d': '选择应用的显示语言。',
+  'opt.seekSec.5': '5秒', 'opt.seekSec.10': '10秒', 'opt.seekSec.15': '15秒', 'opt.skin.win': 'A', 'opt.skin.ios': 'B',
+  'opt.mode.auto': '自动', 'opt.mode.light': '浅色', 'opt.mode.dark': '深色',
+  'opt.fs.s': '小', 'opt.fs.m': '标准', 'opt.fs.l': '大', 'opt.fs.xl': '特大',
+  'opt.den.compact': '紧凑', 'opt.den.normal': '标准', 'opt.den.comfy': '宽松',
+  'opt.btn.l': '大', 'opt.btn.s': '小', 'opt.libShow.both': '并排显示', 'opt.libShow.pl': '仅播放列表',
+  'opt.lang.ja': '日本語', 'opt.lang.en': 'English', 'opt.lang.ko': '한국어', 'opt.lang.zht': '繁體中文', 'opt.lang.zhs': '简体中文',
+  'opt.accent.blue': '蓝', 'opt.accent.indigo': '靛蓝', 'opt.accent.purple': '紫', 'opt.accent.pink': '粉红', 'opt.accent.red': '红', 'opt.accent.orange': '橙', 'opt.accent.green': '绿', 'opt.accent.teal': '青',
+  'eqp.flat': '平直', 'eqp.bass': '增强低音', 'eqp.vocal': '人声・高音更清晰', 'eqp.rink': '减少回声(冰场)', 'eqp.small': '小音箱',
+  'act.play': '播放 / 暂停', 'act.next': '下一首', 'act.prev': '上一首', 'act.fwd': '快进', 'act.back': '快退', 'act.volUp': '音量加大', 'act.volDown': '音量减小', 'act.prog': '切换 FP / SP'
+};
+TUT_I18N.zhs = [
+  {t: '欢迎使用 Otobako 音乐盒', b: x => `
+    <p>Otobako 是花样滑冰放音乐用的播放器,没有网络也能使用。</p>
+    <p>本说明以 <b>${x.n.sa}・${x.n.sb}・${x.n.sc}・${x.n.sd}</b> 和 <b>${x.n.ka}・${x.n.kb}</b> 为例。</p>
+    <p>用「下一页」依次查看,或从下面的目录选择想看的项目。说明时,相关位置会<span class="hlx">闪蓝光</span>。</p>
+    <div class="toc"></div>`},
+  {t: '1. 导入歌曲', b: x => `
+    <p>点击左侧(曲库)右上角的<b>「操作」</b>,会出现导入按钮。</p>
+    <ul><li><b>导入文件</b>:选择${x.n.sa}、${x.n.sb}…。在选择界面的左侧可以打开 <b>Google 云端硬盘、我的文件和 U 盘</b>。</li>
+    <li><b>导入文件夹</b>:一次导入文件夹中的所有歌曲。文件夹名称直接成为<b>分类</b>。</li>
+    <li>也可以把文件拖到画面上导入。</li></ul>
+    <p class="note">歌曲保存在本设备中,拔掉 U 盘也能播放。同一首歌不会重复导入。</p>`},
+  {t: '2. 整理歌曲', b: x => `
+    ${x.song(x.n.sa, '0:30')}${x.song(x.n.sb, '2:50')}
+    <ul><li>歌曲按<b>分类</b>归在一起,点击标题可以折叠/展开。用上方的<b>搜索框</b>查找歌名。</li>
+    <li>用铅笔按钮可以<b>修改歌名</b>(例:「track01」→「${x.n.sa}」),原文件名不变。</li>
+    <li>勾选要改分类的歌曲,在「操作」的分类名称栏输入后点<b>「设为分类」</b>。用垃圾桶可从应用中删除。</li>
+    <li>如果歌曲开头或结尾有较长静音,会显示<b>「静音 ○秒」</b>标记。点击可选择是否跳过静音。</li>
+    <li>在设置中开启「单曲音量调整」后,可以用<b>「…」按钮</b>调整每首歌的音量。</li></ul>`},
+  {t: '3. 登记选手', b: x => `
+    <p>把上方的切换设为<b>「选手」</b>,点击「操作」→<b>「登记选手」</b>。</p>
+    <ol><li>姓名输入「${x.n.ka}」,俱乐部输入「${x.n.ca}」。</li>
+    <li>从「＋ 添加歌曲…」添加 <b>${x.n.sa}</b> 和 <b>${x.n.sb}</b>(几首都可以)。</li>
+    <li>点${x.n.sa}的 <span class="pg FP">FP</span> 和${x.n.sb}的 <span class="pg SP">SP</span> 来设定。第一首添加的歌会自动成为 FP。</li></ol>
+    ${x.sk(x.n.ka, x.n.ca, 'FP', x.n.sa)}${x.sk(x.n.kb, x.n.cb, 'FP', x.n.sc)}
+    <p class="note">像${x.n.kb}那样<b>只有 FP</b> 也没问题。</p>`},
+  {t: '4. 按俱乐部筛选', b: x => `
+    <ul><li>在「操作」的俱乐部栏选择<b>${x.n.ca}</b>,就只显示${x.n.ca}的选手。</li>
+    <li>接着勾选「全部」→ 点<b>「添加到列表」</b>,即可把${x.n.ca}全员一次加入播放列表。</li>
+    <li>姓名旁边总会显示俱乐部名称。</li></ul>`},
+  {t: '5. 创建播放列表', b: x => `
+    <p>勾选歌曲或选手后点<b>「添加到列表」</b>(或选手的「＋」),就会加入右侧的播放列表。勾选后也可以用上方出现的提示栏添加。</p>
+    <p>例:按 ${x.n.ka} → ${x.n.kb} → ${x.n.sd} 的顺序排列</p>
+    ${x.sk(x.n.ka, x.n.ca, 'FP', x.n.sa)}${x.sk(x.n.kb, x.n.cb, 'FP', x.n.sc)}${x.song(x.n.sd)}
+    <ul><li>上方可以<b>新建、重命名、删除</b>,播放列表数量不限。</li></ul>`},
+  {t: '6. 调整顺序・移除', b: x => `
+    <ul><li>按住一行上下<b>拖动</b>(触屏时按住左端的 ⠿)。要放入的位置会出现虚线框,并显示「→ 第○首」。</li>
+    <li>也可以用 <b>▲▼</b> 按钮一格一格移动。用 <b>✕</b> 从播放列表中移除(歌曲本身不会删除)。</li>
+    <li>拖动时按 Esc 键会回到原位置。</li></ul>`},
+  {t: '7. FP 与 SP 的轮换(轮)', b: x => `
+    <p>播放列表播放到最后再回到开头叫做<b>「一轮」</b>。每一轮 FP 和 SP 会自动互换。</p>
+    <div class="ex-grid"><b>第1轮</b><span><span class="pg FP">FP</span> ${x.n.sa} → <span class="pg FP">FP</span> ${x.n.sc} → ${x.n.sd}</span>
+    <b>第2轮</b><span><span class="pg SP">SP</span> ${x.n.sb} → <span class="pg FP">FP</span> ${x.n.sc} → ${x.n.sd}</span>
+    <b>第3轮</b><span><span class="pg FP">FP</span> ${x.n.sa} → …(继续交替)</span></div>
+    <ul><li>${x.n.kb}没有 SP,所以总是播放 FP。</li>
+    <li>用上方的 <b>FP / SP</b> 按钮可以手动更改本轮播放的曲目。</li>
+    <li>要接着播放下一轮,请把重复设为「全部」。</li></ul>`},
+  {t: '8. 查看时间・循环范围', b: x => `
+    <ul><li>播放列表上方一行会一直显示<b>总时长和预计结束时间</b>。</li>
+    <li>点<b>「详细」</b>会出现以下设置:
+      <ul><li><b>回到第1轮</b>:从 FP 重新开始。</li>
+      <li><b>循环 1〜○首</b>:例如设为「2」,就只重复 ${x.n.ka} → ${x.n.kb},不播放${x.n.sd}。</li>
+      <li><b>从第1首到○首的总时长</b>:可以知道那首歌的结束时间(点歌曲编号也能指定)。</li></ul></li>
+    <li>每行的「共」是从第1首到这首歌结束的时间。</li></ul>`},
+  {t: '9. 播放操作', b: x => `
+    <ul><li>大圆按钮是<b>播放/暂停</b>,两侧按钮是<b>上一首・下一首(跳过)</b>。</li>
+    <li>可以切换随机播放和重复(不重复 → 全部 → 单曲)。</li>
+    <li>拖动上方的线条可以移动播放位置,右端可以调整音量。</li>
+    <li>双击播放列表的一行,会从那首歌开始播放。</li>
+    <li>键盘:Space 播放/暂停,← → 后退/前进,Shift+← → 上一首/下一首(可在设置中更改)。</li>
+    <li>在设置中开启「放大显示下一位」后,播放栏上方会大字显示下一位选手。</li></ul>`},
+  {t: '10. 间隔与「定时切换」', b: x => `
+    <ul><li><b>间隔</b>:一首歌结束后到播放下一首之间的秒数(0〜30秒)。等待时按播放按钮会立刻进入下一首。</li>
+    <li><b>定时切换</b>:例如设为「1:00」,每首歌播放1分钟后就切到下一首。「关」则播放到最后。</li>
+    <li>总时长和结束时间都会把这两项计算在内。</li>
+    <li>想每首歌都停下时,请在设置中关闭「自动连续播放」。</li></ul>`},
+  {t: '11. 设置', b: x => `
+    <p>用左下角的<b>齿轮按钮</b>打开设置,从左侧列表选择类别。</p>
+    <ul><li><b>播放</b>:自动连续播放、淡入/淡出(秒数)、方向键跳转秒数</li>
+    <li><b>歌曲调整</b>:单曲音量调整、静音检测与提示</li>
+    <li><b>音质</b>:均衡器(含推荐设置)</li>
+    <li><b>滑冰</b>:放大显示下一位、朗读姓名(测试版)</li>
+    <li><b>显示</b>:设计A/B、浅色/深色、强调色、文字大小、列表密度、按钮大小、曲库显示</li>
+    <li><b>键盘</b>:快捷键分配</li>
+    <li><b>语言</b>:日本語・English・한국어・繁體中文・简体中文</li></ul>`},
+  {t: '12. 遇到问题时', b: x => `
+    <ul><li>如果播放中途停止,会自动从该位置重新播放。无法播放的文件会被跳过。</li>
+    <li>导入的歌曲、选手和播放列表保存在<b>本设备中</b>。更新应用也不会消失。</li>
+    <li>如果左下角显示「存储未固定」,安装为应用后数据就不易被清除。</li>
+    <li>随时可以用左下角的 <b>?</b> 按钮查看本说明。</li></ul>`}
+];
