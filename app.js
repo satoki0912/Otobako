@@ -9,7 +9,7 @@ const DEF = {
   autoNext: true, fadeIn: false, fadeInSec: 1.5, fadeOut: true, fadeOutSec: 2, seekSec: 10,
   trackVol: false, silence: true,
   eqOn: true, eq: [0, 0, 0, 0, 0],
-  nextBig: true, speak: false,
+  nextBig: true, speak: false, clock: true,
   skin: 'win', mode: 'auto', accent: 'blue', fs: 'm', den: 'normal', btn: 'l', libShow: 'both',
   keys: null, lang: 'ja'
 };
@@ -86,7 +86,7 @@ const secTxt = g => t('secN', {n: Number.isInteger(g) ? g : g.toFixed(1)});
 
 function applyLook() {
   const h = document.documentElement.dataset;
-  h.skin = S.skin; h.mode = S.mode; h.acc = S.accent; h.fs = S.fs; h.den = S.den; h.btn = S.btn; h.lib = S.libShow;
+  h.skin = S.skin; h.clock = S.clock ? 'on' : 'off'; h.mode = S.mode; h.acc = S.accent; h.fs = S.fs; h.den = S.den; h.btn = S.btn; h.lib = S.libShow;
   placeStatus();
 }
 function placeStatus() {
@@ -1076,7 +1076,7 @@ function toggle() {
   }
   if (au.error) { wantPlay = true; recover(''); return; }
   if (au.paused) { if (endFired) { endFired = false; limitHit = false; try { au.currentTime = trS(byId(nowTid())); } catch {} } playSafe(); }
-  else { wantPlay = false; fadeOutThen(() => { au.pause(); fadeVal = 1; applyFadeVal(); }); }
+  else { wantPlay = false; if (fadingOut) { clearTimeout(fadeTimer); clearInterval(fadeTimer); fadingOut = false; fadeCb = null; } au.pause(); fadeVal = 1; applyFadeVal(); } // 一時停止はフェードせずすぐ止める
 }
 $('bPP').onclick = toggle;
 $('bNext').onclick = goNext;
@@ -1159,6 +1159,16 @@ function updNextBar() {
   bar.innerHTML = `<span class="nlab">${lab}${ic('right')}</span><span class="nmain">${main}</span><span class="nsub">${sub}</span>${n.wrap && ctxPl() ? `<span class="nr">${t('roundN', {n: n.round})}</span>` : ''}${!S.autoNext ? `<span class="nr">${t('manualStart')}</span>` : ''}`;
 }
 
+/* ========== 時計 ========== */
+const LOCALE = {ja: 'ja-JP', en: 'en-US', ko: 'ko-KR', zht: 'zh-TW', zhs: 'zh-CN'};
+function tickClock() {
+  const d = new Date(), p = n => String(n).padStart(2, '0');
+  $('clkT').innerHTML = `${p(d.getHours())}:${p(d.getMinutes())}<i>:${p(d.getSeconds())}</i>`;
+  try { $('clkD').textContent = d.toLocaleDateString(LOCALE[L] || 'ja-JP', {month: 'numeric', day: 'numeric', weekday: 'short'}); } catch { $('clkD').textContent = ''; }
+  setTimeout(tickClock, 1000 - d.getMilliseconds() + 5); // 秒の切り替わりぴったりに更新
+}
+tickClock();
+
 /* ========== キーボード ========== */
 const comboOf = e => (e.ctrlKey ? 'Ctrl+' : '') + (e.altKey ? 'Alt+' : '') + (e.shiftKey ? 'Shift+' : '') + e.code;
 const keyLabel = c => c.split('+').map(x => ({ArrowRight: '→', ArrowLeft: '←', ArrowUp: '↑', ArrowDown: '↓', Space: 'Space'})[x] || x.replace(/^Key/, '').replace(/^Digit/, '')).join(' + ');
@@ -1209,7 +1219,8 @@ const SET = [
     {k: 'fs', type: 'seg', opts: ['s', 'm', 'l', 'xl']},
     {k: 'den', type: 'seg', opts: ['compact', 'normal', 'comfy']},
     {k: 'btn', type: 'seg', opts: ['l', 's']},
-    {k: 'libShow', type: 'seg', opts: ['both', 'pl']}]},
+    {k: 'libShow', type: 'seg', opts: ['both', 'pl']},
+    {k: 'clock', type: 'sw'}]},
   {id: 'keys', icon: 'key', items: [{type: 'keys'}]},
   {id: 'lang', icon: 'globe', items: [{k: 'lang', type: 'seg', opts: ['ja', 'en', 'ko', 'zht', 'zhs']}]},
   {id: 'about', icon: 'info', items: [{type: 'about'}]}
@@ -1274,7 +1285,7 @@ function renderSetBody() {
 }
 function setVal(k, v) {
   S[k] = v; saveS();
-  if (['skin', 'mode', 'accent', 'fs', 'den', 'btn', 'libShow'].includes(k)) { applyLook(); if (k === 'libShow') document.documentElement.classList.remove('libopen'), placeStatus(); }
+  if (['skin', 'mode', 'accent', 'fs', 'den', 'btn', 'libShow', 'clock'].includes(k)) { applyLook(); if (k === 'libShow') document.documentElement.classList.remove('libopen'), placeStatus(); }
   if (k === 'lang') { L = v; applyI18n(); setRep(); $('gVal').textContent = secTxt(gap); $('lVal').textContent = limTxt(limit); renderAll(); updateNp(); storage(); renderSettings(); return; }
   if (k === 'eqOn') applyEq();
   if (k === 'trackVol') { applyTrackGain(); renderLib(); }
