@@ -2,7 +2,7 @@
 'use strict';
 {
 const $ = id => document.getElementById(id);
-const VERSION = '2.5';
+const VERSION = '2.6';
 
 /* ========== 設定 ========== */
 const DEF = {
@@ -64,6 +64,8 @@ const P = {
   eye:'<path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
   key:'<rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h.5M9.5 10h.5M13 10h.5M16.5 10h1M7 14h10"/>',
   globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9S14.6 18.4 12 21c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/>',
+  backup:'<path d="M4 14.5v3.3c0 1.2 1 2.2 2.2 2.2h11.6c1.2 0 2.2-1 2.2-2.2v-3.3"/><path d="M12 4v10.5M7.8 10.3 12 14.5l4.2-4.2"/>',
+  share:'<circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="m8.2 10.8 7.6-4.1M8.2 13.2l7.6 4.1"/>',
   info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.3"/>',
   wave:'<path d="M3 12h2M7 8v8M11 5v14M15 9v6M19 7v10M21 12h0"/>',
   skate:'<path d="M5 15h11c2 0 3.5 1 3.5 2.5H4.5z"/><path d="M7 15V8l5-1 1 4h3"/><path d="M5 20h15"/>'
@@ -540,7 +542,7 @@ $('bSelClr').onclick = () => { if (libView === 'sk') { skSel.clear(); renderSk()
 function showLibView() {
   const s = libView === 'sk';
   [...$('libSeg').children].forEach(b => b.classList.toggle('on', b.dataset.v === libView));
-  $('barSongs').style.display = s ? 'none' : 'flex'; $('libList').style.display = s ? 'none' : '';
+  $('barSongs').style.display = s ? 'none' : 'flex'; $('bDel').style.display = s ? 'none' : ''; $('libList').style.display = s ? 'none' : '';
   $('q').style.display = s ? 'none' : ''; $('skQ').style.display = s ? '' : 'none';
   $('barSk').style.display = s ? 'flex' : 'none'; $('skList').style.display = s ? '' : 'none';
   updSelBar();
@@ -1359,6 +1361,7 @@ const SET = [
     {k: 'marquee', type: 'sw'}]},
   {id: 'keys', icon: 'key', items: [{type: 'keys'}]},
   {id: 'lang', icon: 'globe', items: [{k: 'lang', type: 'seg', opts: ['ja', 'en', 'ko', 'zht', 'zhs']}]},
+  {id: 'backup', icon: 'backup', items: [{type: 'backup'}]},
   {id: 'about', icon: 'info', items: [{type: 'about'}]}
 ];
 let setEl = null, setCat = 'play';
@@ -1396,6 +1399,14 @@ function renderSetBody() {
     if (it.type === 'keys') {
       return `<p class="set-d">${t('keysDesc')}</p>` + Object.keys(KEY_DEF).map(a => `<div class="set-r"><div class="set-l"><b>${t('act.' + a)}</b></div><div class="set-c"><kbd class="${keyCap === a ? 'cap' : ''}">${keyCap === a ? t('pressKey') : (S.keys[a] ? esc(keyLabel(S.keys[a])) : t('unset'))}</kbd><button data-key="${a}">${t('change')}</button></div></div>`).join('') +
         `<div class="set-r end"><button data-act="keysReset">${t('resetDefault')}</button></div>`;
+    }
+    if (it.type === 'backup') {
+      return `<div class="set-r"><div class="set-l"><b>${t('bk.exp')}</b><span class="set-d">${t('bk.exp.d')}</span><span class="set-d bksum">${t('bk.sum', {a: tracks.length, b: skaters.length, c: pls.length})}</span></div>
+          <div class="set-c"><button class="pri" data-act="bkSave">${ic('backup')}${t('bk.save')}</button>${bkCanShare() ? `<button data-act="bkShare">${ic('share')}${t('bk.share')}</button>` : ''}</div></div>
+        <div class="set-r"><div class="set-l"><b>${t('bk.imp')}</b><span class="set-d">${t('bk.imp.d')}</span></div>
+          <div class="set-c"><button data-act="bkPick">${ic('folder')}${t('bk.pick')}</button></div></div>
+        <p class="bkmsg" id="bkMsg" aria-live="polite"></p>
+        <p class="set-d bktip">${t('bk.tip')}</p>`;
     }
     if (it.type === 'about') {
       return `<div class="set-r"><div class="set-l"><b>${t('appName')}</b><span class="set-d">${t('version')} ${VERSION}</span></div></div>
@@ -1444,6 +1455,9 @@ function onSetClick(e) {
   if (a === 'keysReset') { S.keys = {...KEY_DEF}; saveS(); renderSetBody(); }
   if (a === 'tut') { closeSettings(); openTut(0); }
   if (a === 'scan') { scanSilence(true); }
+  if (a === 'bkSave') bkExport(false);
+  if (a === 'bkShare') bkExport(true);
+  if (a === 'bkPick') $('fBk').click();
   if (a === 'speakTest') speakName({name: t('ex.skA')}, 'FP');
 }
 function onSetInput(e) {
@@ -1453,6 +1467,99 @@ function onSetInput(e) {
 }
 $('bSet').onclick = () => openSettings();
 $('bSet2').onclick = () => openSettings();
+
+/* ========== バックアップと復元 ========== */
+// ファイルの形: "OTBK" + 見出しの長さ(4バイト) + 見出し(JSON) + 音声ファイルを順につなげたもの
+const BK_MAGIC = 'OTBK', BK_EXT = '.otobako';
+let bkFile = null, bkBusy = false;
+const bkMB = x => x >= 1e9 ? (x / 1e9).toFixed(2) + 'GB' : x >= 1e6 ? (x / 1e6).toFixed(1) + 'MB' : Math.max(1, Math.round(x / 1e3)) + 'KB';
+const kvAll = () => tx('kv', 'readonly', st => { const out = []; st.openCursor().onsuccess = e => { const c = e.target.result; if (c) { out.push([c.key, c.value]); c.continue(); } }; return out; });
+const bkCanShare = () => { try { return !!navigator.canShare?.({files: [new File(['x'], 'a' + BK_EXT, {type: 'application/octet-stream'})]}); } catch { return false; } };
+function bkStamp(d = new Date()) { const p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`; }
+function bkSet(msg, err) { const el = document.getElementById('bkMsg'); if (el) { el.textContent = msg || ''; el.classList.toggle('err', !!err); } }
+async function bkMake() {
+  const files = await getAll('files'), kv = await kvAll();
+  const ls = {};
+  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('otobako-')) ls[k] = localStorage.getItem(k); } } catch {}
+  let off = 0; const parts = [], fl = [];
+  for (const f of files) {
+    if (!f?.blob) continue;
+    fl.push({id: f.id, off, size: f.blob.size, type: f.blob.type || '', name: f.blob.name || ''});
+    parts.push(f.blob); off += f.blob.size;
+  }
+  const head = {app: 'otobako', fmt: 1, ver: VERSION, date: new Date().toISOString(),
+    tracks: await getAll('tracks'), playlists: await getAll('playlists'), skaters: await getAll('skaters'), kv, ls, files: fl, total: off};
+  const hb = new TextEncoder().encode(JSON.stringify(head));
+  const pre = new Uint8Array(8); pre.set(new TextEncoder().encode(BK_MAGIC)); new DataView(pre.buffer).setUint32(4, hb.length, true);
+  return new File([pre, hb, ...parts], `otobako-backup-${bkStamp()}${BK_EXT}`, {type: 'application/octet-stream'});
+}
+async function bkExport(share) {
+  if (bkBusy) return;
+  if (!tracks.length && !skaters.length && !pls.length) return bkSet(t('bk.empty'), true);
+  bkBusy = true; bkSet(t('bk.making'));
+  try {
+    if (!bkFile) bkFile = await bkMake();
+    if (share) {
+      try { await navigator.share({files: [bkFile], title: bkFile.name}); bkSet(t('bk.sent', {f: bkFile.name})); }
+      catch (e) { if (e?.name !== 'AbortError') { bkDownload(); bkSet(t('bk.shareNo'), true); } else bkSet(''); }
+    } else { bkDownload(); bkSet(t('bk.saved', {f: bkFile.name, d: bkMB(bkFile.size)})); }
+  } catch (e) { bkSet(t('bk.fail', {e: e?.message || e}), true); }
+  bkBusy = false;
+  setTimeout(() => { bkFile = null; }, 120000);
+}
+function bkDownload() {
+  const u = URL.createObjectURL(bkFile), a = document.createElement('a');
+  a.href = u; a.download = bkFile.name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 60000);
+}
+async function bkReadHead(file) {
+  if (file.size < 8) throw 0;
+  const pre = new Uint8Array(await file.slice(0, 8).arrayBuffer());
+  if (new TextDecoder().decode(pre.slice(0, 4)) !== BK_MAGIC) throw 0;
+  const n = new DataView(pre.buffer).getUint32(4, true);
+  if (n <= 0 || 8 + n > file.size) throw 0;
+  const head = JSON.parse(new TextDecoder().decode(await file.slice(8, 8 + n).arrayBuffer()));
+  if (head.app !== 'otobako' || !Array.isArray(head.tracks) || !Array.isArray(head.files)) throw 0;
+  if (8 + n + (head.total || 0) > file.size) throw 0;
+  head.base = 8 + n;
+  return head;
+}
+async function bkRestore(file) {
+  if (bkBusy || !file) return;
+  let head;
+  try { head = await bkReadHead(file); } catch { return bkSet(t('bk.bad'), true); }
+  const d = new Date(head.date);
+  const q = t('bk.confirm', {date: isNaN(d) ? '?' : d.toLocaleString(L === 'ja' ? 'ja-JP' : undefined), a: head.tracks.length, b: head.skaters?.length || 0, c: head.playlists?.length || 0});
+  if (!confirm(q)) return;
+  try {
+    const est = await navigator.storage?.estimate?.();
+    if (est && est.quota && est.quota - (est.usage || 0) < (head.total || 0) * 1.1 && !confirm(t('bk.space', {d: bkMB(head.total || 0)}))) return;
+  } catch {}
+  bkBusy = true;
+  try {
+    wantPlay = false; try { au.pause(); } catch {}
+    for (const s of Object.keys(STORES)) await tx(s, 'readwrite', st => { st.clear(); });
+    for (const x of head.tracks) await put('tracks', x);
+    for (const x of head.playlists || []) await put('playlists', x);
+    for (const x of head.skaters || []) await put('skaters', x);
+    for (const [k, v] of head.kv || []) await put('kv', v, k);
+    let i = 0;
+    for (const f of head.files) {
+      bkSet(t('bk.restoring', {n: ++i, m: head.files.length}));
+      const part = file.slice(head.base + f.off, head.base + f.off + f.size, f.type);
+      const blob = new File([part], f.name || f.id, {type: f.type});
+      await put('files', {id: f.id, blob});
+    }
+    try {
+      for (const k of Object.keys(localStorage)) if (k.startsWith('otobako-')) localStorage.removeItem(k);
+      for (const [k, v] of Object.entries(head.ls || {})) localStorage.setItem(k, v);
+      localStorage.setItem('otobako-tut', '1');
+    } catch {}
+    bkSet(t('bk.done'));
+    setTimeout(() => location.reload(), 900);
+  } catch (e) { bkSet(t('bk.fail', {e: e?.message || e}), true); bkBusy = false; }
+}
+$('fBk').onchange = e => { const f = e.target.files[0]; e.target.value = ''; bkRestore(f); };
 
 /* ========== 使い方(チュートリアル) ========== */
 const toView = v => { libView = v; showLibView(); };

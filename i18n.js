@@ -56,6 +56,7 @@ ja: {
   updateReady: '新しい版があります。再生が終わったら、アプリを開き直してください', noStorage: 'このブラウザでは保存機能が使えません', toc: '目次', prev: '前へ', next: '次へ', finish: '終わる',
   'ex.songA': '曲A', 'ex.songB': '曲B', 'ex.songC': '曲C', 'ex.songD': '曲D', 'ex.skA': 'スケーターA', 'ex.skB': 'スケーターB', 'ex.clubA': 'クラブA', 'ex.clubB': 'クラブB',
   'cat.play': '再生', 'cat.tracks': '曲の調整', 'cat.sound': '音質', 'cat.skate': 'スケート', 'cat.display': '表示', 'cat.keys': 'キーボード', 'cat.lang': '言語', 'cat.about': '情報',
+  "cat.backup": "バックアップと復元", "bk.exp": "書き出す(バックアップ)", "bk.exp.d": "曲(音声ファイルごと)・スケーター・プレイリスト・設定を、1つのファイルにまとめます。別の端末で「復元」すると、今とまったく同じ状態になります。", "bk.sum": "いまの中身:曲 {a}・スケーター {b}人・プレイリスト {c}", "bk.save": "ファイルに保存", "bk.share": "ほかの端末へ送る", "bk.shareNo": "この端末からは直接送れなかったので、ファイルとして保存しました。Google ドライブや LINE などで送ってください。", "bk.making": "ファイルを作っています…", "bk.saved": "{f}({d})を保存しました。ダウンロード フォルダにあります。", "bk.sent": "{f} を送りました。", "bk.imp": "復元する", "bk.imp.d": "書き出したファイル(.otobako)を読み込み、そのときと同じ状態に戻します。今この端末にある曲・スケーター・プレイリストはすべて置き換わります。", "bk.pick": "ファイルを選ぶ", "bk.bad": "おとばこのバックアップファイルではないか、ファイルが壊れています。", "bk.confirm": "{date} に作ったバックアップです。\n曲 {a}・スケーター {b}人・プレイリスト {c}\n\n今この端末のデータはすべて置き換わります。復元しますか?", "bk.restoring": "復元しています… {n}/{m} 曲", "bk.done": "復元しました。読み直します…", "bk.fail": "うまくいきませんでした:{e}", "bk.space": "空き容量が足りないかもしれません(必要なのは約 {d})。続けますか?", "bk.empty": "まだ書き出すデータがありません。", "bk.tip": "送り方の例:Chromebook ではファイルアプリから Google ドライブへ入れ、スマホでは「ファイルを選ぶ」から Google ドライブのファイルを選びます。",
   'set.autoNext': '自動で連続再生', 'set.autoNext.d': 'オフにすると、1曲終わるごとに止まり、次の曲を用意して待ちます。再生ボタンで次が始まります。',
   'set.fadeIn': 'フェードイン', 'set.fadeIn.d': '曲の始まりと再開のときに、音をだんだん大きくします。', 'set.fadeInSec': 'フェードインの長さ',
   'set.fadeOut': 'フェードアウト', 'set.fadeOut.d': '次へ・前へ・曲の切り替え・「曲切り」のときに(一時停止はすぐ止まります)、音をだんだん小さくしてから切り替えます。', 'set.fadeOutSec': 'フェードアウトの長さ',
@@ -139,6 +140,7 @@ en: {
   updateReady: 'A new version is ready. Reopen the app when playback is finished', noStorage: 'Saving is not available in this browser', toc: 'Contents', prev: 'Back', next: 'Next', finish: 'Done',
   'ex.songA': 'Song A', 'ex.songB': 'Song B', 'ex.songC': 'Song C', 'ex.songD': 'Song D', 'ex.skA': 'Skater A', 'ex.skB': 'Skater B', 'ex.clubA': 'Club A', 'ex.clubB': 'Club B',
   'cat.play': 'Playback', 'cat.tracks': 'Songs', 'cat.sound': 'Sound', 'cat.skate': 'Skating', 'cat.display': 'Display', 'cat.keys': 'Keyboard', 'cat.lang': 'Language', 'cat.about': 'About',
+  "cat.backup": "Backup & restore", "bk.exp": "Export (backup)", "bk.exp.d": "Packs songs (including the audio files), skaters, playlists and settings into one file. Restoring it on another device gives you exactly the same state.", "bk.sum": "Now: {a} songs · {b} skaters · {c} playlists", "bk.save": "Save to file", "bk.share": "Send to another device", "bk.shareNo": "Couldn’t send directly from this device, so the file was saved instead. Send it with Google Drive, a messaging app, etc.", "bk.making": "Creating the file…", "bk.saved": "Saved {f} ({d}) to your Downloads folder.", "bk.sent": "Sent {f}.", "bk.imp": "Restore", "bk.imp.d": "Reads an exported file (.otobako) and returns to that exact state. All songs, skaters and playlists currently on this device will be replaced.", "bk.pick": "Choose file", "bk.bad": "This is not an Otobako backup file, or the file is damaged.", "bk.confirm": "Backup made on {date}.\n{a} songs · {b} skaters · {c} playlists\n\nEverything on this device will be replaced. Restore?", "bk.restoring": "Restoring… {n}/{m} songs", "bk.done": "Restored. Reloading…", "bk.fail": "Something went wrong: {e}", "bk.space": "There may not be enough free space (about {d} needed). Continue?", "bk.empty": "There is nothing to export yet.", "bk.tip": "Example: on a Chromebook, put the file in Google Drive from the Files app; on a phone, use “Choose file” and pick it from Google Drive.",
   'set.autoNext': 'Continuous playback', 'set.autoNext.d': 'When off, playback stops after each song and the next one waits. Press play to start it.',
   'set.fadeIn': 'Fade in', 'set.fadeIn.d': 'Gradually raise the volume when a song starts or resumes.', 'set.fadeInSec': 'Fade-in length',
   'set.fadeOut': 'Fade out', 'set.fadeOut.d': 'Gradually lower the volume before Next, Previous, switching songs and "Song cut" (pause stops at once).', 'set.fadeOutSec': 'Fade-out length',
@@ -222,6 +224,7 @@ ko: {
   updateReady: '새 버전이 있습니다. 재생이 끝나면 앱을 다시 여세요', noStorage: '이 브라우저에서는 저장 기능을 사용할 수 없습니다', toc: '목차', prev: '이전', next: '다음', finish: '끝내기',
   'ex.songA': '곡A', 'ex.songB': '곡B', 'ex.songC': '곡C', 'ex.songD': '곡D', 'ex.skA': '스케이터A', 'ex.skB': '스케이터B', 'ex.clubA': '클럽A', 'ex.clubB': '클럽B',
   'cat.play': '재생', 'cat.tracks': '곡 조정', 'cat.sound': '음질', 'cat.skate': '스케이트', 'cat.display': '표시', 'cat.keys': '키보드', 'cat.lang': '언어', 'cat.about': '정보',
+  "cat.backup": "백업 및 복원", "bk.exp": "내보내기(백업)", "bk.exp.d": "곡(음성 파일 포함)·스케이터·재생목록·설정을 하나의 파일로 묶습니다. 다른 기기에서 「복원」하면 지금과 똑같은 상태가 됩니다.", "bk.sum": "현재: 곡 {a}·스케이터 {b}명·재생목록 {c}", "bk.save": "파일로 저장", "bk.share": "다른 기기로 보내기", "bk.shareNo": "이 기기에서는 바로 보낼 수 없어 파일로 저장했습니다. Google 드라이브나 메신저 등으로 보내 주세요.", "bk.making": "파일을 만드는 중…", "bk.saved": "{f}({d})을(를) 다운로드 폴더에 저장했습니다.", "bk.sent": "{f}을(를) 보냈습니다.", "bk.imp": "복원하기", "bk.imp.d": "내보낸 파일(.otobako)을 읽어 그때와 똑같은 상태로 되돌립니다. 지금 이 기기에 있는 곡·스케이터·재생목록은 모두 바뀝니다.", "bk.pick": "파일 선택", "bk.bad": "오토바코 백업 파일이 아니거나 파일이 손상되었습니다.", "bk.confirm": "{date}에 만든 백업입니다.\n곡 {a}·스케이터 {b}명·재생목록 {c}\n\n이 기기의 데이터가 모두 바뀝니다. 복원할까요?", "bk.restoring": "복원 중… {n}/{m}곡", "bk.done": "복원했습니다. 다시 불러옵니다…", "bk.fail": "실패했습니다: {e}", "bk.space": "저장 공간이 부족할 수 있습니다(약 {d} 필요). 계속할까요?", "bk.empty": "아직 내보낼 데이터가 없습니다.", "bk.tip": "예: Chromebook에서는 파일 앱에서 Google 드라이브에 넣고, 휴대폰에서는 「파일 선택」으로 Google 드라이브의 파일을 고릅니다.",
   'set.autoNext': '자동 연속 재생', 'set.autoNext.d': '끄면 한 곡이 끝날 때마다 멈추고 다음 곡을 준비해 기다립니다. 재생 버튼으로 시작합니다.',
   'set.fadeIn': '페이드 인', 'set.fadeIn.d': '곡을 시작하거나 다시 재생할 때 소리를 점점 크게 합니다.', 'set.fadeInSec': '페이드 인 길이',
   'set.fadeOut': '페이드 아웃', 'set.fadeOut.d': '다음·이전·곡 전환·「곡 끊기」 때(일시정지는 바로 멈춥니다) 소리를 점점 줄인 뒤 바꿉니다.', 'set.fadeOutSec': '페이드 아웃 길이',
@@ -554,6 +557,7 @@ I18N.zht = {
   updateReady: '有新版本。播放結束後請重新開啟應用程式', noStorage: '這個瀏覽器無法使用儲存功能', toc: '目錄', prev: '上一頁', next: '下一頁', finish: '完成',
   'ex.songA': '歌曲A', 'ex.songB': '歌曲B', 'ex.songC': '歌曲C', 'ex.songD': '歌曲D', 'ex.skA': '選手A', 'ex.skB': '選手B', 'ex.clubA': '俱樂部A', 'ex.clubB': '俱樂部B',
   'cat.play': '播放', 'cat.tracks': '歌曲調整', 'cat.sound': '音質', 'cat.skate': '滑冰', 'cat.display': '顯示', 'cat.keys': '鍵盤', 'cat.lang': '語言', 'cat.about': '資訊',
+  "cat.backup": "備份與還原", "bk.exp": "匯出(備份)", "bk.exp.d": "把歌曲(含音訊檔)、選手、播放清單和設定打包成一個檔案。在別的裝置上「還原」,就會變成和現在完全相同的狀態。", "bk.sum": "目前:歌曲 {a}・選手 {b}人・播放清單 {c}", "bk.save": "儲存為檔案", "bk.share": "傳送到其他裝置", "bk.shareNo": "這台裝置無法直接傳送,已改為儲存檔案。請用 Google 雲端硬碟或通訊軟體等傳送。", "bk.making": "正在建立檔案…", "bk.saved": "已將 {f}({d})儲存到下載資料夾。", "bk.sent": "已傳送 {f}。", "bk.imp": "還原", "bk.imp.d": "讀取匯出的檔案(.otobako),回到當時完全相同的狀態。這台裝置目前的歌曲、選手和播放清單將全部被取代。", "bk.pick": "選擇檔案", "bk.bad": "這不是 Otobako 的備份檔,或檔案已損壞。", "bk.confirm": "這是 {date} 建立的備份。\n歌曲 {a}・選手 {b}人・播放清單 {c}\n\n這台裝置的資料將全部被取代。要還原嗎?", "bk.restoring": "正在還原… {n}/{m} 首", "bk.done": "已還原,正在重新載入…", "bk.fail": "失敗了:{e}", "bk.space": "可用空間可能不足(約需 {d})。要繼續嗎?", "bk.empty": "目前沒有可匯出的資料。", "bk.tip": "例如:在 Chromebook 用「檔案」App 放到 Google 雲端硬碟,在手機上用「選擇檔案」從 Google 雲端硬碟選取。",
   'set.autoNext': '自動連續播放', 'set.autoNext.d': '關閉後,每首歌結束都會停下,準備好下一首等待。按播放按鈕開始。',
   'set.fadeIn': '淡入', 'set.fadeIn.d': '歌曲開始和恢復播放時,音量逐漸變大。', 'set.fadeInSec': '淡入時長',
   'set.fadeOut': '淡出', 'set.fadeOut.d': '在下一首、上一首、切換歌曲和「切歌」時(暫停會立即停止),先逐漸減小音量再切換。', 'set.fadeOutSec': '淡出時長',
@@ -615,7 +619,7 @@ TUT_I18N.zht = [
     <p>勾選歌曲或選手後點<b>「新增到列表」</b>(或選手的「＋」),就會加入右側的播放清單。勾選後也可以用上方出現的提示欄新增。</p>
     <p>例:按 ${x.n.ka} → ${x.n.kb} → ${x.n.sd} 的順序排列</p>
     ${x.sk(x.n.ka, x.n.ca, 'FP', x.n.sa)}${x.sk(x.n.kb, x.n.cb, 'FP', x.n.sc)}${x.song(x.n.sd)}
-    <ul><li>左側開著音樂庫時,也可以把歌曲或選手的列<b>拖放</b>到右邊的播放清單,放在任意位置(觸控操作時先長按該列再移動)。勾選的多項可以一起拖。</li><li>上方可以<b>新建、重新命名、刪除</b>,播放清單數量不限。</li></ul>`},
+    <ul><li>左側開著曲庫時,也可以把歌曲或選手的列<b>拖放</b>到右邊的播放清單,放在任意位置(觸控操作時先長按該列再移動)。勾選的多項可以一起拖。</li><li>上方可以<b>新建、重新命名、刪除</b>,播放清單數量不限。</li></ul>`},
   {t: '6. 調整順序・移除', b: x => `
     <ul><li>按住一行上下<b>拖動</b>(觸屏時按住左端的 ⠿)。要放入的位置會出現虛線框,並顯示「→ 第○首」。</li>
     <li>也可以用 <b>▲▼</b> 按鈕一格一格移動。用 <b>✕</b> 從播放清單中移除(歌曲本身不會刪除)。</li>
@@ -719,6 +723,7 @@ I18N.zhs = {
   updateReady: '有新版本。播放结束后请重新打开应用', noStorage: '此浏览器无法使用保存功能', toc: '目录', prev: '上一页', next: '下一页', finish: '完成',
   'ex.songA': '歌曲A', 'ex.songB': '歌曲B', 'ex.songC': '歌曲C', 'ex.songD': '歌曲D', 'ex.skA': '选手A', 'ex.skB': '选手B', 'ex.clubA': '俱乐部A', 'ex.clubB': '俱乐部B',
   'cat.play': '播放', 'cat.tracks': '歌曲调整', 'cat.sound': '音质', 'cat.skate': '滑冰', 'cat.display': '显示', 'cat.keys': '键盘', 'cat.lang': '语言', 'cat.about': '信息',
+  "cat.backup": "备份与恢复", "bk.exp": "导出(备份)", "bk.exp.d": "把歌曲(含音频文件)、选手、播放列表和设置打包成一个文件。在别的设备上“恢复”,就会变成和现在完全相同的状态。", "bk.sum": "当前:歌曲 {a}・选手 {b}人・播放列表 {c}", "bk.save": "保存为文件", "bk.share": "发送到其他设备", "bk.shareNo": "这台设备无法直接发送,已改为保存文件。请用 Google 云端硬盘或聊天软件等发送。", "bk.making": "正在创建文件…", "bk.saved": "已将 {f}({d})保存到下载文件夹。", "bk.sent": "已发送 {f}。", "bk.imp": "恢复", "bk.imp.d": "读取导出的文件(.otobako),回到当时完全相同的状态。这台设备当前的歌曲、选手和播放列表将全部被替换。", "bk.pick": "选择文件", "bk.bad": "这不是 Otobako 的备份文件,或文件已损坏。", "bk.confirm": "这是 {date} 创建的备份。\n歌曲 {a}・选手 {b}人・播放列表 {c}\n\n这台设备的数据将全部被替换。要恢复吗?", "bk.restoring": "正在恢复… {n}/{m} 首", "bk.done": "已恢复,正在重新加载…", "bk.fail": "失败了:{e}", "bk.space": "可用空间可能不足(约需 {d})。要继续吗?", "bk.empty": "目前没有可导出的数据。", "bk.tip": "例如:在 Chromebook 用“文件”应用放到 Google 云端硬盘,在手机上用“选择文件”从 Google 云端硬盘选取。",
   'set.autoNext': '自动连续播放', 'set.autoNext.d': '关闭后,每首歌结束都会停下,准备好下一首等待。按播放按钮开始。',
   'set.fadeIn': '淡入', 'set.fadeIn.d': '歌曲开始和恢复播放时,音量逐渐变大。', 'set.fadeInSec': '淡入时长',
   'set.fadeOut': '淡出', 'set.fadeOut.d': '在下一首、上一首、切换歌曲和「切歌」时(暂停会立即停止),先逐渐减小音量再切换。', 'set.fadeOutSec': '淡出时长',
@@ -780,7 +785,7 @@ TUT_I18N.zhs = [
     <p>勾选歌曲或选手后点<b>「添加到列表」</b>(或选手的「＋」),就会加入右侧的播放列表。勾选后也可以用上方出现的提示栏添加。</p>
     <p>例:按 ${x.n.ka} → ${x.n.kb} → ${x.n.sd} 的顺序排列</p>
     ${x.sk(x.n.ka, x.n.ca, 'FP', x.n.sa)}${x.sk(x.n.kb, x.n.cb, 'FP', x.n.sc)}${x.song(x.n.sd)}
-    <ul><li>左侧打开音乐库时,也可以把歌曲或选手的行<b>拖放</b>到右边的播放列表,放在任意位置(触控操作时先长按该行再移动)。勾选的多项可以一起拖。</li><li>上方可以<b>新建、重命名、删除</b>,播放列表数量不限。</li></ul>`},
+    <ul><li>左侧打开曲库时,也可以把歌曲或选手的行<b>拖放</b>到右边的播放列表,放在任意位置(触控操作时先长按该行再移动)。勾选的多项可以一起拖。</li><li>上方可以<b>新建、重命名、删除</b>,播放列表数量不限。</li></ul>`},
   {t: '6. 调整顺序・移除', b: x => `
     <ul><li>按住一行上下<b>拖动</b>(触屏时按住左端的 ⠿)。要放入的位置会出现虚线框,并显示「→ 第○首」。</li>
     <li>也可以用 <b>▲▼</b> 按钮一格一格移动。用 <b>✕</b> 从播放列表中移除(歌曲本身不会删除)。</li>
