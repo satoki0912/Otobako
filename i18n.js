@@ -39,6 +39,7 @@ ja: {
   shuffleNoCalc: 'シャッフル中は残り時間を計算しません', shuffling: 'シャッフル中', fromTop: '今から最初から再生すると {e}ごろ{n}番目が終了',
   sumIdle: '{n}番目まで {d} ・ 今から流すと {e}ごろ終了', cycleShort: '(巡回1〜{n})',
   dragSame: '{n}番目(元の位置)', dragHere: 'ここに入ります → {n}番目', dragOrig: '元の位置', dragTo: '→ {n}番目へ', moved: '{a}番目 → {b}番目に移動しました',
+  dropHere: 'ここに追加 → {n}番目', dropHint: 'プレイリストへドラッグ', andMore: 'ほか{n}件', quote: '「{x}」', addedAtN: '「{p}」の{n}番目に{x}を追加しました',
   pressPlay: '再生ボタンを押してください', nothingPlayable: '再生できる曲がありません', cantPlaySkip: '「{s}」を再生できないため次へ飛ばします',
   noDataSkip: '「{s}」のデータが見つからないため飛ばします', badFormat: '「{s}」はこの端末で再生できない形式のため飛ばします', recovered: '再生が途切れたので復帰しました',
   stuckRecovered: '止まっていたので復帰しました', noTrack: '曲が選ばれていません', npHint: 'ファイルを取り込んで、再生ボタンで再生', nextIn: '次へ {g}',
@@ -121,6 +122,7 @@ en: {
   shuffleNoCalc: 'Remaining time is not calculated while shuffling', shuffling: 'Shuffling', fromTop: 'Starting now from the top, item {n} ends ~{e}',
   sumIdle: 'To item {n}: {d} · starting now ends ~{e}', cycleShort: '(loop 1–{n})',
   dragSame: 'Position {n} (unchanged)', dragHere: 'Drop here → position {n}', dragOrig: 'Unchanged', dragTo: '→ position {n}', moved: 'Moved {a} → {b}',
+  dropHere: 'Add here → position {n}', dropHint: 'Drag onto the playlist', andMore: '+{n} more', quote: '“{x}”', addedAtN: 'Added {x} to “{p}” at position {n}',
   pressPlay: 'Press the play button', nothingPlayable: 'No playable songs', cantPlaySkip: 'Cannot play "{s}", skipping',
   noDataSkip: 'Data for "{s}" not found, skipping', badFormat: '"{s}" is in a format this device cannot play, skipping', recovered: 'Playback was interrupted and has resumed',
   stuckRecovered: 'Playback was stuck and has resumed', noTrack: 'No song selected', npHint: 'Import files, then press play', nextIn: 'Next in {g}',
@@ -203,6 +205,7 @@ ko: {
   shuffleNoCalc: '셔플 중에는 남은 시간을 계산하지 않습니다', shuffling: '셔플 중', fromTop: '지금 처음부터 재생하면 {e}쯤 {n}번째가 끝납니다',
   sumIdle: '{n}번째까지 {d} · 지금 틀면 {e}쯤 종료', cycleShort: '(반복 1〜{n})',
   dragSame: '{n}번째(원래 위치)', dragHere: '여기에 들어갑니다 → {n}번째', dragOrig: '원래 위치', dragTo: '→ {n}번째로', moved: '{a}번째 → {b}번째로 옮겼습니다',
+  dropHere: '여기에 추가 → {n}번째', dropHint: '재생목록으로 끌어 놓기', andMore: '외 {n}개', quote: '‘{x}’', addedAtN: '‘{p}’의 {n}번째에 {x}을(를) 추가했습니다',
   pressPlay: '재생 버튼을 누르세요', nothingPlayable: '재생할 수 있는 곡이 없습니다', cantPlaySkip: '「{s}」을(를) 재생할 수 없어 건너뜁니다',
   noDataSkip: '「{s}」의 데이터를 찾을 수 없어 건너뜁니다', badFormat: '「{s}」은(는) 이 기기에서 재생할 수 없는 형식이라 건너뜁니다', recovered: '재생이 끊겨서 복구했습니다',
   stuckRecovered: '멈춰 있어서 복구했습니다', noTrack: '선택된 곡이 없습니다', npHint: '파일을 가져온 뒤 재생 버튼을 누르세요', nextIn: '{g} 후 다음',
@@ -284,7 +287,7 @@ ja: [
     <p>曲やスケーターにチェックを入れて<b>「リストへ追加」</b>(またはスケーターの「＋」)を押すと、右のプレイリストに入ります。チェックしたときは上に出るバーからも追加できます。</p>
     <p>例:${x.n.ka} → ${x.n.kb} → ${x.n.sd} の順に並べる</p>
     ${x.sk(x.n.ka, x.n.ca, 'FP', x.n.sa)}${x.sk(x.n.kb, x.n.cb, 'FP', x.n.sc)}${x.song(x.n.sd)}
-    <ul><li>上の欄で<b>新規・名前変更・削除</b>ができ、プレイリストはいくつでも作れます。</li></ul>`},
+    <ul><li>左にライブラリを開いているときは、曲やスケーターの行を右のプレイリストへ<b>ドラッグ＆ドロップ</b>しても追加できます。好きな位置に落とせます(タッチ操作のときは行を長押ししてから動かす)。チェックした複数をまとめて運ぶこともできます。</li><li>上の欄で<b>新規・名前変更・削除</b>ができ、プレイリストはいくつでも作れます。</li></ul>`},
   {t: '6. 並び替え・外す', b: x => `
     <ul><li>行をつかんで上下に<b>ドラッグ</b>します(タッチ操作のときは左端の ⠿ をつかむ)。入る場所に点線の枠が出て、「→ ◯番目へ」と表示されます。</li>
     <li><b>▲▼</b>ボタンでも1つずつ動かせます。<b>✕</b>でプレイリストから外します(曲そのものは消えません)。</li>
@@ -365,7 +368,7 @@ en: [
     <p>Tick songs or skaters and press <b>"Add to list"</b> (or a skater's "+") to add them to the playlist on the right. When something is ticked, you can also use the bar that appears at the top.</p>
     <p>Example: ${x.n.ka} → ${x.n.kb} → ${x.n.sd}</p>
     ${x.sk(x.n.ka, x.n.ca, 'FP', x.n.sa)}${x.sk(x.n.kb, x.n.cb, 'FP', x.n.sc)}${x.song(x.n.sd)}
-    <ul><li>Use the top row to create, rename or delete playlists. You can have as many as you like.</li></ul>`},
+    <ul><li>While the library is open on the left, you can also <b>drag and drop</b> a song or skater row onto the playlist, at any position (on touch, press and hold the row first). Ticked rows move together.</li><li>Use the top row to create, rename or delete playlists. You can have as many as you like.</li></ul>`},
   {t: '6. Reorder and remove', b: x => `
     <ul><li><b>Drag</b> a row up or down (on touch screens, grab the ⠿ handle). A dashed box shows where it will land, with "→ position ○".</li>
     <li>The <b>▲▼</b> buttons move one step at a time. <b>✕</b> removes it from the playlist (the song itself stays).</li>
@@ -446,7 +449,7 @@ ko: [
     <p>곡이나 스케이터를 체크하고 <b>「목록에 추가」</b>(또는 스케이터의 「＋」)를 누르면 오른쪽 재생목록에 들어갑니다. 체크하면 위에 나오는 바에서도 추가할 수 있습니다.</p>
     <p>예: ${x.n.ka} → ${x.n.kb} → ${x.n.sd} 순서로 놓기</p>
     ${x.sk(x.n.ka, x.n.ca, 'FP', x.n.sa)}${x.sk(x.n.kb, x.n.cb, 'FP', x.n.sc)}${x.song(x.n.sd)}
-    <ul><li>위 칸에서 <b>새로 만들기·이름 변경·삭제</b>를 할 수 있고, 재생목록은 몇 개든 만들 수 있습니다.</li></ul>`},
+    <ul><li>왼쪽에 라이브러리가 열려 있을 때는 곡이나 스케이터 행을 오른쪽 재생목록으로 <b>끌어 놓기</b>해서 원하는 위치에 추가할 수도 있습니다(터치 조작에서는 행을 길게 누른 뒤 움직임). 체크한 여러 개를 한꺼번에 옮길 수도 있습니다.</li><li>위 칸에서 <b>새로 만들기·이름 변경·삭제</b>를 할 수 있고, 재생목록은 몇 개든 만들 수 있습니다.</li></ul>`},
   {t: '6. 순서 바꾸기·빼기', b: x => `
     <ul><li>행을 잡고 위아래로 <b>드래그</b>합니다(터치 조작일 때는 왼쪽 끝의 ⠿를 잡습니다). 들어갈 곳에 점선 상자가 나오고 「→ ○번째로」가 표시됩니다.</li>
     <li><b>▲▼</b> 버튼으로 한 칸씩 옮길 수도 있습니다. <b>✕</b>로 재생목록에서 뺍니다(곡 자체는 지워지지 않습니다).</li>
@@ -534,6 +537,7 @@ I18N.zht = {
   shuffleNoCalc: '隨機播放時不計算剩餘時間', shuffling: '隨機播放中', fromTop: '現在從頭播放,第{n}首約{e}結束',
   sumIdle: '到第{n}首 {d} ・ 現在播放約{e}結束', cycleShort: '(迴圈1〜{n})',
   dragSame: '第{n}首(原位置)', dragHere: '放在這裡 → 第{n}首', dragOrig: '原位置', dragTo: '→ 第{n}首', moved: '已從第{a}首移到第{b}首',
+  dropHere: '加到這裡 → 第{n}首', dropHint: '拖到播放清單', andMore: '等{n}項', quote: '「{x}」', addedAtN: '已將{x}加到「{p}」的第{n}首',
   pressPlay: '請按播放按鈕', nothingPlayable: '沒有可以播放的歌曲', cantPlaySkip: '無法播放「{s}」,已跳過',
   noDataSkip: '找不到「{s}」的資料,已跳過', badFormat: '「{s}」的格式無法在此裝置上播放,已跳過', recovered: '播放中斷,已恢復',
   stuckRecovered: '播放卡住,已恢復', noTrack: '未選擇歌曲', npHint: '匯入檔案後按播放按鈕', nextIn: '{g}後下一首',
@@ -611,7 +615,7 @@ TUT_I18N.zht = [
     <p>勾選歌曲或選手後點<b>「新增到列表」</b>(或選手的「＋」),就會加入右側的播放清單。勾選後也可以用上方出現的提示欄新增。</p>
     <p>例:按 ${x.n.ka} → ${x.n.kb} → ${x.n.sd} 的順序排列</p>
     ${x.sk(x.n.ka, x.n.ca, 'FP', x.n.sa)}${x.sk(x.n.kb, x.n.cb, 'FP', x.n.sc)}${x.song(x.n.sd)}
-    <ul><li>上方可以<b>新建、重新命名、刪除</b>,播放清單數量不限。</li></ul>`},
+    <ul><li>左側開著音樂庫時,也可以把歌曲或選手的列<b>拖放</b>到右邊的播放清單,放在任意位置(觸控操作時先長按該列再移動)。勾選的多項可以一起拖。</li><li>上方可以<b>新建、重新命名、刪除</b>,播放清單數量不限。</li></ul>`},
   {t: '6. 調整順序・移除', b: x => `
     <ul><li>按住一行上下<b>拖動</b>(觸屏時按住左端的 ⠿)。要放入的位置會出現虛線框,並顯示「→ 第○首」。</li>
     <li>也可以用 <b>▲▼</b> 按鈕一格一格移動。用 <b>✕</b> 從播放清單中移除(歌曲本身不會刪除)。</li>
@@ -698,6 +702,7 @@ I18N.zhs = {
   shuffleNoCalc: '随机播放时不计算剩余时间', shuffling: '随机播放中', fromTop: '现在从头播放,第{n}首约{e}结束',
   sumIdle: '到第{n}首 {d} ・ 现在播放约{e}结束', cycleShort: '(循环1〜{n})',
   dragSame: '第{n}首(原位置)', dragHere: '放在这里 → 第{n}首', dragOrig: '原位置', dragTo: '→ 第{n}首', moved: '已从第{a}首移到第{b}首',
+  dropHere: '加到这里 → 第{n}首', dropHint: '拖到播放列表', andMore: '等{n}项', quote: '“{x}”', addedAtN: '已将{x}添加到“{p}”的第{n}首',
   pressPlay: '请按播放按钮', nothingPlayable: '没有可以播放的歌曲', cantPlaySkip: '无法播放「{s}」,已跳过',
   noDataSkip: '找不到「{s}」的数据,已跳过', badFormat: '「{s}」的格式无法在此设备上播放,已跳过', recovered: '播放中断,已恢复',
   stuckRecovered: '播放卡住,已恢复', noTrack: '未选择歌曲', npHint: '导入文件后按播放按钮', nextIn: '{g}后下一首',
@@ -775,7 +780,7 @@ TUT_I18N.zhs = [
     <p>勾选歌曲或选手后点<b>「添加到列表」</b>(或选手的「＋」),就会加入右侧的播放列表。勾选后也可以用上方出现的提示栏添加。</p>
     <p>例:按 ${x.n.ka} → ${x.n.kb} → ${x.n.sd} 的顺序排列</p>
     ${x.sk(x.n.ka, x.n.ca, 'FP', x.n.sa)}${x.sk(x.n.kb, x.n.cb, 'FP', x.n.sc)}${x.song(x.n.sd)}
-    <ul><li>上方可以<b>新建、重命名、删除</b>,播放列表数量不限。</li></ul>`},
+    <ul><li>左侧打开音乐库时,也可以把歌曲或选手的行<b>拖放</b>到右边的播放列表,放在任意位置(触控操作时先长按该行再移动)。勾选的多项可以一起拖。</li><li>上方可以<b>新建、重命名、删除</b>,播放列表数量不限。</li></ul>`},
   {t: '6. 调整顺序・移除', b: x => `
     <ul><li>按住一行上下<b>拖动</b>(触屏时按住左端的 ⠿)。要放入的位置会出现虚线框,并显示「→ 第○首」。</li>
     <li>也可以用 <b>▲▼</b> 按钮一格一格移动。用 <b>✕</b> 从播放列表中移除(歌曲本身不会删除)。</li>

@@ -2,7 +2,7 @@
 'use strict';
 {
 const $ = id => document.getElementById(id);
-const VERSION = '2.4';
+const VERSION = '2.5';
 
 /* ========== 設定 ========== */
 const DEF = {
@@ -724,7 +724,7 @@ function entryHtml(e, plId) {
   return `<div class="pm"><div class="t">${esc(x ? x.title : t('deletedSong'))}</div><div class="sub"><em>${x ? esc(x.cat) : ''}</em></div></div>`;
 }
 function renderPl() {
-  if (drag?.on) return;
+  if (drag?.on || ld?.on) return;
   const p = curP();
   $('tPl').textContent = t('playlist') + (p ? `(${p.ids.length})` : '');
   $('plSel').innerHTML = pls.length ? pls.map(x => `<option value="${x.id}">${esc(x.name)}(${x.ids.length})</option>`).join('') : `<option value="">${t('noPl')}</option>`;
@@ -886,6 +886,116 @@ async function finishDrag(cancel) {
 plList.addEventListener('pointerup', e => { if (drag && e.pointerId === drag.id) finishDrag(false); });
 plList.addEventListener('pointercancel', () => finishDrag(true));
 addEventListener('keydown', e => { if (e.key === 'Escape' && drag?.on) finishDrag(true); });
+
+/* ライブラリ → プレイリストへドラッグで追加(マウスは行をつかむ、タッチは長押ししてから) */
+let ld = null, ldEndedAt = 0;
+const shown = el => el && el.getClientRects().length > 0 && getComputedStyle(el).display !== 'none';
+$('sLib').addEventListener('pointerdown', e => {
+  if (e.button > 0 || drag || ld) return;
+  const row = e.target.closest('#libList .lt, #skList .skh'); if (!row) return;
+  if (e.target.closest('button,input,select,label,textarea,a')) return;
+  if (!shown($('sPl')) || !shown($('plList'))) return;
+  ld = {row, sx: e.clientX, sy: e.clientY, id: e.pointerId, on: false, touch: e.pointerType !== 'mouse'};
+  if (ld.touch) ld.timer = setTimeout(() => {
+    if (ld && !ld.on) { ld.armed = true; row.classList.add('lhold'); try { navigator.vibrate?.(15); } catch {} }
+  }, 320);
+});
+function ldEntries(row) {
+  if (row.classList.contains('lt')) {
+    const id = row.dataset.id;
+    if (sel.has(id) && sel.size > 1) {
+      const vis = visibleTracks().map(x => x.id).filter(x => sel.has(x));
+      const ids = vis.concat([...sel].filter(x => !vis.includes(x)));
+      return {ids, kind: 'song', label: t('nSongs', {n: ids.length}), name: byId(id)?.title || ''};
+    }
+    return {ids: [id], kind: 'song', label: t('quote', {x: byId(id)?.title || ''}), name: byId(id)?.title || ''};
+  }
+  const sid = row.closest('.sk').dataset.id, sk = skaters.find(s => s.id === sid);
+  if (skSel.has(sid) && skSel.size > 1) {
+    const vis = visibleSk().map(s => s.id).filter(x => skSel.has(x));
+    const ids = vis.concat([...skSel].filter(x => !vis.includes(x)));
+    return {ids: ids.map(x => 's:' + x), kind: 'sk', label: t('nPeople', {n: ids.length}), name: sk?.name || ''};
+  }
+  return {ids: ['s:' + sid], kind: 'sk', label: t('quote', {x: sk?.name || ''}), name: sk?.name || ''};
+}
+function ldBegin(e) {
+  const d = ld; d.on = true; clearTimeout(d.timer); d.row.classList.remove('lhold');
+  Object.assign(d, ldEntries(d.row));
+  const g = document.createElement('div'); g.className = 'ldghost';
+  g.innerHTML = `<span class="lg-ic">${ic(d.kind === 'sk' ? 'person' : 'note')}</span><span class="lg-t"></span>${d.ids.length > 1 ? `<span class="lg-n">${d.ids.length}</span>` : ''}<span class="gbadge"></span>`;
+  g.querySelector('.lg-t').textContent = d.ids.length > 1 ? d.name + ' ' + t('andMore', {n: d.ids.length - 1}) : d.name;
+  d.ghost = g; d.badge = g.querySelector('.gbadge'); document.body.appendChild(g);
+  d.ph = document.createElement('div'); d.ph.className = 'ph lph';
+  document.body.classList.add('dragging', 'ldragging'); $('sPl').classList.add('dropzone');
+  try { $('sLib').setPointerCapture(d.id); } catch {}
+  d.scroll = 0;
+  const loop = () => { if (ld !== d || !d.on) return; if (d.scroll) { plList.scrollTop += d.scroll; ldMove(d.x, d.y); } requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+}
+function ldMove(x, y) {
+  const d = ld; if (!d) return; d.x = x; d.y = y;
+  d.ghost.style.transform = `translate(${x + 14}px,${y - (d.touch ? 64 : 18)}px)`;
+  const pr = $('sPl').getBoundingClientRect();
+  const inside = x >= pr.left && x <= pr.right && y >= pr.top && y <= pr.bottom;
+  $('sPl').classList.toggle('dropover', inside); d.ghost.classList.toggle('ok', inside);
+  if (!inside) { d.ph.remove(); d.to = -1; d.scroll = 0; d.badge.textContent = t('dropHint'); plList.classList.remove('hasph'); return; }
+  const rows = [...plList.querySelectorAll('.pi')];
+  let before = null;
+  for (const r of rows) { const b = r.getBoundingClientRect(); if (y < b.top + b.height / 2) { before = r; break; } }
+  if (before) { const prev = before.previousElementSibling?.classList.contains('cycline') ? before.previousElementSibling : before; if (d.ph.nextSibling !== prev) plList.insertBefore(d.ph, prev); }
+  else if (plList.lastElementChild !== d.ph) plList.appendChild(d.ph);
+  plList.classList.add('hasph');
+  const to = before ? rows.indexOf(before) : rows.length;
+  d.to = to;
+  d.ph.textContent = t('dropHere', {n: to + 1});
+  d.badge.textContent = t('dragTo', {n: to + 1});
+  const lr = plList.getBoundingClientRect(), edge = 56;
+  d.scroll = y < lr.top + edge && y > lr.top - 80 ? -Math.ceil((lr.top + edge - y) / 4) : y > lr.bottom - edge ? Math.ceil((y - lr.bottom + edge) / 4) : 0;
+}
+addEventListener('pointermove', e => {
+  if (!ld || e.pointerId !== ld.id) return;
+  if (!ld.on) {
+    const dist = Math.hypot(e.clientX - ld.sx, e.clientY - ld.sy);
+    if (ld.touch && !ld.armed) { if (dist > 10) ldCancel(); return; }
+    if (dist < 6) return;
+    ldBegin(e);
+  }
+  e.preventDefault(); ldMove(e.clientX, e.clientY);
+}, {passive: false});
+addEventListener('touchmove', e => { if (ld && (ld.armed || ld.on)) e.preventDefault(); }, {passive: false});
+addEventListener('contextmenu', e => { if (ld && ld.touch) e.preventDefault(); });
+function ldCancel() {
+  const d = ld; ld = null; if (!d) return;
+  clearTimeout(d.timer); d.row.classList.remove('lhold');
+  if (!d.on) return;
+  ldEndedAt = Date.now();
+  d.ghost.remove(); d.ph.remove(); plList.classList.remove('hasph');
+  document.body.classList.remove('dragging', 'ldragging'); $('sPl').classList.remove('dropzone', 'dropover');
+}
+async function ldDrop() {
+  const d = ld; if (!d) return;
+  const to = d.on ? d.to : -1;
+  ldCancel();
+  if (to == null || to < 0 || !d.ids?.length) return;
+  if (!curP()) await newPl(t('plDefault', {n: 1}));
+  const p = curP();
+  const playingHere = ctx?.type === 'pl' && ctx.id === p.id && qi >= 0;
+  p.ids.splice(to, 0, ...d.ids);
+  await put('playlists', p);
+  if (playingHere) { queue = p.ids.slice(); if (qi >= to) qi += d.ids.length; if (shuffle) makeOrder(); }
+  else syncQueue();
+  if (d.ids.length > 1) { if (d.kind === 'sk') { skSel.clear(); renderSk(); } else { sel.clear(); renderLib(); } }
+  renderPl();
+  toast(t('addedAtN', {p: p.name, x: d.label, n: to + 1}));
+  const rows = plList.querySelectorAll('.pi');
+  for (let i = to; i < to + d.ids.length && i < rows.length; i++) rows[i].classList.add('flash');
+  rows[to]?.scrollIntoView({block: 'nearest'});
+}
+addEventListener('pointerup', e => { if (ld && e.pointerId === ld.id) ldDrop(); });
+addEventListener('pointercancel', e => { if (ld && e.pointerId === ld.id) ldCancel(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && ld?.on) ldCancel(); });
+addEventListener('pointerdown', () => { if (!ld) ldEndedAt = 0; }, true);
+addEventListener('click', e => { if (ldEndedAt && Date.now() - ldEndedAt < 1000) { ldEndedAt = 0; e.stopPropagation(); e.preventDefault(); } }, true);
 
 /* ========== 再生 ========== */
 function makeOrder() {

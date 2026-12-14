@@ -796,6 +796,266 @@ footer .art{width:58px;height:58px}
 }
 
 .ver{font-size:11px;color:var(--sub);padding:0 6px;border:1px solid var(--line2);border-radius:99px}
+
+/* ===================== v2.5:ライブラリ → プレイリストへドラッグ ===================== */
+.ldghost{position:fixed;left:0;top:0;z-index:60;pointer-events:none;display:flex;align-items:center;gap:10px;max-width:340px;padding:10px 16px 10px 12px;border-radius:10px;background:var(--card);color:var(--ink);border:2px solid var(--line2);box-shadow:0 14px 36px rgba(0,0,0,.3);font-weight:600;font-size:calc(17px*var(--fz));opacity:.96;transition:border-color .12s}
+.ldghost.ok{border-color:var(--acc)}
+.ldghost .lg-ic{display:grid;place-items:center;width:34px;height:34px;border-radius:8px;background:#000;color:#5ad8ff;flex:none}
+.ldghost .lg-ic svg{width:18px;height:18px}
+.ldghost .lg-t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ldghost .lg-n{flex:none;min-width:26px;height:26px;padding:0 7px;border-radius:99px;background:var(--acc);color:var(--on-acc);display:grid;place-items:center;font-size:14px}
+.ldghost .gbadge{top:-16px;right:-8px}
+.ldghost:not(.ok) .gbadge{background:var(--sub)}
+#sPl.dropzone{outline:2px dashed color-mix(in srgb,var(--acc) 45%,transparent);outline-offset:-4px}
+#sPl.dropover{outline-color:var(--acc);outline-style:solid}
+#plList.hasph>.empty{display:none}
+.ph.lph{min-height:52px;font-size:calc(16px*var(--fz));justify-content:flex-start;padding-left:18px}
+#libList .lt,#skList .skh{cursor:grab}
+.lhold{outline:2px solid var(--acc);outline-offset:-2px;transform:scale(.985)}
+@keyframes flashin{0%{box-shadow:0 0 0 3px var(--acc);background:var(--sel)}100%{box-shadow:0 0 0 0 transparent}}
+.pi.flash{animation:flashin 1.4s ease-out}
+
+/* ===================== デザインA:Windows 11 メディアプレーヤー風 ===================== */
+html[data-skin=win]{
+  --bg:light-dark(#f3f3f3,#202020);
+  --layer:light-dark(rgba(255,255,255,.62),rgba(255,255,255,.035));
+  --card:light-dark(rgba(255,255,255,.9),rgba(255,255,255,.065));
+  --hover:light-dark(rgba(0,0,0,.04),rgba(255,255,255,.06));
+  --press:light-dark(rgba(0,0,0,.055),rgba(255,255,255,.08));
+  --line:light-dark(rgba(0,0,0,.075),rgba(255,255,255,.07));
+  --line2:light-dark(rgba(0,0,0,.16),rgba(255,255,255,.12));
+  --ink:light-dark(#1a1a1a,#ffffff);--sub:light-dark(#5c5c5c,#c5c5c5);
+  --acc:light-dark(#005fb8,#60cdff);--acc-h:light-dark(#1a6fc0,#4cc2f7);--on-acc:light-dark(#fff,#000);
+  --sel:light-dark(rgba(0,95,184,.1),rgba(96,205,255,.13));
+  --row1:light-dark(#ffffff,rgba(255,255,255,.055));--row2:light-dark(#f4f6f9,rgba(255,255,255,.025));
+  --rowh:light-dark(#eaf0f8,rgba(255,255,255,.09));--rowline:transparent;
+  --listbg:transparent;--gh:transparent;
+  --fp:light-dark(#0f7b6c,#3fc9b4);--sp:light-dark(#c2410c,#ff9a62);
+  --mpstroke:light-dark(rgba(0,0,0,.06),rgba(255,255,255,.06));
+  --shadow:0 2px 6px light-dark(rgba(0,0,0,.05),rgba(0,0,0,.25));
+}
+/* マイカ(壁紙がうっすら透ける背景) */
+html[data-skin=win] body{font-family:"Segoe UI Variable Text","Segoe UI",system-ui,"Yu Gothic UI","Noto Sans JP",sans-serif;background-color:var(--bg);
+  background-image:radial-gradient(1100px 620px at 0% 0%,light-dark(#e3eaf5,#1f2630),transparent 70%),radial-gradient(900px 600px at 100% 100%,light-dark(#efe9f1,#262229),transparent 70%)}
+/* 左=ナビゲーション側(マイカの上)、右=コンテンツの面 */
+html[data-skin=win] main{gap:6px;padding:8px 8px 6px}
+html[data-skin=win] #sLib{background:light-dark(rgba(255,255,255,.38),rgba(255,255,255,.02));border:1px solid var(--mpstroke);border-radius:8px;box-shadow:none}
+html[data-skin=win] #sPl{background:light-dark(#f9f9f9,#272727);border:1px solid var(--mpstroke);border-radius:8px;box-shadow:0 2px 4px light-dark(rgba(0,0,0,.04),rgba(0,0,0,.25))}
+html[data-skin=win] .bar{background:transparent;border-bottom:1px solid var(--line)}
+html[data-skin=win] .status{background:transparent;border-top:1px solid var(--line)}
+html[data-skin=win] .list{padding:6px 10px 10px}
+/* 一覧:メディアプレーヤーの曲リストのような縞模様の行 */
+html[data-skin=win] .it,html[data-skin=win] .sk{border:0;border-radius:6px;box-shadow:none!important}
+html[data-skin=win] .list>.it,html[data-skin=win] .gb>.it{margin-bottom:2px;background:var(--row1)}
+html[data-skin=win] .list>.it:nth-child(even),html[data-skin=win] .gb>.it:nth-child(even){background:var(--row2)}
+html[data-skin=win] .list>.it:hover,html[data-skin=win] .gb>.it:hover{background:var(--rowh)}
+html[data-skin=win] .list>.it.now,html[data-skin=win] .gb>.it.now{background:var(--sel);border:0}
+html[data-skin=win] .it.now::before{left:3px;height:18px;margin-top:-9px;width:3px;border-radius:3px}
+html[data-skin=win] .it.now .t,html[data-skin=win] .it.now .num{color:var(--acc)}
+html[data-skin=win] .sk{margin-bottom:4px;background:var(--row1)}
+html[data-skin=win] #skList>.sk:nth-child(even){background:var(--row2)}
+html[data-skin=win] .sk.now{box-shadow:inset 3px 0 0 var(--acc)!important;background:var(--sel)!important}
+html[data-skin=win] .sks{border:0;border-radius:4px}
+html[data-skin=win] .skb{background:transparent;border-top:1px solid var(--line)}
+html[data-skin=win] .gh{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+html[data-skin=win] .gt{border:0!important;background:transparent!important;font-family:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;font-weight:600}
+html[data-skin=win] .gb{padding-left:0}
+html[data-skin=win] .num{font-family:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif}
+html[data-skin=win] .mini{opacity:.6}
+html[data-skin=win] .mini button,html[data-skin=win] .acts button{border-radius:4px;background:transparent;border-color:transparent}
+html[data-skin=win] .mini button:hover,html[data-skin=win] .acts button:hover{background:var(--hover)}
+html[data-skin=win] .hd{background:transparent}
+/* ボタン:WinUI の標準ボタン */
+html[data-skin=win] button{border-radius:4px;background:var(--card);border:1px solid var(--line);border-bottom-color:var(--line2)}
+html[data-skin=win] button:hover{background:light-dark(rgba(249,249,249,.6),rgba(255,255,255,.085))}
+html[data-skin=win] button.ghost,html[data-skin=win] .ctl>button{background:transparent;border-color:transparent}
+html[data-skin=win] button.ghost:hover{background:var(--hover)}
+html[data-skin=win] button.pri{background:var(--acc);color:var(--on-acc);border-color:light-dark(rgba(255,255,255,.08),rgba(0,0,0,.1));border-bottom-color:light-dark(rgba(0,0,0,.4),rgba(0,0,0,.14));box-shadow:none}
+html[data-skin=win] button.pri:hover{background:color-mix(in srgb,var(--acc) 90%,var(--bg))}
+html[data-skin=win] input[type=text],html[data-skin=win] input[type=search],html[data-skin=win] input[type=number],html[data-skin=win] select{border-radius:4px;background:light-dark(rgba(255,255,255,.75),rgba(255,255,255,.06));border:1px solid var(--line);border-bottom-color:light-dark(rgba(0,0,0,.45),rgba(255,255,255,.55))}
+html[data-skin=win] input[type=text]:focus,html[data-skin=win] input[type=search]:focus,html[data-skin=win] input[type=number]:focus{background:light-dark(#fff,#1f1f1f);border-bottom:2px solid var(--acc)}
+/* チェックボックス:角の丸い四角 */
+html[data-skin=win] input[type=checkbox]{-webkit-appearance:none;appearance:none;width:24px;height:24px;border-radius:5px;border:1px solid light-dark(rgba(0,0,0,.45),rgba(255,255,255,.6));background:light-dark(rgba(0,0,0,.02),rgba(0,0,0,.1));display:inline-grid;place-items:center;flex:none}
+html[data-skin=win] input[type=checkbox]:hover{background:light-dark(rgba(0,0,0,.05),rgba(255,255,255,.05))}
+html[data-skin=win] input[type=checkbox]:checked{border-color:var(--acc);background:var(--acc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5.5 12.5l4.2 4.2L18.5 7.8' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/17px no-repeat}
+html[data-mode=dark][data-skin=win] input[type=checkbox]:checked{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5.5 12.5l4.2 4.2L18.5 7.8' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+@media (prefers-color-scheme:dark){html[data-mode=auto][data-skin=win] input[type=checkbox]:checked{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5.5 12.5l4.2 4.2L18.5 7.8' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}}
+/* 切り替え:セレクターバー(選ばれた方に下線のつまみ) */
+html[data-skin=win] .seg{background:light-dark(rgba(0,0,0,.035),rgba(255,255,255,.04));border:1px solid var(--line);border-radius:6px;padding:2px;gap:2px}
+html[data-skin=win] .seg button{border:0!important;border-radius:4px!important;background:transparent;position:relative;color:var(--sub)}
+html[data-skin=win] .seg button:hover{background:var(--hover)}
+html[data-skin=win] .seg button.on{background:var(--card);color:var(--ink);font-weight:700;box-shadow:0 1px 2px light-dark(rgba(0,0,0,.1),rgba(0,0,0,.4)),inset 0 0 0 1px var(--line)}
+html[data-skin=win] .seg button.on::after{content:"";position:absolute;left:50%;bottom:3px;width:18px;margin-left:-9px;height:3px;border-radius:3px;background:var(--acc)}
+html[data-skin=win] .rnd .seg button[data-p=FP].on{background:color-mix(in srgb,var(--fp) 16%,var(--card));color:var(--fp)}
+html[data-skin=win] .rnd .seg button[data-p=SP].on{background:color-mix(in srgb,var(--sp) 16%,var(--card));color:var(--sp)}
+html[data-skin=win] .rnd .seg button[data-p=FP].on::after{background:var(--fp);width:28px;margin-left:-14px}
+html[data-skin=win] .rnd .seg button[data-p=SP].on::after{background:var(--sp);width:28px;margin-left:-14px}
+html[data-skin=win] .tg{border-radius:4px}
+/* 上の列 */
+html[data-skin=win] .bgrp{box-shadow:none}
+html[data-skin=win] .calc{background:light-dark(#ffffff,rgba(255,255,255,.05));border:1px solid var(--mpstroke);border-radius:8px;box-shadow:none}
+html[data-skin=win] .clock{background:transparent;border:0;box-shadow:none;padding-right:6px}
+html[data-skin=win] .clock b{font-family:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;font-weight:600}
+html[data-skin=win] .art,html[data-skin=win] .logo i{border-radius:4px}
+/* 次の人 */
+html[data-skin=win] #nextBar{margin:0 8px 6px;border-radius:8px;background:light-dark(#f9f9f9,#272727);border:1px solid var(--mpstroke);box-shadow:0 2px 4px light-dark(rgba(0,0,0,.04),rgba(0,0,0,.25))}
+html[data-skin=win] #nextBar::before{width:4px;left:6px;top:12px;bottom:12px;border-radius:4px}
+/* 再生バー:メディアプレーヤーの下部コントロール(アクリル) */
+html[data-skin=win] footer{margin:0;border-radius:0;border:0;border-top:1px solid var(--mpstroke);background:light-dark(rgba(243,243,243,.82),rgba(32,32,32,.82));-webkit-backdrop-filter:blur(30px) saturate(150%);backdrop-filter:blur(30px) saturate(150%);box-shadow:0 -6px 18px light-dark(rgba(0,0,0,.04),rgba(0,0,0,.25));padding:8px 18px 8px 12px!important}
+html[data-skin=win] footer .art{border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+html[data-skin=win] footer .ctl>button{border-radius:6px}
+html[data-skin=win] footer .ctl>button:hover{background:var(--hover)}
+html[data-skin=win] .ctl #bPP{background:light-dark(#ffffff,rgba(255,255,255,.08));color:var(--ink);border:1px solid var(--line2)!important;box-shadow:0 2px 6px light-dark(rgba(0,0,0,.08),rgba(0,0,0,.35))}
+html[data-skin=win] .ctl #bPP svg{width:22px;height:22px}
+html[data-skin=win] .ctl #bPP:hover{background:light-dark(#f9f9f9,rgba(255,255,255,.12))}
+html[data-skin=win] .ctl .on::after{width:14px;margin-left:-7px;height:3px;border-radius:3px;bottom:3px}
+html[data-skin=win] footer .vol{border-left:0}
+html[data-skin=win] .gap button{border-radius:4px}
+html[data-skin=win] footer .gaps{padding-left:16px;border-left:1px solid var(--line)}
+/* スライダー:WinUI(白い輪にアクセントの点) */
+html[data-skin=win] input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(var(--acc),var(--acc)) 0 0/var(--p) 100% no-repeat,light-dark(rgba(0,0,0,.45),rgba(255,255,255,.55))}
+html[data-skin=win] input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-9px;border-radius:50%;border:1px solid light-dark(rgba(0,0,0,.08),rgba(255,255,255,.1));background:radial-gradient(circle,var(--acc) 0 6px,light-dark(#fff,#454545) 6.5px);box-shadow:0 1px 3px rgba(0,0,0,.25);transition:background .1s}
+html[data-skin=win] input[type=range]:hover::-webkit-slider-thumb{background:radial-gradient(circle,var(--acc) 0 7.5px,light-dark(#fff,#454545) 8px)}
+html[data-skin=win] .eq input[type=range]::-webkit-slider-runnable-track{width:4px;background:linear-gradient(0deg,var(--acc),var(--acc)) 0 100%/100% var(--p) no-repeat,light-dark(rgba(0,0,0,.45),rgba(255,255,255,.55))}
+html[data-skin=win] .eq input[type=range]::-webkit-slider-thumb{margin-left:-9px}
+/* ダイアログなど */
+html[data-skin=win] .set,html[data-skin=win] .tut{border-radius:8px;background:light-dark(#f9f9f9,#2b2b2b);border:1px solid var(--line2)}
+html[data-skin=win] .set-nav{background:transparent}
+html[data-skin=win] .set-nav button{border-radius:4px!important}
+html[data-skin=win] .set-r{border-radius:6px;background:light-dark(#ffffff,rgba(255,255,255,.05));border:1px solid var(--mpstroke)}
+html[data-skin=win] .set-r.end{background:transparent;border:0}
+html[data-skin=win] .pop{border-radius:8px}
+html[data-skin=win] .toast{border-radius:8px!important}
+html[data-skin=win] ::-webkit-scrollbar{width:10px}
+html[data-skin=win] ::-webkit-scrollbar-thumb{background-color:light-dark(rgba(0,0,0,.3),rgba(255,255,255,.3));border-width:3.5px}
+html[data-skin=win] .ldghost{border-radius:8px}
+html[data-skin=win] .ph{border-radius:6px}
+html[data-skin=win] .ver{border-radius:4px}
+
+/* ===================== デザインB:macOS 26 風 ===================== */
+html[data-skin=ios]{
+  --win:light-dark(rgba(255,255,255,.86),rgba(30,30,32,.84));
+  --side:light-dark(rgba(246,246,248,.58),rgba(42,42,46,.5));
+  --card:light-dark(#ffffff,rgba(255,255,255,.1));
+  --hover:light-dark(rgba(0,0,0,.045),rgba(255,255,255,.07));
+  --press:light-dark(rgba(0,0,0,.06),rgba(255,255,255,.1));
+  --line:light-dark(rgba(0,0,0,.08),rgba(255,255,255,.08));
+  --line2:light-dark(rgba(0,0,0,.14),rgba(255,255,255,.14));
+  --ink:light-dark(rgba(0,0,0,.88),rgba(255,255,255,.92));
+  --sub:light-dark(rgba(0,0,0,.52),rgba(255,255,255,.58));
+  --row1:light-dark(#ffffff,rgba(255,255,255,.035));--row2:light-dark(#f4f5f5,rgba(255,255,255,.07));
+  --rowh:light-dark(#ebecef,rgba(255,255,255,.11));
+  --ring:0 0 0 .5px light-dark(rgba(0,0,0,.12),rgba(255,255,255,.14));
+  --winsh:0 0 0 .5px light-dark(rgba(0,0,0,.16),rgba(0,0,0,.7)),inset 0 0 0 .5px light-dark(rgba(255,255,255,.6),rgba(255,255,255,.12)),0 22px 48px light-dark(rgba(0,0,0,.2),rgba(0,0,0,.55));
+}
+html[data-skin=ios] body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;letter-spacing:0;
+  background-image:
+    radial-gradient(80% 60% at 50% 115%,var(--bg1) 0%,transparent 70%),
+    radial-gradient(60% 55% at 0% 0%,var(--bg2) 0%,transparent 72%),
+    radial-gradient(55% 55% at 100% 0%,var(--bg3) 0%,transparent 72%),
+    linear-gradient(180deg,var(--bg4),color-mix(in srgb,var(--bg1) 55%,var(--bg4)))}
+/* ウィンドウ:左はガラスのサイドバー、右は本文の面 */
+html[data-skin=ios] main{gap:10px;padding:12px 12px 8px}
+html[data-skin=ios] main>section{border-radius:22px}
+html[data-skin=ios] #sLib{background:var(--side);-webkit-backdrop-filter:blur(40px) saturate(190%);backdrop-filter:blur(40px) saturate(190%);box-shadow:var(--winsh)}
+html[data-skin=ios] #sPl{background:var(--win);-webkit-backdrop-filter:blur(50px) saturate(180%);backdrop-filter:blur(50px) saturate(180%);box-shadow:var(--winsh)}
+html[data-skin=ios] .bar{border-bottom:1px solid var(--line)}
+html[data-skin=ios] #sLib .bar{border-bottom-color:transparent}
+html[data-skin=ios] .list{padding:4px 10px 10px}
+/* ボタン:カプセル型(macOS 26) */
+html[data-skin=ios] button{border:0;border-radius:999px;background:var(--card);box-shadow:var(--ring),0 1px 2px light-dark(rgba(0,0,0,.08),rgba(0,0,0,.3));font-weight:500}
+html[data-skin=ios] button:hover{background:light-dark(#f7f7f8,rgba(255,255,255,.15))}
+html[data-skin=ios] button:active{transform:none;background:light-dark(#ececee,rgba(255,255,255,.2))}
+html[data-skin=ios] button.pri{color:#fff;font-weight:600;background:var(--acc);box-shadow:inset 0 .5px 0 rgba(255,255,255,.35),0 1px 2px rgba(0,0,0,.18)}
+html[data-skin=ios] button.pri:hover{background:var(--acc-h)}
+html[data-skin=ios] button.ghost{background:transparent;box-shadow:none;color:var(--acc)}
+html[data-skin=ios] button.ghost:hover{background:var(--hover)}
+html[data-skin=ios] input[type=text],html[data-skin=ios] input[type=search],html[data-skin=ios] input[type=number],html[data-skin=ios] select{border:0;border-radius:10px;background:light-dark(rgba(0,0,0,.05),rgba(255,255,255,.08));box-shadow:none}
+html[data-skin=ios] #sLib input[type=search]{border-radius:999px;background:light-dark(rgba(0,0,0,.06),rgba(255,255,255,.08))}
+html[data-skin=ios] select{background:var(--card);box-shadow:var(--ring),0 1px 2px light-dark(rgba(0,0,0,.06),rgba(0,0,0,.3))}
+html[data-skin=ios] input[type=text]:focus,html[data-skin=ios] input[type=search]:focus,html[data-skin=ios] input[type=number]:focus{box-shadow:0 0 0 3.5px color-mix(in srgb,var(--acc) 50%,transparent)}
+/* チェックボックス:角丸の四角 */
+html[data-skin=ios] input[type=checkbox]{border-radius:6px;border:0;width:22px;height:22px;background:light-dark(#fff,rgba(255,255,255,.12));box-shadow:inset 0 0 0 .5px light-dark(rgba(0,0,0,.25),rgba(255,255,255,.25)),0 1px 2px rgba(0,0,0,.12)}
+html[data-skin=ios] input[type=checkbox]:checked{background:var(--acc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5.5 12.5l4.2 4.2L18.5 7.8' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/15px no-repeat;box-shadow:0 1px 2px rgba(0,0,0,.15)}
+/* 切り替え:セグメントコントロール */
+html[data-skin=ios] .seg{background:light-dark(rgba(0,0,0,.06),rgba(255,255,255,.08));border-radius:999px;padding:2px;box-shadow:none}
+html[data-skin=ios] .seg button.on{background:light-dark(#fff,rgba(255,255,255,.26));color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14),0 0 0 .5px rgba(0,0,0,.05)}
+html[data-skin=ios] .rnd .seg button[data-p=FP].on{background:var(--fp);color:#fff}
+html[data-skin=ios] .rnd .seg button[data-p=SP].on{background:var(--sp);color:#fff}
+/* 一覧:縞模様の表と、再生中はアクセント色で塗る(Finder・ミュージック風) */
+html[data-skin=ios] .it,html[data-skin=ios] .sk,html[data-skin=ios] .sks{border:0!important;border-radius:10px;box-shadow:none!important}
+html[data-skin=ios] .list>.it,html[data-skin=ios] .gb>.it{margin-bottom:2px;background:var(--row1)}
+html[data-skin=ios] .list>.it:nth-child(even),html[data-skin=ios] .gb>.it:nth-child(even){background:var(--row2)}
+html[data-skin=ios] .list>.it:hover,html[data-skin=ios] .gb>.it:hover{background:var(--rowh)}
+html[data-skin=ios] .list>.it.now,html[data-skin=ios] .gb>.it.now,html[data-skin=ios] .sk.now{--ink:#fff;--sub:rgba(255,255,255,.82);--hover:rgba(255,255,255,.18);color:#fff;background:var(--acc)!important;box-shadow:0 4px 14px color-mix(in srgb,var(--acc) 35%,transparent)!important}
+html[data-skin=ios] .it.now .t,html[data-skin=ios] .it.now .num{color:#fff}
+html[data-skin=ios] .it.now button.ghost,html[data-skin=ios] .it.now .acts button,html[data-skin=ios] .it.now .mini button,html[data-skin=ios] .sk.now .skh button.ghost{color:#fff}
+html[data-skin=ios] .it.now input[type=checkbox]{box-shadow:inset 0 0 0 1px rgba(255,255,255,.7)}
+html[data-skin=ios] #sLib .list>.it,html[data-skin=ios] #sLib .gb>.it{background:transparent}
+html[data-skin=ios] #sLib .gb>.it:nth-child(even){background:light-dark(rgba(0,0,0,.035),rgba(255,255,255,.04))}
+html[data-skin=ios] #sLib .gb>.it:hover{background:light-dark(rgba(0,0,0,.06),rgba(255,255,255,.08))}
+html[data-skin=ios] .sk{background:light-dark(rgba(255,255,255,.55),rgba(255,255,255,.05));margin-bottom:4px}
+html[data-skin=ios] #skList>.sk:nth-child(even){background:light-dark(rgba(255,255,255,.3),rgba(255,255,255,.025))}
+html[data-skin=ios] .sks{background:light-dark(rgba(0,0,0,.03),rgba(255,255,255,.05))}
+html[data-skin=ios] .skb{border-top:1px solid var(--line)}
+html[data-skin=ios] .gh{background:transparent;border:0;border-radius:8px;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:none}
+html[data-skin=ios] .gt{color:var(--sub);font-weight:700}
+html[data-skin=ios] .gb{padding-left:4px}
+html[data-skin=ios] .mini button,html[data-skin=ios] .acts button,html[data-skin=ios] .hd{background:transparent;box-shadow:none;border-radius:8px}
+html[data-skin=ios] .mini button:hover,html[data-skin=ios] .acts button:hover{background:var(--hover)}
+html[data-skin=ios] .mini button{color:var(--sub)}
+html[data-skin=ios] .mini button.rm{color:light-dark(#ff3b30,#ff453a)}
+html[data-skin=ios] .it.now .mini button.rm{color:#fff}
+html[data-skin=ios] .pg{border-radius:5px}
+html[data-skin=ios] .it.now .pg{box-shadow:0 0 0 1px rgba(255,255,255,.7)}
+html[data-skin=ios] .chip,html[data-skin=ios] .club{background:var(--press);border:0;box-shadow:none}
+/* 上の列 */
+html[data-skin=ios] .bgrp{border-radius:999px;background:var(--card);box-shadow:var(--ring),0 1px 2px light-dark(rgba(0,0,0,.08),rgba(0,0,0,.3))}
+html[data-skin=ios] .bgrp>button{background:transparent;box-shadow:none}
+html[data-skin=ios] .bgrp>button+button{border-left:1px solid var(--line)!important}
+html[data-skin=ios] .bgrp>button.pri{background:var(--acc);color:#fff;border-left:0!important;box-shadow:none}
+html[data-skin=ios] .calc{background:light-dark(rgba(0,0,0,.035),rgba(255,255,255,.05));border:0;border-radius:14px;box-shadow:none}
+html[data-skin=ios] .clock{background:transparent;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding-right:4px}
+html[data-skin=ios] .art{border-radius:10px;box-shadow:0 0 0 .5px rgba(255,255,255,.15),0 4px 12px rgba(0,0,0,.25)}
+html[data-skin=ios] .logo i{border-radius:6px}
+html[data-skin=ios] .status{border-top:1px solid var(--line)}
+/* 次の人・再生バー:浮かぶガラス */
+html[data-skin=ios] #nextBar{margin:0 12px 8px;border-radius:16px;background:var(--side);box-shadow:var(--winsh)}
+html[data-skin=ios] #nextBar::before{top:10px;bottom:10px;left:8px;width:4px;border-radius:4px;box-shadow:none}
+html[data-skin=ios] footer{margin:0 12px 12px;border-radius:22px;background:var(--side);-webkit-backdrop-filter:blur(40px) saturate(190%);backdrop-filter:blur(40px) saturate(190%);box-shadow:var(--winsh)}
+html[data-skin=ios] .ctl>button{background:transparent;box-shadow:none;color:var(--ink);border-radius:50%}
+html[data-skin=ios] .ctl>button:hover{background:var(--hover)}
+html[data-skin=ios] .ctl #bPP{background:var(--ink);color:light-dark(#fff,#000);box-shadow:0 4px 14px rgba(0,0,0,.22)}
+html[data-skin=ios] .ctl #bPP:hover{background:color-mix(in srgb,var(--ink) 85%,transparent)}
+html[data-skin=ios] .ctl #bPP svg{width:22px;height:22px}
+html[data-skin=ios] .ctl .on{color:var(--acc);background:transparent!important}
+html[data-skin=ios] .gap button{border-radius:50%}
+html[data-skin=ios] footer .vol{border-left:0}
+/* スライダー:細い溝と白いカプセルのつまみ */
+html[data-skin=ios] input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:3px;background:linear-gradient(var(--acc),var(--acc)) 0 0/var(--p) 100% no-repeat,light-dark(rgba(0,0,0,.12),rgba(255,255,255,.18))}
+html[data-skin=ios] input[type=range]::-webkit-slider-thumb{width:30px;height:20px;margin-top:-7.5px;border-radius:999px;background:#fff;box-shadow:0 0 0 .5px rgba(0,0,0,.15),0 2px 6px rgba(0,0,0,.22)}
+html[data-skin=ios] .eq input[type=range]::-webkit-slider-runnable-track{width:5px;background:linear-gradient(0deg,var(--acc),var(--acc)) 0 100%/100% var(--p) no-repeat,light-dark(rgba(0,0,0,.12),rgba(255,255,255,.18))}
+html[data-skin=ios] .eq input[type=range]::-webkit-slider-thumb{width:20px;height:30px;margin-left:-7.5px}
+html[data-skin=ios] .sw.on{background:var(--acc)!important}
+/* ダイアログ:システム設定風 */
+html[data-skin=ios] .set,html[data-skin=ios] .tut{border-radius:24px;background:var(--win);box-shadow:var(--winsh)}
+html[data-skin=ios] .set-nav{background:var(--side);border-right:1px solid var(--line)}
+html[data-skin=ios] .set-nav button{border-radius:10px!important}
+html[data-skin=ios] .set-nav button.on{background:var(--acc)!important;color:#fff}
+html[data-skin=ios] .set-nav button.on svg.i{color:#fff}
+html[data-skin=ios] .set-nav button.on::before{display:none}
+html[data-skin=ios] .set-r{border-radius:12px;background:light-dark(rgba(0,0,0,.035),rgba(255,255,255,.05))}
+html[data-skin=ios] .set-r.end{background:transparent}
+html[data-skin=ios] .pop{border-radius:16px;background:var(--win);box-shadow:var(--winsh)}
+html[data-skin=ios] .toast{border-radius:14px!important;background:var(--side)!important;box-shadow:var(--winsh)!important}
+html[data-skin=ios] .tabs button.on{background:var(--card);box-shadow:var(--ring)}
+html[data-skin=ios] .ldghost{border-radius:12px;background:var(--win);-webkit-backdrop-filter:blur(30px);backdrop-filter:blur(30px)}
+html[data-skin=ios] .ph{border-radius:10px}
+html[data-skin=ios] ::-webkit-scrollbar{width:9px}
+html[data-skin=ios] ::-webkit-scrollbar-thumb{border-width:2.5px}
+html[data-skin=win] .set-nav button,html[data-skin=ios] .set-nav button{background:transparent;border:0;box-shadow:none}
+html[data-skin=win] .set-nav button:hover,html[data-skin=ios] .set-nav button:hover{background:var(--hover)}
+html[data-skin=win] .set-nav button.on{background:var(--sel)!important}
 </style>
 </head>
 <body>

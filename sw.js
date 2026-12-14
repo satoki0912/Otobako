@@ -1,6 +1,6 @@
 // おとばこ:オフライン用サービスワーカー
 // ネットにつながっているときは必ず最新のファイルを取りに行き、つながらないときだけ保存しておいた版を使う
-const VERSION = '2.4';
+const VERSION = '2.5';
 const CACHE = 'otobako-' + VERSION;
 const FILES = ['./', './index.html', './app.js', './i18n.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
