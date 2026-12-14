@@ -2,12 +2,12 @@
 'use strict';
 {
 const $ = id => document.getElementById(id);
-const VERSION = '2.6';
+const VERSION = '3.0';
 
 /* ========== 設定 ========== */
 const DEF = {
   autoNext: true, fadeIn: false, fadeInSec: 1.5, fadeOut: true, fadeOutSec: 2, seekSec: 10,
-  trackVol: false, silence: true,
+  trackVol: false, silence: true, convQ: 'hi',
   eqOn: true, eq: [0, 0, 0, 0, 0],
   nextBig: true, speak: false, clock: true, marquee: true,
   skin: 'win', mode: 'auto', accent: 'blue', fs: 'm', den: 'normal', btn: 'l', libShow: 'both',
@@ -65,6 +65,7 @@ const P = {
   key:'<rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h.5M9.5 10h.5M13 10h.5M16.5 10h1M7 14h10"/>',
   globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9S14.6 18.4 12 21c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/>',
   backup:'<path d="M4 14.5v3.3c0 1.2 1 2.2 2.2 2.2h11.6c1.2 0 2.2-1 2.2-2.2v-3.3"/><path d="M12 4v10.5M7.8 10.3 12 14.5l4.2-4.2"/>',
+  convert:'<path d="M4 9h13l-3.5-3.5M20 15H7l3.5 3.5"/>',
   share:'<circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="m8.2 10.8 7.6-4.1M8.2 13.2l7.6 4.1"/>',
   info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.3"/>',
   wave:'<path d="M3 12h2M7 8v8M11 5v14M15 9v6M19 7v10M21 12h0"/>',
@@ -250,8 +251,8 @@ const getDuration = file => new Promise(res => {
 async function importFiles(list) {
   const files = [...list].filter(f => f.type.startsWith('audio/') || AUDIO_EXT.test(f.name));
   if (!files.length) { toast(t('noAudio')); return; }
-  const known = new Set(tracks.map(x => x.file + '|' + x.size));
-  let n = 0, skip = 0;
+  const known = new Set(tracks.flatMap(x => [x.file + '|' + x.size, x.conv ? x.conv.orig + '|' + x.conv.origSize : '']));
+  let n = 0, skip = 0; const newIds = [];
   for (const f of files) {
     $('prog').style.width = (n / files.length * 100) + '%';
     if (known.has(f.name + '|' + f.size)) { skip++; n++; continue; }
@@ -262,7 +263,7 @@ async function importFiles(list) {
     try {
       await put('files', {id: tr.id, blob: f});
       await put('tracks', tr);
-      tracks.push(tr); known.add(f.name + '|' + f.size);
+      tracks.push(tr); known.add(f.name + '|' + f.size); newIds.push(tr.id);
     } catch (e) { toast(t('saveFail')); break; }
     n++;
     if (n % 5 === 0) renderLib();
@@ -272,6 +273,7 @@ async function importFiles(list) {
   sortTracks(); renderAll(); storage();
   toast(t('imported', {n: files.length - skip}) + (skip ? t('importedSkip', {n: skip}) : ''));
   scanSilence();
+  if (newIds.length) setTimeout(() => askConvert(newIds), 300);
 }
 $('bFiles').onclick = () => $('fFiles').click();
 $('bDir').onclick = () => $('fDir').click();
@@ -415,6 +417,7 @@ function renderCats() {
 }
 function trackFlags(tr) {
   let h = '';
+  if (needsConv(tr)) h += `<button class="flag cvb" data-id="${tr.id}" title="${t('cv.rowT', {k: convExt(tr)})}">${ic('convert')}<span>${t('cv.row', {k: convExt(tr)})}</span></button>`;
   if (S.silence && silFound(tr)) {
     if (tr.silDec === 'cut') h += `<button class="flag cut sil" title="${t('silCutting')}">${ic('cut')}<span>${t('silCutShort')}</span></button>`;
     else if (tr.silDec === 'keep') h += `<button class="flag keep sil" title="${t('silKept')}">${ic('wave')}</button>`;
@@ -1124,6 +1127,7 @@ async function playAt(i, autoplay = true) {
     toast(s ? t('skNoSongSkip', {n: s.name}) : t('songMissingSkip'));
     updateNp(); skipBad(); return;
   }
+  if (needsConv(tr)) { toast(t('cv.cantPlay', {s: tr.title, k: convExt(tr)}), 4500); updateNp(); skipBad(); return; }
   const f = await getOne('files', tr.id).catch(() => null);
   if (seq !== loadSeq) return;
   if (!f) { toast(t('noDataSkip', {s: tr.title})); skipBad(); return; }
@@ -1346,7 +1350,7 @@ const SET = [
     {k: 'fadeIn', type: 'sw', num: {k: 'fadeInSec', min: 0.5, max: 5, step: 0.5}},
     {k: 'fadeOut', type: 'sw', num: {k: 'fadeOutSec', min: 0.5, max: 5, step: 0.5}},
     {k: 'seekSec', type: 'seg', opts: [5, 10, 15]}]},
-  {id: 'tracks', icon: 'note', items: [{k: 'trackVol', type: 'sw'}, {k: 'silence', type: 'sw', extra: 'scan'}]},
+  {id: 'tracks', icon: 'note', items: [{k: 'trackVol', type: 'sw'}, {k: 'silence', type: 'sw', extra: 'scan'}, {k: 'convQ', type: 'seg', opts: ['hi', 'lo'], extra: 'conv'}]},
   {id: 'sound', icon: 'eq', items: [{k: 'eqOn', type: 'sw', extra: 'eq'}]},
   {id: 'skate', icon: 'skate', items: [{k: 'nextBig', type: 'sw'}, {k: 'speak', type: 'sw', beta: true, extra: 'speakTest'}]},
   {id: 'display', icon: 'eye', items: [
@@ -1420,6 +1424,7 @@ function renderSetBody() {
     if (it.type === 'color') ctl = `<span class="swatches">${Object.entries(ACCENTS).map(([n, [a, b]]) => `<button class="swc${S.accent === n ? ' on' : ''}" data-acc="${n}" style="--c:${a};--c2:${b}" title="${t('opt.accent.' + n)}" ${S.skin !== 'ios' ? 'disabled' : ''}></button>`).join('')}</span>`;
     let more = '';
     if (it.num && S[k]) more = `<div class="set-sub"><span>${t('set.' + it.num.k)}</span><span class="stpw"><button class="stp" data-num="${it.num.k}" data-d="-${it.num.step}" data-min="${it.num.min}" data-max="${it.num.max}">−</button><b>${secTxt(S[it.num.k])}</b><button class="stp" data-num="${it.num.k}" data-d="${it.num.step}" data-min="${it.num.min}" data-max="${it.num.max}">+</button></span></div>`;
+    if (it.extra === 'conv') more = `<div class="set-sub ffinfo" id="ffInfo"></div>`;
     if (it.extra === 'scan' && S.silence) more = `<div class="set-sub"><span id="scanInfo"></span><button data-act="scan">${t('scanNow')}</button></div>`;
     if (it.extra === 'speakTest' && S.speak) more = `<div class="set-sub"><span class="muted">${t('speakNote')}</span><button data-act="speakTest">${t('speakTest')}</button></div>`;
     if (it.extra === 'eq') more = `<div class="eq${S.eqOn ? '' : ' off'}">${EQF.map(([f], i) => `<label><b>${S.eq[i] > 0 ? '+' : ''}${S.eq[i]}</b><input type="range" min="-12" max="12" step="1" value="${S.eq[i]}" data-eq="${i}" ${S.eqOn ? '' : 'disabled'}><span>${f >= 1000 ? f / 1000 + 'k' : f}Hz</span></label>`).join('')}</div>
@@ -1429,6 +1434,7 @@ function renderSetBody() {
   setEl.querySelector('#setB').innerHTML = `<h4>${ic(c.icon)}${t('cat.' + c.id)}</h4>${rows}`;
   setEl.querySelectorAll('#setB input[type=range]').forEach(fill);
   updScanInfo();
+  if (typeof updConvUI === 'function') updConvUI();
 }
 function setVal(k, v) {
   S[k] = v; saveS();
@@ -1455,6 +1461,8 @@ function onSetClick(e) {
   if (a === 'keysReset') { S.keys = {...KEY_DEF}; saveS(); renderSetBody(); }
   if (a === 'tut') { closeSettings(); openTut(0); }
   if (a === 'scan') { scanSilence(true); }
+  if (a === 'ffPrep') ffPrepare();
+  if (a === 'convAll') convert(tracks.filter(needsConv).map(x => x.id));
   if (a === 'bkSave') bkExport(false);
   if (a === 'bkShare') bkExport(true);
   if (a === 'bkPick') $('fBk').click();
@@ -1561,6 +1569,168 @@ async function bkRestore(file) {
 }
 $('fBk').onchange = e => { const f = e.target.files[0]; e.target.value = ''; bkRestore(f); };
 
+/* ========== 変換(WMA・AIFF → MP3)========== */
+// 変換部品(ffmpeg.wasm)はアプリに同梱。ネットにつながっているときに端末へ取り込んで保存し、以後はオフラインで使う
+const FF_VER = '0.12.10', FF_CACHE = 'otobako-ff';
+const FF_FILES = ['ffworker.js', 'ffmpeg-1.wasm', 'ffmpeg-2.wasm'];
+const FF_SIZE = 32345000;
+const CONV_EXT = /\.(wma|aiff?)$/i;
+const needsConv = tr => !!tr && CONV_EXT.test(tr.file || '') && !tr.conv;
+const convExt = tr => ((tr.file || '').match(/\.([^.]+)$/)?.[1] || '').toUpperCase();
+const ffUrl = f => new URL(f + '?v=' + FF_VER, location.href).href;
+let ffState = 'none', ffGot = 0, ffPrepP = null, ffWorker = null, ffReadyP = null;
+let cvQueue = [], cvBusy = false, cvStop = false, cvCur = null, cvDone = 0, cvTotal = 0, cvFail = [];
+async function ffHas() {
+  try { const c = await caches.open(FF_CACHE); return (await Promise.all(FF_FILES.map(f => c.match(ffUrl(f))))).every(Boolean); } catch { return false; }
+}
+function ffPrepare() {
+  if (ffPrepP) return ffPrepP;
+  ffPrepP = (async () => {
+    if (await ffHas()) { ffState = 'ready'; updConvUI(); return true; }
+    if (!('caches' in self)) { ffState = 'error'; updConvUI(); return false; }
+    if (!navigator.onLine) { ffState = 'none'; updConvUI(); return false; }
+    ffState = 'loading'; ffGot = 0; updConvUI();
+    try {
+      const c = await caches.open(FF_CACHE);
+      for (const f of FF_FILES) {
+        if (await c.match(ffUrl(f))) { ffGot += f.endsWith('.js') ? 113000 : FF_SIZE / 2; updConvUI(); continue; }
+        const res = await fetch(ffUrl(f), {cache: 'no-store'});
+        if (!res.ok) throw new Error(res.status);
+        // 少しずつ読んで進み具合を出す
+        const rd = res.body.getReader(), parts = [];
+        for (;;) { const {done, value} = await rd.read(); if (done) break; parts.push(value); ffGot += value.length; updConvUI(); }
+        const blob = new Blob(parts, {type: f.endsWith('.js') ? 'text/javascript' : 'application/wasm'});
+        if (blob.size < (f.endsWith('.js') ? 50000 : 10000000)) throw new Error('size');
+        await c.put(ffUrl(f), new Response(blob, {headers: {'Content-Type': blob.type, 'Content-Length': String(blob.size)}}));
+      }
+      // 古い版の部品は消す
+      for (const k of await c.keys()) if (!k.url.includes('v=' + FF_VER)) await c.delete(k);
+      ffState = 'ready'; updConvUI(); return true;
+    } catch (e) { ffState = 'error'; updConvUI(); return false; }
+    finally { ffPrepP = null; }
+  })();
+  return ffPrepP;
+}
+async function ffStart() {
+  if (ffReadyP) return ffReadyP;
+  ffReadyP = (async () => {
+    const c = await caches.open(FF_CACHE);
+    const [js, w1, w2] = await Promise.all(FF_FILES.map(f => c.match(ffUrl(f)).then(r => r ? r.blob() : Promise.reject(new Error('nofile')))));
+    const wasm = await new Blob([w1, w2]).arrayBuffer();
+    const url = URL.createObjectURL(js);
+    ffWorker = new Worker(url);
+    await new Promise((ok, ng) => {
+      ffWorker.onmessage = e => { if (e.data.type === 'ready') ok(); else if (e.data.type === 'err') ng(new Error(e.data.log)); };
+      ffWorker.onerror = e => ng(new Error(e.message || 'worker'));
+      ffWorker.postMessage({type: 'load', wasm}, [wasm]);
+    });
+    URL.revokeObjectURL(url);
+    return ffWorker;
+  })();
+  ffReadyP.catch(() => { ffReadyP = null; try { ffWorker?.terminate(); } catch {} ffWorker = null; });
+  return ffReadyP;
+}
+function ffStop() { try { ffWorker?.terminate(); } catch {} ffWorker = null; ffReadyP = null; }
+function ffConvOne(tr, data) {
+  return new Promise((ok, ng) => {
+    const id = tr.id, dur = tr.dur || 0;
+    ffWorker.onmessage = e => {
+      const m = e.data; if (m.id !== id) return;
+      if (m.type === 'prog') { let p = m.p; if (!(p >= 0 && p <= 1) && dur && m.t > 0) p = m.t / 1e6 / dur; cvCur.p = Math.max(0, Math.min(1, p || 0)); updConvBox(); }
+      if (m.type === 'done') ok(m.out);
+      if (m.type === 'err') ng(new Error(m.log || 'convert'));
+    };
+    ffWorker.onerror = e => ng(new Error(e.message || 'worker'));
+    ffWorker.postMessage({type: 'conv', id, data, ext: convExt(tr).toLowerCase(), br: S.convQ === 'lo' ? '128k' : '256k'}, [data]);
+  });
+}
+async function convert(ids) {
+  ids = ids.filter(id => needsConv(byId(id)) && !cvQueue.includes(id) && cvCur?.id !== id);
+  if (!ids.length) return;
+  cvQueue.push(...ids); cvTotal += ids.length; updConvBox();
+  if (cvBusy) return;
+  cvBusy = true; cvStop = false;
+  try {
+    if (!(await ffHas())) {
+      cvCur = {id: null, prep: true, p: 0}; updConvBox();
+      if (!navigator.onLine || !(await ffPrepare())) { toast(t('cv.noFF')); cvQueue = []; return; }
+    }
+    cvCur = {id: null, start: true, p: 0}; updConvBox();
+    try { await ffStart(); } catch (e) { toast(t('cv.fail', {s: '', e: e.message})); cvQueue = []; return; }
+    while (cvQueue.length && !cvStop) {
+      const id = cvQueue.shift(), tr = byId(id);
+      if (!needsConv(tr)) { cvDone++; continue; }
+      cvCur = {id, title: tr.title, p: 0}; updConvBox();
+      try {
+        const f = await getOne('files', id);
+        if (!f?.blob) throw new Error(t('noDataSkip', {s: tr.title}));
+        const out = await ffConvOne(tr, await f.blob.arrayBuffer());
+        const name = tr.file.replace(/\.[^.]+$/, '') + '.mp3';
+        const file = new File([out], name, {type: 'audio/mpeg'});
+        const dur = await getDuration(file);
+        if (!dur) throw new Error('decode');
+        await put('files', {id, blob: file});
+        Object.assign(tr, {conv: {from: convExt(tr), q: S.convQ, orig: tr.file, origSize: tr.size}, file: name, size: file.size, dur});
+        delete tr.silChecked; delete tr.silH; delete tr.silT; delete tr.silDec;
+        await put('tracks', tr);
+        if (nowTid() === id && au.paused) { setSrc(file, 0, false); updateNp(); }
+      } catch (e) {
+        cvFail.push(tr.title);
+        ffStop(); try { await ffStart(); } catch {}
+      }
+      cvDone++; renderLibSoon(); updConvBox();
+    }
+  } finally {
+    const ok = cvDone - cvFail.length, failed = cvFail.slice();
+    cvBusy = false; cvCur = null; cvQueue = []; cvDone = 0; cvTotal = 0; cvFail = [];
+    ffStop(); updConvBox(); renderAll(); storage(); updConvUI();
+    if (ok > 0) toast(t('cv.done', {n: ok}) + (failed.length ? ' ' + t('cv.failN', {n: failed.length, s: failed.slice(0, 3).join('、')}) : ''), 6000);
+    else if (failed.length) toast(t('cv.failN', {n: failed.length, s: failed.slice(0, 3).join('、')}), 6000);
+    if (ok > 0) scanSilence();
+  }
+}
+function updConvBox() {
+  let b = document.getElementById('cvBox');
+  if (!cvBusy && !cvCur) { b?.remove(); return; }
+  if (!b) {
+    b = document.createElement('div'); b.id = 'cvBox'; b.className = 'cvbox'; b.setAttribute('role', 'status');
+    b.innerHTML = `<span class="cv-ic">${ic('convert')}</span><div class="cv-m"><b class="cv-t"></b><span class="cv-s"></span><i class="cv-bar"><i></i></i></div><button class="ghost cv-x">${t('cv.stop')}</button>`;
+    b.querySelector('.cv-x').onclick = () => { cvStop = true; cvQueue = []; b.querySelector('.cv-x').disabled = true; };
+    document.body.appendChild(b);
+  }
+  const c = cvCur || {};
+  b.querySelector('.cv-t').textContent = c.prep ? t('cv.prep', {p: Math.round(ffGot / FF_SIZE * 100)}) : c.start ? t('cv.starting') : t('cv.now', {n: Math.min(cvDone + 1, cvTotal), m: cvTotal});
+  b.querySelector('.cv-s').textContent = c.title ? t('quote', {x: c.title}) + ' ' + Math.round((c.p || 0) * 100) + '%' : '';
+  const p = c.prep ? ffGot / FF_SIZE : cvTotal ? (cvDone + (c.p || 0)) / cvTotal : 0;
+  b.querySelector('.cv-bar>i').style.width = Math.round(Math.min(1, p) * 100) + '%';
+}
+function updConvUI() {
+  updConvBox();
+  const el = document.getElementById('ffInfo'); if (!el) return;
+  const n = tracks.filter(needsConv).length;
+  el.innerHTML = `<span class="ffst ${ffState}">${ffState === 'ready' ? t('cv.st.ready') : ffState === 'loading' ? t('cv.st.loading', {p: Math.round(ffGot / FF_SIZE * 100)}) : ffState === 'error' ? t('cv.st.error') : t('cv.st.none')}</span>`
+    + (ffState === 'none' || ffState === 'error' ? `<button data-act="ffPrep">${t('cv.prepNow')}</button>` : '')
+    + `<span class="ffneed">${n ? t('cv.need', {n}) : t('cv.needNone')}</span>`
+    + (n ? `<button class="pri" data-act="convAll">${ic('convert')}${t('cv.convAll', {n})}</button>` : '');
+}
+// 取り込んだ直後に聞く
+async function askConvert(newIds) {
+  const ids = newIds.filter(id => needsConv(byId(id)));
+  if (!ids.length) return;
+  const kinds = [...new Set(ids.map(id => convExt(byId(id))))].join('・');
+  if (confirm(t('cv.ask', {n: ids.length, k: kinds, q: t('opt.convQ.' + (S.convQ || 'hi'))}))) convert(ids);
+  else toast(t('cv.later'), 5000);
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest?.('.cvb'); if (!b) return;
+  e.stopPropagation();
+  const id = b.dataset.id || b.closest('[data-id]')?.dataset.id;
+  if (id) convert([id]);
+}, true);
+// 起動して少したったら、ネットにつながっていれば変換部品を取り込んでおく
+setTimeout(() => { if (navigator.onLine) ffPrepare(); else ffHas().then(h => { ffState = h ? 'ready' : 'none'; updConvUI(); }); }, 6000);
+addEventListener('online', () => { if (ffState !== 'ready') ffPrepare(); });
+
 /* ========== 使い方(チュートリアル) ========== */
 const toView = v => { libView = v; showLibView(); };
 const openMore = () => setLibMore(true);
@@ -1644,14 +1814,14 @@ function renderAll() { renderLib(); renderSk(); renderPl(); }
 $('tLib').onclick = () => { $('sLib').classList.add('show'); $('sPl').classList.remove('show'); $('tLib').classList.add('on'); $('tPl').classList.remove('on'); };
 $('tPl').onclick = () => { $('sPl').classList.add('show'); $('sLib').classList.remove('show'); $('tPl').classList.add('on'); $('tLib').classList.remove('on'); };
 let toastEl;
-function toast(msg) {
+function toast(msg, ms = 2200) {
   if (!toastEl) {
     toastEl = document.createElement('div'); toastEl.className = 'toast';
     toastEl.style.cssText = 'position:fixed;left:50%;top:10px;transform:translateX(-50%);font-size:16px;background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.22);padding:10px 16px;border-radius:8px;z-index:90;max-width:90vw;transition:opacity .3s;pointer-events:none';
     document.body.appendChild(toastEl);
   }
   toastEl.textContent = msg; toastEl.style.opacity = 1;
-  clearTimeout(toastEl.t); toastEl.t = setTimeout(() => toastEl.style.opacity = 0, 2200);
+  clearTimeout(toastEl.t); toastEl.t = setTimeout(() => toastEl.style.opacity = 0, ms);
 }
 let persistNG = false;
 async function storage() {

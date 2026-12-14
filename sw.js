@@ -1,7 +1,10 @@
 // おとばこ:オフライン用サービスワーカー
 // ネットにつながっているときは必ず最新のファイルを取りに行き、つながらないときだけ保存しておいた版を使う
-const VERSION = '2.6';
+const VERSION = '3.0';
 const CACHE = 'otobako-' + VERSION;
+// 変換部品(大きいので別の入れ物に入れ、版を上げても消さない)
+const FF_CACHE = 'otobako-ff';
+const FF_RE = /\/(ffworker\.js|ffmpeg-\d\.wasm)$/;
 const FILES = ['./', './index.html', './app.js', './i18n.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -14,7 +17,7 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)));
+    await Promise.all(keys.filter(k => k !== CACHE && k !== FF_CACHE).map(k => caches.delete(k)));
     await self.clients.claim();
   })());
 });
@@ -22,6 +25,10 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  if (FF_RE.test(new URL(req.url).pathname)) {
+    e.respondWith(caches.open(FF_CACHE).then(c => c.match(req.url)).then(r => r || fetch(req)));
+    return;
+  }
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
     const cached = () => cache.match(req, {ignoreSearch: true}).then(r => r || cache.match('./index.html'));
