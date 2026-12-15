@@ -105,6 +105,10 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--acc);margin:0}
     .skb{border-top:1px solid var(--rowline);padding:10px;display:grid;gap:8px;background:var(--card)}
     .skf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
     .skf label{display:grid;gap:2px;font-size:12px;color:var(--sub)}
+    .skf .skfw{grid-column:1/-1}
+    .sortrow{gap:8px;flex-wrap:nowrap;align-items:center}
+    .sortrow .seg{flex:1 1 auto;min-width:0}
+    .sortrow .seg button{flex:1 1 0;padding:3px 6px;white-space:nowrap}
     .sks{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:6px;align-items:center;padding:4px 6px 4px 10px;border:1px solid var(--rowline);border-radius:6px;background:var(--row1)}
     .sks:nth-child(even){background:var(--row2)}
     .tg{min-height:28px;padding:2px 10px;font-weight:700;font-size:12px;color:var(--sub)}
@@ -1171,6 +1175,14 @@ html[data-skin=win] .cvbox{border-radius:8px;background:light-dark(#f9f9f9,#2b2b
           <button class="pri" id="bFiles" data-t-title="importFilesT"><span data-ic="add"></span><span data-t="importFiles"></span></button>
           <button id="bDir" data-t-title="importDirT"><span data-ic="folder"></span><span data-t="importDir"></span></button>
           <button id="bDel" class="ic danger" data-t-title="delSelT" data-ic="trash"></button>
+        </div>
+        <div class="row sortrow">
+          <span class="muted" data-t="sort.l"></span>
+          <span class="seg" id="sortSeg" role="group" data-t-aria="sort.l">
+            <button data-v="asc" data-t="sort.asc" data-t-title="sort.asc.t"></button>
+            <button data-v="desc" data-t="sort.desc" data-t-title="sort.desc.t"></button>
+            <button data-v="added" data-t="sort.added" data-t-title="sort.added.t"></button>
+          </span>
         </div>
         <div id="barSongs" style="display:flex;flex-direction:column;gap:8px">
           <div class="row">

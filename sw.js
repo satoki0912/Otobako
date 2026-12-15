@@ -1,6 +1,6 @@
 // おとばこ:オフライン用サービスワーカー
 // ネットにつながっているときは必ず最新のファイルを取りに行き、つながらないときだけ保存しておいた版を使う
-const VERSION = '3.0';
+const VERSION = '3.1';
 const CACHE = 'otobako-' + VERSION;
 // 変換部品(大きいので別の入れ物に入れ、版を上げても消さない)
 const FF_CACHE = 'otobako-ff';

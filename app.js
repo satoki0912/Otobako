@@ -2,12 +2,12 @@
 'use strict';
 {
 const $ = id => document.getElementById(id);
-const VERSION = '3.0';
+const VERSION = '3.1';
 
 /* ========== 設定 ========== */
 const DEF = {
   autoNext: true, fadeIn: false, fadeInSec: 1.5, fadeOut: true, fadeOutSec: 2, seekSec: 10,
-  trackVol: false, silence: true, convQ: 'hi',
+  trackVol: false, silence: true, convQ: 'hi', smartSort: true, sortDir: 'asc',
   eqOn: true, eq: [0, 0, 0, 0, 0],
   nextBig: true, speak: false, clock: true, marquee: true,
   skin: 'win', mode: 'auto', accent: 'blue', fs: 'm', den: 'normal', btn: 'l', libShow: 'both',
@@ -284,7 +284,38 @@ addEventListener('dragenter', e => { if (e.dataTransfer?.types.includes('Files')
 addEventListener('dragleave', () => { if (--dragN <= 0) { dragN = 0; $('drop').classList.remove('on'); } });
 addEventListener('dragover', e => e.preventDefault());
 addEventListener('drop', e => { e.preventDefault(); dragN = 0; $('drop').classList.remove('on'); if (e.dataTransfer.files.length) importFiles(e.dataTransfer.files); });
-const sortTracks = () => tracks.sort((a, b) => jaSort(a.cat, b.cat) || jaSort(a.title, b.title));
+/* ========== 並び替え(50音順・スマート) ========== */
+const COLL = new Intl.Collator('ja', {numeric: true});
+const COLL_B = new Intl.Collator('ja', {sensitivity: 'base'});
+const sNorm = x => String(x || '').normalize('NFKC').trim();
+const sLead = /^[\s\p{P}\p{S}]+/u;
+// 文字列の比較。スマートOFF=頭文字だけ(同じ頭文字は追加順)、ON=頭文字が同じなら違いが出るところまで見る
+function kanaCmp(a, b) {
+  a = sNorm(a); b = sNorm(b);
+  if (S.smartSort) {
+    const x = a.replace(sLead, '') || a, y = b.replace(sLead, '') || b;
+    return COLL.compare(x, y) || COLL.compare(a, b);
+  }
+  return COLL_B.compare([...a][0] || '', [...b][0] || '');
+}
+// 並び順(昇順・降順・追加順)を反映した比較。x,y は {text, id}
+function ordCmp(x, y) {
+  const byId = x.id < y.id ? -1 : x.id > y.id ? 1 : 0;
+  if (S.sortDir === 'added') return byId;
+  const k = kanaCmp(x.text, y.text);
+  return k ? (S.sortDir === 'desc' ? -k : k) : byId;
+}
+const trKey = x => ({text: x.title, id: x.id});
+const skKey = x => ({text: x.yomi || x.name, id: x.id});
+const catKey = c => ({text: c, id: catFirstId[c] || ''});
+let catFirstId = {};
+const catCmp = (a, b) => ordCmp(catKey(a), catKey(b));
+const sortTracks = () => {
+  catFirstId = {};
+  for (const x of tracks) if (!catFirstId[x.cat] || x.id < catFirstId[x.cat]) catFirstId[x.cat] = x.id;
+  tracks.sort((a, b) => (a.cat === b.cat ? 0 : catCmp(a.cat, b.cat)) || ordCmp(trKey(a), trKey(b)));
+};
+const sortSk = () => skaters.sort((a, b) => ordCmp(skKey(a), skKey(b)));
 
 /* ========== 無音の検出 ========== */
 let scanning = false, libSoonT = null;
@@ -408,7 +439,7 @@ function assignChips(tid) {
   return out.join('');
 }
 function renderCats() {
-  const cats = [...new Set(tracks.map(x => x.cat))].sort(jaSort);
+  const cats = [...new Set(tracks.map(x => x.cat))].sort(catCmp);
   const cur = $('catF').value;
   $('catF').innerHTML = `<option value="">${t('allCats', {n: tracks.length})}</option>` +
     cats.map(c => `<option value="${esc(c)}">${esc(c)}(${tracks.filter(x => x.cat === c).length})</option>`).join('');
@@ -437,7 +468,7 @@ function renderLib() {
   } else {
     const groups = {};
     for (const x of v) (groups[x.cat] ||= []).push(x);
-    $('libList').innerHTML = Object.keys(groups).sort(jaSort).map(c => {
+    $('libList').innerHTML = Object.keys(groups).sort(catCmp).map(c => {
       const list = groups[c], closed = collapsed.has(c) && !searching;
       const all = list.every(x => sel.has(x.id));
       return `<div class="grp${closed ? ' closed' : ''}" data-cat="${esc(c)}">
@@ -540,6 +571,11 @@ const setLibMore = open => {
   updSelBar();
 };
 $('bLibMore').onclick = () => setLibMore($('libMore').hidden);
+function updSortSeg() { [...$('sortSeg').children].forEach(b => b.classList.toggle('on', b.dataset.v === S.sortDir)); }
+$('sortSeg').onclick = e => {
+  const b = e.target.closest('button'); if (!b || b.dataset.v === S.sortDir) return;
+  S.sortDir = b.dataset.v; saveS(); updSortSeg(); sortTracks(); renderAll(); renderPl();
+};
 $('bSelAdd').onclick = () => (libView === 'sk' ? $('bSkAdd') : $('bAdd')).click();
 $('bSelClr').onclick = () => { if (libView === 'sk') { skSel.clear(); renderSk(); } else { sel.clear(); renderLib(); } };
 function showLibView() {
@@ -548,9 +584,9 @@ function showLibView() {
   $('barSongs').style.display = s ? 'none' : 'flex'; $('bDel').style.display = s ? 'none' : ''; $('libList').style.display = s ? 'none' : '';
   $('q').style.display = s ? 'none' : ''; $('skQ').style.display = s ? '' : 'none';
   $('barSk').style.display = s ? 'flex' : 'none'; $('skList').style.display = s ? '' : 'none';
-  updSelBar();
+  updSortSeg(); updSelBar();
 }
-const clubs = () => [...new Set(skaters.map(s => s.club).filter(Boolean))].sort(jaSort);
+const clubs = () => [...new Set(skaters.map(s => s.club).filter(Boolean))].sort((a, b) => ordCmp({text: a, id: a}, {text: b, id: b}));
 function visibleSk() {
   const q = $('skQ').value.trim().toLowerCase(), c = $('skClub').value;
   return skaters.filter(s => (!c || (c === '\u0000' ? !s.club : s.club === c)) && (!q || s.name.toLowerCase().includes(q)));
@@ -558,9 +594,10 @@ function visibleSk() {
 function trackOptions() {
   const groups = {};
   for (const x of tracks) (groups[x.cat] ||= []).push(x);
-  return Object.keys(groups).sort(jaSort).map(c => `<optgroup label="${esc(c)}">${groups[c].map(x => `<option value="${x.id}">${esc(x.title)}(${fmt(tLen(x))})</option>`).join('')}</optgroup>`).join('');
+  return Object.keys(groups).sort(catCmp).map(c => `<optgroup label="${esc(c)}">${groups[c].map(x => `<option value="${x.id}">${esc(x.title)}(${fmt(tLen(x))})</option>`).join('')}</optgroup>`).join('');
 }
 function renderSk() {
+  sortSk();
   const cl = clubs(), cur = $('skClub').value;
   $('skClub').innerHTML = `<option value="">${t('allClubs', {n: skaters.length})}</option>` +
     cl.map(c => `<option value="${esc(c)}">${esc(c)}(${t('nPeople', {n: skaters.filter(s => s.club === c).length})})</option>`).join('') +
@@ -588,6 +625,7 @@ function renderSk() {
         <div class="skf">
           <label>${t('name')}<input type="text" class="fName" value="${esc(s.name)}"></label>
           <label>${t('club')}<input type="text" class="fClub" list="clubList" value="${esc(s.club)}" placeholder="${t('clubEx')}"></label>
+          <label class="skfw">${t('yomi')}<input type="text" class="fYomi" value="${esc(s.yomi || '')}" placeholder="${t('yomiEx')}"></label>
         </div>
         <div style="display:grid;gap:4px">${s.songs.length ? s.songs.map(id => { const x = byId(id); return x ? `
           <div class="sks" data-tid="${id}">
@@ -650,6 +688,7 @@ $('skList').onchange = async e => {
   const s = skById(card.dataset.id);
   if (e.target.classList.contains('fName')) { const v = e.target.value.trim(); if (v) { s.name = v; await saveSk(s); } return; }
   if (e.target.classList.contains('fClub')) { s.club = e.target.value.trim(); await saveSk(s); return; }
+  if (e.target.classList.contains('fYomi')) { s.yomi = e.target.value.trim(); await saveSk(s); return; }
   if (e.target.classList.contains('fAddSong')) {
     const tid = e.target.value; if (!tid) return;
     if (!s.songs.includes(tid)) s.songs.push(tid);
@@ -657,7 +696,7 @@ $('skList').onchange = async e => {
     await saveSk(s); toast(t('skSongAdded', {n: s.name, s: byId(tid).title}));
   }
 };
-$('skList').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.fName,.fClub')) e.target.blur(); });
+$('skList').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.fName,.fClub,.fYomi')) e.target.blur(); });
 
 /* ========== プレイリスト ========== */
 async function newPl(name) {
@@ -1350,7 +1389,7 @@ const SET = [
     {k: 'fadeIn', type: 'sw', num: {k: 'fadeInSec', min: 0.5, max: 5, step: 0.5}},
     {k: 'fadeOut', type: 'sw', num: {k: 'fadeOutSec', min: 0.5, max: 5, step: 0.5}},
     {k: 'seekSec', type: 'seg', opts: [5, 10, 15]}]},
-  {id: 'tracks', icon: 'note', items: [{k: 'trackVol', type: 'sw'}, {k: 'silence', type: 'sw', extra: 'scan'}, {k: 'convQ', type: 'seg', opts: ['hi', 'lo'], extra: 'conv'}]},
+  {id: 'tracks', icon: 'note', items: [{k: 'smartSort', type: 'sw'}, {k: 'trackVol', type: 'sw'}, {k: 'silence', type: 'sw', extra: 'scan'}, {k: 'convQ', type: 'seg', opts: ['hi', 'lo'], extra: 'conv'}]},
   {id: 'sound', icon: 'eq', items: [{k: 'eqOn', type: 'sw', extra: 'eq'}]},
   {id: 'skate', icon: 'skate', items: [{k: 'nextBig', type: 'sw'}, {k: 'speak', type: 'sw', beta: true, extra: 'speakTest'}]},
   {id: 'display', icon: 'eye', items: [
@@ -1442,6 +1481,7 @@ function setVal(k, v) {
   if (k === 'lang') { L = v; applyI18n(); setRep(); $('gVal').textContent = secTxt(gap); $('lVal').textContent = limTxt(limit); renderAll(); updateNp(); storage(); renderSettings(); return; }
   if (k === 'eqOn') applyEq();
   if (k === 'trackVol') { applyTrackGain(); renderLib(); }
+  if (k === 'smartSort') { sortTracks(); renderAll(); renderPl(); }
   if (k === 'silence') { renderAll(); if (v) scanSilence(); }
   if (k === 'nextBig') updNextBar();
   if (k === 'marquee') marquee();
@@ -1841,7 +1881,7 @@ async function storage() {
   try { if (navigator.storage?.persist && !(await navigator.storage.persist())) persistNG = true; } catch {}
   tracks = await getAll('tracks'); sortTracks();
   skaters = (await getAll('skaters')).map(s => ({club: '', songs: [], fp: null, sp: null, ...s}));
-  skaters.sort((a, b) => jaSort(a.club || '￿', b.club || '￿') || jaSort(a.name, b.name));
+  sortSk();
   pls = (await getAll('playlists')).map(p => ({prog: 'FP', round: 1, cycle: 0, ...p}));
   curPl = await getOne('kv', 'curPl');
   if (!pls.find(p => p.id === curPl)) curPl = pls[0]?.id || null;
