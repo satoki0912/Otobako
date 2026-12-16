@@ -1,6 +1,6 @@
 {
-  "name": "おとばこ 音楽プレーヤー",
-  "short_name": "おとばこ",
+  "name": "おとばこ Otobaco 音楽プレーヤー",
+  "short_name": "Otobaco",
   "description": "オフラインで使える音声ファイル再生・プレイリストアプリ",
   "start_url": "./index.html",
   "scope": "./",

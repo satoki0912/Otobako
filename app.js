@@ -1,19 +1,21 @@
-// おとばこ 本体
+// おとばこ(Otobaco) 本体
 'use strict';
 {
 const $ = id => document.getElementById(id);
-const VERSION = '3.1.1';
+const VERSION = '4.0.0';
 
 /* ========== 設定 ========== */
 const DEF = {
   autoNext: true, fadeIn: false, fadeInSec: 1.5, fadeOut: true, fadeOutSec: 2, seekSec: 10,
   trackVol: false, silence: true, convQ: 'hi', smartSort: true, sortDir: 'asc',
+  yomiOn: false, catView: 'list', catIcon: 'm', cdOn: false, cdSec: 5,
+  pracLock: true, pracConfirm: true, bkAuto: true, bkRemind: 14, updMode: 'ask',
   eqOn: true, eq: [0, 0, 0, 0, 0],
   nextBig: true, speak: false, clock: true, marquee: true,
   skin: 'win', mode: 'auto', accent: 'blue', fs: 'm', den: 'normal', btn: 'l', libShow: 'both',
   keys: null, lang: 'ja'
 };
-const KEY_DEF = {play: 'Space', next: 'Shift+ArrowRight', prev: 'Shift+ArrowLeft', fwd: 'ArrowRight', back: 'ArrowLeft', volUp: 'ArrowUp', volDown: 'ArrowDown', prog: 'KeyF'};
+const KEY_DEF = {play: 'Space', next: 'Shift+ArrowRight', prev: 'Shift+ArrowLeft', fwd: 'ArrowRight', back: 'ArrowLeft', volUp: 'ArrowUp', volDown: 'ArrowDown', prog: 'KeyF', stop: 'KeyS'};
 let S = {...DEF};
 try { Object.assign(S, JSON.parse(localStorage.getItem('otobako-settings') || '{}')); } catch {}
 try { if (!localStorage.getItem('otobako-settings')) { const o = localStorage.getItem('otobako-skin'); if (o) S.skin = o; } } catch {}
@@ -70,7 +72,10 @@ const P = {
   share:'<circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="m8.2 10.8 7.6-4.1M8.2 13.2l7.6 4.1"/>',
   info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.3"/>',
   wave:'<path d="M3 12h2M7 8v8M11 5v14M15 9v6M19 7v10M21 12h0"/>',
-  skate:'<path d="M5 15h11c2 0 3.5 1 3.5 2.5H4.5z"/><path d="M7 15V8l5-1 1 4h3"/><path d="M5 20h15"/>'
+  skate:'<path d="M5 15h11c2 0 3.5 1 3.5 2.5H4.5z"/><path d="M7 15V8l5-1 1 4h3"/><path d="M5 20h15"/>',
+  shield:'<path d="M12 3 4.5 6v5.5c0 4.5 3 8 7.5 9.5 4.5-1.5 7.5-5 7.5-9.5V6z"/><path d="m8.8 12 2.4 2.4 4-4.4"/>',
+  prac:'<rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M8 20h8M12 16.5V20M10.5 8.8v3.4l3-1.7z"/>',
+  stop:'<rect class="f" x="6" y="6" width="12" height="12" rx="2.2"/>'
 };
 const ic = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${(P[n] || '').replace(/class="f"/g,'style="fill:currentColor;stroke:none"')}</svg>`;
 document.querySelectorAll('[data-ic]').forEach(el => el.insertAdjacentHTML('afterbegin', ic(el.dataset.ic)));
@@ -101,29 +106,72 @@ function placeStatus() {
 }
 addEventListener('resize', placeStatus);
 
+/* ========== 異常の記録(診断用。曲名や人名は書かない) ========== */
+const LOG_KEY = 'otobaco-log', OPS_KEY = 'otobaco-ops';
+const scrub = x => String(x ?? '').replace(/[^\s"'\\/]+\.(mp3|m4a|aac|wav|ogg|oga|opus|flac|webm|mp4|wma|aiff?)/gi, '[file]').slice(0, 160);
+function logErr(area, err, info) {
+  try {
+    const a = JSON.parse(localStorage.getItem(LOG_KEY) || '[]');
+    a.push({t: new Date().toISOString(), a: area, m: scrub(err?.name ? err.name + ': ' + (err.message || '') : err), i: info ? scrub(info) : undefined, v: VERSION});
+    localStorage.setItem(LOG_KEY, JSON.stringify(a.slice(-100)));
+  } catch {}
+}
+const readLog = () => { try { return JSON.parse(localStorage.getItem(LOG_KEY) || '[]'); } catch { return []; } };
+let errToastAt = 0;
+const errToast = msg => { if (Date.now() - errToastAt > 4000) { errToastAt = Date.now(); toast(msg, 3500); } };
+addEventListener('error', e => { logErr('app', e.error || e.message); });
+addEventListener('unhandledrejection', e => { logErr('app', e.reason); if (e.reason?.name !== 'QuotaExceededError') errToast(t('err.generic')); });
+// 練習中の操作の履歴(端末の中だけに残る)
+let opsLog = []; try { opsLog = JSON.parse(localStorage.getItem(OPS_KEY) || '[]'); } catch {}
+function logOp(text) {
+  opsLog.push({t: Date.now(), x: String(text).slice(0, 120)}); if (opsLog.length > 60) opsLog.shift();
+  try { localStorage.setItem(OPS_KEY, JSON.stringify(opsLog)); } catch {}
+  prRenderLog?.();
+}
+let prRenderLog = null;
+
 /* ========== 保存(IndexedDB) ========== */
+// DB_VER=入れ物の版、SCHEMA=中身の形の版。形を変えるときは SCHEMA を上げて migrate() に手順を足す
 let db;
+const DB_NAME = 'otobako', DB_VER = 3, SCHEMA = 4;
 const STORES = {tracks: 'id', files: 'id', playlists: 'id', skaters: 'id', kv: null};
 const openDB = () => new Promise((res, rej) => {
-  const r = indexedDB.open('otobako', 2);
+  const r = indexedDB.open(DB_NAME, DB_VER);
   r.onupgradeneeded = () => {
     const d = r.result;
     for (const [n, k] of Object.entries(STORES)) if (!d.objectStoreNames.contains(n)) d.createObjectStore(n, k ? {keyPath: k} : undefined);
   };
   r.onsuccess = () => { const d = r.result; d.onclose = () => { db = null; }; d.onversionchange = () => { d.close(); db = null; }; res(d); };
   r.onerror = () => rej(r.error);
+  r.onblocked = () => toast(t('db.blocked'), 5000);
 });
 const run = (store, mode, fn) => new Promise((res, rej) => {
   const tr = db.transaction(store, mode);
   const out = fn(tr.objectStore(store));
   tr.oncomplete = () => res(out instanceof IDBRequest ? out.result : out);
   tr.onerror = () => rej(tr.error);
-  tr.onabort = () => rej(tr.error);
+  tr.onabort = () => rej(tr.error || new Error('abort'));
 });
+// 複数の入れ物をまとめて1回で書く(途中で失敗したら全部なかったことになる)
+const runMulti = (stores, mode, fn) => new Promise((res, rej) => {
+  const tr = db.transaction(stores, mode);
+  let out;
+  try { out = fn(...stores.map(n => tr.objectStore(n))); } catch (e) { try { tr.abort(); } catch {} rej(e); return; }
+  tr.oncomplete = () => res(out instanceof IDBRequest ? out.result : out);
+  tr.onerror = () => rej(tr.error);
+  tr.onabort = () => rej(tr.error || new Error('abort'));
+});
+function dbFail(e) { logErr('save', e); if (e?.name === 'QuotaExceededError') errToast(t('saveFail')); }
 async function tx(store, mode, fn) {
   for (let a = 0; ; a++) {
     try { if (!db) db = await openDB(); return await run(store, mode, fn); }
-    catch (e) { if (a >= 2) throw e; db = null; await new Promise(r => setTimeout(r, 200)); }
+    catch (e) { if (a >= 2 || e?.name === 'QuotaExceededError') { dbFail(e); throw e; } db = null; await new Promise(r => setTimeout(r, 200)); }
+  }
+}
+async function txm(stores, mode, fn) {
+  for (let a = 0; ; a++) {
+    try { if (!db) db = await openDB(); return await runMulti(stores, mode, fn); }
+    catch (e) { if (a >= 2 || e?.name === 'QuotaExceededError') { dbFail(e); throw e; } db = null; await new Promise(r => setTimeout(r, 200)); }
   }
 }
 const getAll = s => tx(s, 'readonly', st => st.getAll());
@@ -131,8 +179,83 @@ const put = (s, v, k) => tx(s, 'readwrite', st => { st.put(v, k); });
 const del = (s, k) => tx(s, 'readwrite', st => { st.delete(k); });
 const getOne = (s, k) => tx(s, 'readonly', st => st.get(k));
 
+/* 分類(1曲が複数の分類に入れる。どれにも入っていない曲は「未分類」) */
+const UNC = '__uncat__';
+const UNCAT_WORDS = new Set(['未分類', 'Uncategorized', '미분류', '未分类']);
+const catsOf = x => x.cats && x.cats.length ? x.cats : [UNC];
+const catLabel = c => c === UNC ? t('uncat') : c;
+const catText = x => x.cats && x.cats.length ? x.cats.join('・') : t('uncat');
+function normTrack(x) {
+  if (!Array.isArray(x.cats)) { const c = typeof x.cat === 'string' ? x.cat.trim() : ''; x.cats = c ? [c] : []; }
+  x.cats = [...new Set(x.cats.map(v => String(v).trim()).filter(v => v && !UNCAT_WORDS.has(v)))];
+  delete x.cat;
+  return x;
+}
+// 古い形のデータを新しい形へ(何度実行しても同じ結果。変えるものはまとめて1回で書く)
+async function migrate() {
+  const changed = tracks.filter(x => !Array.isArray(x.cats) || 'cat' in x);
+  if (changed.length) {
+    const next = changed.map(x => normTrack({...x}));
+    await txm(['tracks'], 'readwrite', ts => { next.forEach(x => ts.put(x)); });
+    next.forEach((n, i) => Object.assign(changed[i], n)); changed.forEach(x => { delete x.cat; });
+    logErr('db', 'migrated tracks', String(changed.length));
+  }
+  if ((await getOne('kv', 'schema')) !== SCHEMA) await put('kv', SCHEMA, 'schema');
+}
+// データのつじつまの検査(音声の中身は読まないので速い)
+async function checkIntegrity() {
+  const [fk, trs, sks, pl] = await Promise.all([tx('files', 'readonly', st => st.getAllKeys()), getAll('tracks'), getAll('skaters'), getAll('playlists')]);
+  const fset = new Set(fk), tset = new Set(trs.map(x => x.id)), sset = new Set(sks.map(x => x.id));
+  const r = {tracks: trs.length, files: fk.length, skaters: sks.length, playlists: pl.length,
+    noFile: trs.filter(x => !fset.has(x.id)).map(x => x.id), orphan: fk.filter(k => !tset.has(k)), badSkRef: 0, badPlRef: 0};
+  for (const s of sks) for (const id of [...(s.songs || []), s.fp, s.sp].filter(Boolean)) if (!tset.has(id)) r.badSkRef++;
+  for (const p of pl) for (const e of p.ids || []) if (typeof e === 'string' && e.startsWith('s:') ? !sset.has(e.slice(2)) : !tset.has(e)) r.badPlRef++;
+  r.ok = !r.noFile.length && !r.orphan.length && !r.badSkRef && !r.badPlRef;
+  return r;
+}
+async function repairData() {
+  const [trs, sks, pl, fk] = await Promise.all([getAll('tracks'), getAll('skaters'), getAll('playlists'), tx('files', 'readonly', st => st.getAllKeys())]);
+  const tset = new Set(trs.map(x => x.id)), sset = new Set(sks.map(x => x.id));
+  const fixSk = [], fixPl = [], orphans = fk.filter(k => !tset.has(k));
+  for (const s of sks) {
+    const songs = (s.songs || []).filter(id => tset.has(id)), fp = tset.has(s.fp) ? s.fp : null, sp = tset.has(s.sp) ? s.sp : null;
+    if (songs.length !== (s.songs || []).length || fp !== s.fp || sp !== s.sp) fixSk.push({...s, songs, fp, sp});
+  }
+  for (const p of pl) {
+    const ids = (p.ids || []).filter(e => typeof e === 'string' && e.startsWith('s:') ? sset.has(e.slice(2)) : tset.has(e));
+    if (ids.length !== (p.ids || []).length) fixPl.push({...p, ids});
+  }
+  await txm(['files', 'skaters', 'playlists'], 'readwrite', (fs, ss, ps) => { orphans.forEach(k => fs.delete(k)); fixSk.forEach(x => ss.put(x)); fixPl.forEach(x => ps.put(x)); });
+  for (const f of fixSk) Object.assign(skById(f.id) || {}, f);
+  for (const f of fixPl) { const p = pls.find(x => x.id === f.id); if (p) p.ids = f.ids; }
+  logErr('db', 'repaired', `${orphans.length}/${fixSk.length}/${fixPl.length}`);
+  return {orphans: orphans.length, sk: fixSk.length, pl: fixPl.length};
+}
+async function storageLevel() {
+  try { const e = await navigator.storage.estimate(); const free = e.quota - e.usage; return {usage: e.usage, quota: e.quota, free, low: free < Math.max(200e6, e.quota * 0.05)}; } catch { return null; }
+}
+// 音声の中身を表す指紋(同じ曲かどうかを内容で見分ける)
+async function hashBlob(b) {
+  try {
+    if (self.crypto?.subtle) {
+      const d = await crypto.subtle.digest('SHA-256', await b.arrayBuffer());
+      return [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, '0')).join('');
+    }
+  } catch {}
+  let h = 2166136261 >>> 0; const n = b.size, pick = [0, Math.max(0, (n >> 1) - 32768), Math.max(0, n - 65536)];
+  for (const o of pick) { const u = new Uint8Array(await b.slice(o, o + 65536).arrayBuffer()); for (let i = 0; i < u.length; i++) h = Math.imul(h ^ u[i], 16777619) >>> 0; }
+  return 'f:' + n + ':' + h.toString(16);
+}
+function openSheet(title, html) {
+  const el = document.createElement('div'); el.className = 'sheet-back';
+  el.innerHTML = `<div class="sheet" role="dialog" aria-modal="true"><div class="sheet-h"><h3></h3><button class="ic ghost" data-x aria-label="${t('close')}">${ic('x')}</button></div><div class="sheet-b">${html}</div><div class="sheet-f"><button class="pri" data-x>${t('close')}</button></div></div>`;
+  el.querySelector('h3').textContent = title;
+  el.onclick = e => { if (e.target === el || e.target.closest('[data-x]')) el.remove(); };
+  document.body.appendChild(el); return el;
+}
+
 /* ========== 状態 ========== */
-let tracks = [];   // {id,title,file,cat,dur,size,added, silChecked,silH,silT,silDec, gainDb}
+let tracks = [];   // {id,title,file,cats:[分類...],dur,size,added,hash, silChecked,silH,silT,silDec, gainDb}
 let skaters = [];  // {id,name,club,songs:[trackId],fp,sp}
 let pls = [];      // {id,name,ids:[trackId | 's:'+skaterId],prog,round,cycle}
 let curPl = null;
@@ -249,34 +372,104 @@ const getDuration = file => new Promise(res => {
   setTimeout(() => fin(0), 15000);
   a.src = u;
 });
-async function importFiles(list, opt = {}) {
-  const files = [...list].filter(f => f.type.startsWith('audio/') || AUDIO_EXT.test(f.name));
-  if (!files.length) { if (!opt.quiet) toast(t('noAudio')); return; }
-  const known = new Set(tracks.flatMap(x => [x.file + '|' + x.size, x.conv ? x.conv.orig + '|' + x.conv.origSize : '']));
-  let n = 0, skip = 0; const newIds = [];
-  for (const f of files) {
-    $('prog').style.width = (n / files.length * 100) + '%';
-    if (known.has(f.name + '|' + f.size)) { skip++; n++; continue; }
-    const parts = (f.webkitRelativePath || '').split('/');
-    const folder = parts.length > 1 ? parts[parts.length - 2] : '';
-    const tr = {id: uid(), title: f.name.replace(/\.[^.]+$/, ''), file: f.name, cat: folder || t('uncat'),
-               dur: await getDuration(f), size: f.size, added: Date.now()};
-    try {
-      await put('files', {id: tr.id, blob: f});
-      await put('tracks', tr);
-      tracks.push(tr); known.add(f.name + '|' + f.size); newIds.push(tr.id);
-    } catch (e) { toast(t('saveFail')); break; }
-    n++;
-    if (n % 5 === 0) renderLib();
+let impQ = Promise.resolve(), impStop = false, impBox = null;
+function impUI(n, m, name) {
+  if (!impBox) {
+    impBox = document.createElement('div'); impBox.className = 'cvbox'; impBox.id = 'impBox'; impBox.setAttribute('role', 'status');
+    impBox.innerHTML = `<span class="cv-ic">${ic('add')}</span><div class="cv-m"><b class="cv-t"></b><span class="cv-s"></span><i class="cv-bar"><i></i></i></div><button class="ghost cv-x">${t('imp.stop')}</button>`;
+    impBox.querySelector('.cv-x').onclick = () => { impStop = true; impBox.querySelector('.cv-x').disabled = true; };
+    document.body.appendChild(impBox);
   }
+  impBox.querySelector('.cv-t').textContent = t('imp.now', {n, m});
+  impBox.querySelector('.cv-s').textContent = name ? t('quote', {x: name}) : '';
+  impBox.querySelector('.cv-bar>i').style.width = Math.round(n / m * 100) + '%';
+}
+const impHide = () => { impBox?.remove(); impBox = null; };
+// 取り込みは1つずつ順番に行う(同時に走らせない)。結果 {added:[id], skipped, failed:[{name,why}], warn:[{name,why}], cancelled}
+function importFiles(list, opt = {}) {
+  list = [...list]; // 入力欄を空にしても失われないよう、先に配列へ写す
+  const job = impQ.then(() => importCore(list, opt));
+  impQ = job.catch(() => {});
+  return job;
+}
+async function importCore(list, opt) {
+  const res = {added: [], skipped: 0, failed: [], warn: [], cancelled: false};
+  if (guard()) return res;
+  const files = [...list].filter(f => f.type.startsWith('audio/') || AUDIO_EXT.test(f.name));
+  if (!files.length) { if (!opt.quiet) toast(t('noAudio')); return res; }
+  impStop = false;
+  const hashes = new Set(tracks.map(x => x.hash).filter(Boolean));
+  const origs = tracks.filter(x => x.conv);
+  let n = 0;
+  for (const f of files) {
+    if (impStop) { res.cancelled = true; break; }
+    n++;
+    if (!opt.quiet) impUI(n, files.length, f.name);
+    $('prog').style.width = (n / files.length * 100) + '%';
+    try {
+      if (!f.size) throw new Error(t('imp.empty'));
+      const h = await hashBlob(f);
+      // 古いデータは指紋が未計算なので、同じ大きさのものだけ中身を確かめる
+      if (!hashes.has(h)) for (const x of tracks) if (!x.hash && x.size === f.size) {
+        const xf = await getOne('files', x.id).catch(() => null);
+        if (xf?.blob) { x.hash = await hashBlob(xf.blob); hashes.add(x.hash); await put('tracks', x); }
+      }
+      const wasConv = origs.some(x => x.conv.origHash ? x.conv.origHash === h : x.conv.orig === f.name && x.conv.origSize === f.size);
+      if (hashes.has(h) || wasConv) { res.skipped++; continue; }
+      const parts = (f.webkitRelativePath || '').split('/');
+      const folder = parts.length > 1 ? parts[parts.length - 2] : '';
+      const dur = await getDuration(f);
+      const tr = normTrack({id: uid(), title: f.name.replace(/\.[^.]+$/, ''), file: f.name, cats: folder ? [folder] : [], dur, size: f.size, added: Date.now(), hash: h});
+      // 音声と曲の情報は、1回でいっしょに保存する
+      await txm(['files', 'tracks'], 'readwrite', (fs, ts) => { fs.put({id: tr.id, blob: f}); ts.put(tr); });
+      const back = await getOne('files', tr.id).catch(() => null);
+      if (!back?.blob || back.blob.size !== f.size) {
+        await txm(['files', 'tracks'], 'readwrite', (fs, ts) => { fs.delete(tr.id); ts.delete(tr.id); }).catch(() => {});
+        throw new Error(t('imp.verify'));
+      }
+      tracks.push(tr); hashes.add(h); res.added.push(tr.id);
+      if (tracks.some(x => x !== tr && x.file === f.name)) res.warn.push({name: f.name, why: t('imp.sameName')});
+      else if (!dur && !CONV_EXT.test(f.name)) res.warn.push({name: f.name, why: t('imp.unreadable')});
+    } catch (e) {
+      logErr('save', e, 'import');
+      res.failed.push({name: f.name, why: e?.name === 'QuotaExceededError' ? t('imp.quota') : (e?.message || String(e))});
+      if (e?.name === 'QuotaExceededError') break;
+    }
+    if (n % 5 === 0) renderLib();
+    await new Promise(r => setTimeout(r, 0));
+  }
+  impHide();
   $('prog').style.width = '100%';
   setTimeout(() => $('prog').style.width = '0', 500);
   sortTracks(); renderAll(); storage();
-  if (opt.ids) opt.ids.push(...newIds);
-  if (opt.quiet) return;
-  toast(t('imported', {n: files.length - skip}) + (skip ? t('importedSkip', {n: skip}) : ''));
+  if (res.added.length) logOp(t('op.import', {n: res.added.length}));
+  if (opt.quiet) return res;
+  toast((res.cancelled ? t('imp.cancelled') + ' ' : '') + t('imported', {n: res.added.length}) + (res.skipped ? t('importedSkip', {n: res.skipped}) : '') + (res.failed.length ? t('imp.failedN', {n: res.failed.length}) : ''), res.failed.length ? 5000 : 2200);
+  if (res.failed.length) showImpReport(res);
+  else if (res.warn.length) setTimeout(() => toast(`${res.warn[0].name}: ${res.warn[0].why}${res.warn.length > 1 ? ` (+${res.warn.length - 1})` : ''}`, 5000), 2300);
+  storageLevel().then(l => { if (l?.low) toast(t('store.low'), 6000); });
   scanSilence();
-  if (newIds.length) setTimeout(() => askConvert(newIds), 300);
+  if (res.added.length) setTimeout(() => askConvert(res.added), 300);
+  return res;
+}
+function showImpReport(res) {
+  const li = a => a.map(f => `<li><b>${esc(f.name)}</b><span class="muted"> — ${esc(f.why)}</span></li>`).join('');
+  openSheet(t('imp.report'), `<p>${t('imp.summary', {a: res.added.length, b: res.skipped, c: res.failed.length})}</p>`
+    + (res.failed.length ? `<h4>${t('imp.failedH')}</h4><ul class="sheet-ul">${li(res.failed)}</ul>` : '')
+    + (res.warn.length ? `<h4>${t('imp.warnH')}</h4><ul class="sheet-ul">${li(res.warn)}</ul>` : ''));
+}
+// まだ指紋のない曲に、すいているときに少しずつ指紋をつける
+let hashing = false;
+async function hashBackfill() {
+  if (hashing) return; hashing = true;
+  try {
+    for (const tr of tracks.filter(x => !x.hash)) {
+      while (isPlaying() || pracOn) await new Promise(r => setTimeout(r, 5000));
+      const f = await getOne('files', tr.id).catch(() => null);
+      if (f?.blob) { tr.hash = await hashBlob(f.blob); await put('tracks', tr).catch(() => {}); }
+      await new Promise(r => setTimeout(r, 150));
+    }
+  } finally { hashing = false; }
 }
 $('bFiles').onclick = () => $('fFiles').click();
 $('bDir').onclick = () => $('fDir').click();
@@ -291,14 +484,17 @@ const loadLink = () => window.OtobakoLink ? Promise.resolve(true) : (linkLoad ||
   document.head.appendChild(sc);
 }));
 $('bLink').onclick = async () => {
+  if (guard()) return;
   if (!(await loadLink())) { toast(t('link.noMod'), 4500); return; }
-  const got = []; let q = Promise.resolve();
+  const tot = {added: [], skipped: 0, failed: [], warn: []}; let q = Promise.resolve();
   window.OtobakoLink.openReceive({
-    // 1曲ずつ順番に取り込む(受け取りの完了通知は、保存できてから返る)
-    onFile: f => { q = q.then(() => importFiles([f], {quiet: true, ids: got})); return q; },
+    // 1曲ずつ順番に取り込む(受け取りの完了通知は、保存できてから返る)。足りない・壊れたファイルは登録しない
+    onFile: f => { q = q.then(() => importFiles([f], {quiet: true})).then(r => { tot.added.push(...r.added); tot.skipped += r.skipped; tot.failed.push(...r.failed); tot.warn.push(...r.warn); }).catch(e => { logErr('transfer', e); tot.failed.push({name: f?.name || '?', why: e?.message || String(e)}); }); return q; },
     onDone: () => { q.then(() => {
-      if (!got.length) return;
-      toast(t('link.done', {n: got.length}), 3500); scanSilence(); setTimeout(() => askConvert(got), 600);
+      if (!tot.added.length && !tot.failed.length && !tot.skipped) return;
+      toast(t('link.done', {n: tot.added.length}) + (tot.skipped ? t('importedSkip', {n: tot.skipped}) : '') + (tot.failed.length ? t('imp.failedN', {n: tot.failed.length}) : ''), 4000);
+      if (tot.failed.length) showImpReport(tot);
+      scanSilence(); if (tot.added.length) setTimeout(() => askConvert(tot.added), 600);
     }); }
   });
 };
@@ -330,13 +526,14 @@ function ordCmp(x, y) {
 }
 const trKey = x => ({text: x.title, id: x.id});
 const skKey = x => ({text: x.yomi || x.name, id: x.id});
-const catKey = c => ({text: c, id: catFirstId[c] || ''});
+const catKey = c => ({text: catLabel(c), id: catFirstId[c] || ''});
 let catFirstId = {};
-const catCmp = (a, b) => ordCmp(catKey(a), catKey(b));
+const catCmp = (a, b) => a === b ? 0 : a === UNC ? 1 : b === UNC ? -1 : ordCmp(catKey(a), catKey(b));
 const sortTracks = () => {
   catFirstId = {};
-  for (const x of tracks) if (!catFirstId[x.cat] || x.id < catFirstId[x.cat]) catFirstId[x.cat] = x.id;
-  tracks.sort((a, b) => (a.cat === b.cat ? 0 : catCmp(a.cat, b.cat)) || ordCmp(trKey(a), trKey(b)));
+  for (const x of tracks) for (const c of catsOf(x)) if (!catFirstId[c] || x.id < catFirstId[c]) catFirstId[c] = x.id;
+  const prim = new Map(tracks.map(x => [x, catsOf(x).slice().sort(catCmp)[0]]));
+  tracks.sort((a, b) => catCmp(prim.get(a), prim.get(b)) || ordCmp(trKey(a), trKey(b)));
 };
 const sortSk = () => skaters.sort((a, b) => ordCmp(skKey(a), skKey(b)));
 
@@ -399,6 +596,7 @@ function inlineEdit(el, value, onSave) {
 }
 async function renameTrack(id, v) {
   const tr = byId(id); if (!tr) return;
+  if (guard()) { renderAll(); return; }
   tr.title = v; await put('tracks', tr); sortTracks(); renderAll(); updateNp();
   toast(t('renamed', {v}));
 }
@@ -450,7 +648,7 @@ function volPop(anchor, tr) {
 /* ========== ライブラリ:曲 ========== */
 function visibleTracks() {
   const q = $('q').value.trim().toLowerCase(), c = $('catF').value;
-  return tracks.filter(x => (!c || x.cat === c) && (!q || x.title.toLowerCase().includes(q) || x.file.toLowerCase().includes(q)));
+  return tracks.filter(x => (!c || catsOf(x).includes(c)) && (!q || x.title.toLowerCase().includes(q) || x.file.toLowerCase().includes(q)));
 }
 function assignChips(tid) {
   const out = [];
@@ -462,12 +660,12 @@ function assignChips(tid) {
   return out.join('');
 }
 function renderCats() {
-  const cats = [...new Set(tracks.map(x => x.cat))].sort(catCmp);
+  const cats = [...new Set(tracks.flatMap(catsOf))].sort(catCmp);
   const cur = $('catF').value;
   $('catF').innerHTML = `<option value="">${t('allCats', {n: tracks.length})}</option>` +
-    cats.map(c => `<option value="${esc(c)}">${esc(c)}(${tracks.filter(x => x.cat === c).length})</option>`).join('');
+    cats.map(c => `<option value="${esc(c)}">${esc(catLabel(c))}(${tracks.filter(x => catsOf(x).includes(c)).length})</option>`).join('');
   $('catF').value = cats.includes(cur) ? cur : '';
-  $('catList').innerHTML = cats.map(c => `<option value="${esc(c)}">`).join('');
+  $('catList').innerHTML = cats.filter(c => c !== UNC).map(c => `<option value="${esc(c)}">`).join('');
 }
 function trackFlags(tr) {
   let h = '';
@@ -480,30 +678,53 @@ function trackFlags(tr) {
   if (S.trackVol && tr.gainDb) h += `<span class="flag gain">${tr.gainDb > 0 ? '+' : ''}${tr.gainDb}dB</span>`;
   return h;
 }
-function renderLib() {
-  renderCats();
-  const v = visibleTracks();
-  $('libCount').textContent = t('countSongs', {n: tracks.length, d: fmt(tracks.reduce((s, x) => s + x.dur, 0))});
-  $('tLib').textContent = `${t('library')}(${tracks.length})`;
-  const now = nowTid(), searching = !!$('q').value.trim();
-  if (!v.length) {
-    $('libList').innerHTML = `<div class="empty">${tracks.length ? t('noMatchSong') : t('emptyLib')}</div>`;
-  } else {
-    const groups = {};
-    for (const x of v) (groups[x.cat] ||= []).push(x);
-    $('libList').innerHTML = Object.keys(groups).sort(catCmp).map(c => {
-      const list = groups[c], closed = collapsed.has(c) && !searching;
-      const all = list.every(x => sel.has(x.id));
-      return `<div class="grp${closed ? ' closed' : ''}" data-cat="${esc(c)}">
-        <div class="gh"><input type="checkbox" class="gck" ${all ? 'checked' : ''} title="${t('selCat')}">
-          <button class="gt">${ic('chev')}<span class="t">${esc(c)}</span><span class="muted">${t('countSongs', {n: list.length, d: fmt(list.reduce((s, x) => s + x.dur, 0))})}</span></button></div>
-        ${closed ? '' : `<div class="gb">${list.map(x => `
+function songRow(x, now) {
+  return `
           <div class="it lt${x.id === now ? ' now' : ''}" data-id="${x.id}">
             <input type="checkbox" class="ck" ${sel.has(x.id) ? 'checked' : ''} aria-label="${t('select')}">
             <div class="tt"><div class="t" title="${esc(x.file)}">${esc(x.title)}</div>${assignChips(x.id) || trackFlags(x) ? `<div class="chips">${trackFlags(x)}${assignChips(x.id)}</div>` : ''}</div>
             <span class="dur">${x.dur ? fmt(tLen(x)) : t('unplayable')}</span>
             <span class="acts">${S.trackVol ? `<button class="ic ghost vo1" title="${t('trackVolT')}">${ic('dots')}</button>` : ''}<button class="ic ghost ed1" title="${t('editTitle')}">${ic('edit')}</button><button class="ic ghost pl1" title="${t('playThis')}">${ic('play')}</button></span>
-          </div>`).join('')}</div>`}
+          </div>`;
+}
+let libOpenCat = null;
+function tilesHtml(groups, keys, now) {
+  if (libOpenCat != null && !groups[libOpenCat]) libOpenCat = null;
+  if (libOpenCat != null) {
+    const c = libOpenCat, list = groups[c], all = list.every(x => sel.has(x.id));
+    return `<div class="grp fopen" data-cat="${esc(c)}">
+      <div class="gh"><input type="checkbox" class="gck" ${all ? 'checked' : ''} title="${t('selCat')}">
+        <button class="fback">${ic('chev')}<span class="t">${t('catBack')}</span><b>${esc(catLabel(c))}</b><span class="muted">${t('countSongs', {n: list.length, d: fmt(list.reduce((a, x) => a + x.dur, 0))})}</span></button></div>
+      <div class="gb">${list.map(x => songRow(x, now)).join('')}</div></div>`;
+  }
+  return `<div class="ftiles s-${S.catIcon}">${keys.map(c => {
+    const list = groups[c], all = list.every(x => sel.has(x.id));
+    return `<div class="ftile${list.some(x => x.id === now) ? ' now' : ''}" data-cat="${esc(c)}" tabindex="0" role="button" aria-label="${esc(catLabel(c))}">
+      <input type="checkbox" class="gck" ${all ? 'checked' : ''} title="${t('selCat')}" aria-label="${t('selCat')}">
+      <span class="fic">${ic('folder')}</span><span class="fn">${esc(catLabel(c))}</span><span class="fc">${t('nSongs', {n: list.length})}</span></div>`;
+  }).join('')}</div>`;
+}
+function renderLib() {
+  renderCats();
+  const v = visibleTracks();
+  $('libCount').textContent = t('countSongs', {n: tracks.length, d: fmt(tracks.reduce((s, x) => s + x.dur, 0))});
+  $('tLib').textContent = `${t('library')}(${tracks.length})`;
+  const now = nowTid(), searching = !!$('q').value.trim(), icons = S.catView === 'icon';
+  $('bFold').style.display = icons ? 'none' : '';
+  $('libList').classList.toggle('tilemode', icons);
+  if (!v.length) {
+    $('libList').innerHTML = `<div class="empty">${tracks.length ? t('noMatchSong') : t('emptyLib')}</div>`;
+  } else {
+    const groups = {};
+    for (const x of v) for (const c of catsOf(x)) (groups[c] ||= []).push(x);
+    const keys = Object.keys(groups).sort(catCmp);
+    $('libList').innerHTML = icons ? tilesHtml(groups, keys, now) : keys.map(c => {
+      const list = groups[c], closed = collapsed.has(c) && !searching;
+      const all = list.every(x => sel.has(x.id));
+      return `<div class="grp${closed ? ' closed' : ''}" data-cat="${esc(c)}">
+        <div class="gh"><input type="checkbox" class="gck" ${all ? 'checked' : ''} title="${t('selCat')}">
+          <button class="gt">${ic('chev')}<span class="t">${esc(catLabel(c))}</span><span class="muted">${t('countSongs', {n: list.length, d: fmt(list.reduce((s, x) => s + x.dur, 0))})}</span></button></div>
+        ${closed ? '' : `<div class="gb">${list.map(x => songRow(x, now)).join('')}</div>`}
       </div>`;
     }).join('');
   }
@@ -513,18 +734,25 @@ function renderLib() {
 $('q').oninput = renderLib;
 $('catF').onchange = renderLib;
 $('bFold').onclick = () => {
-  const cats = [...new Set(visibleTracks().map(x => x.cat))];
+  const cats = [...new Set(visibleTracks().flatMap(catsOf))];
   if (cats.every(c => collapsed.has(c))) cats.forEach(c => collapsed.delete(c)); else cats.forEach(c => collapsed.add(c));
   put('kv', [...collapsed], 'collapsed'); renderLib();
 };
+$('libList').onkeydown = e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList?.contains('ftile')) { e.preventDefault(); e.target.click(); } };
 $('libList').onclick = e => {
+  const tile = e.target.closest('.ftile');
+  if (tile) {
+    if (e.target.classList.contains('gck')) { visibleTracks().filter(x => catsOf(x).includes(tile.dataset.cat)).forEach(x => e.target.checked ? sel.add(x.id) : sel.delete(x.id)); renderLib(); return; }
+    libOpenCat = tile.dataset.cat; renderLib(); $('libList').scrollTop = 0; return;
+  }
+  if (e.target.closest('.fback')) { libOpenCat = null; renderLib(); $('libList').scrollTop = 0; return; }
   const g = e.target.closest('.grp');
   if (e.target.closest('.gt')) {
     const c = g.dataset.cat; collapsed.has(c) ? collapsed.delete(c) : collapsed.add(c);
     put('kv', [...collapsed], 'collapsed'); renderLib(); return;
   }
   if (e.target.classList.contains('gck')) {
-    visibleTracks().filter(x => x.cat === g.dataset.cat).forEach(x => e.target.checked ? sel.add(x.id) : sel.delete(x.id));
+    visibleTracks().filter(x => catsOf(x).includes(g.dataset.cat)).forEach(x => e.target.checked ? sel.add(x.id) : sel.delete(x.id));
     renderLib(); return;
   }
   const row = e.target.closest('.lt'); if (!row) return;
@@ -541,15 +769,34 @@ $('libList').ondblclick = e => {
   userStart(ids, ids.indexOf(row.dataset.id), {type: 'lib'});
 };
 $('selAll').onchange = e => { visibleTracks().forEach(x => e.target.checked ? sel.add(x.id) : sel.delete(x.id)); renderLib(); };
+// 分類する=選んだ曲に分類を足す(ほかの分類はそのまま)。外す=その分類から外す(どれにも入らなくなったら未分類)
+async function editCats(fn) {
+  const upd = [...sel].map(id => byId(id)).filter(Boolean).map(x => normTrack({...x, cats: fn(x.cats.slice())}));
+  await txm(['tracks'], 'readwrite', ts => { upd.forEach(x => ts.put(x)); });
+  upd.forEach(u => Object.assign(byId(u.id), u));
+  sortTracks(); renderLib();
+}
 $('bCat').onclick = async () => {
+  if (guard()) return;
   const c = $('catIn').value.trim();
   if (!sel.size) return toast(t('needSelSong'));
   if (!c) return toast(t('needCat'));
-  for (const id of sel) { const x = byId(id); if (x) { x.cat = c; await put('tracks', x); } }
-  sortTracks(); renderLib(); toast(t('catSet', {n: sel.size, c}));
+  const n = sel.size;
+  if (UNCAT_WORDS.has(c)) { await editCats(() => []); return toast(t('catCleared', {n})); }
+  await editCats(a => a.includes(c) ? a : [...a, c]);
+  toast(t('catSet', {n, c}));
+};
+$('bUncat').onclick = async () => {
+  if (guard()) return;
+  const c = $('catIn').value.trim() || $('catF').value;
+  if (!sel.size) return toast(t('needSelSong'));
+  if (!c || c === UNC) return toast(t('needCat'));
+  const n = sel.size;
+  await editCats(a => a.filter(v => v !== c));
+  toast(t('catRemoved', {n, c}));
 };
 async function addToPl(entries, label) {
-  if (!entries.length) return;
+  if (!entries.length || guard()) return;
   if (!curP()) await newPl(t('plDefault', {n: 1}));
   const p = curP();
   p.ids.push(...entries);
@@ -557,6 +804,7 @@ async function addToPl(entries, label) {
   syncQueue(); renderPl(); toast(t('addedTo', {p: p.name, x: label}));
 }
 $('bAdd').onclick = async () => {
+  if (guard()) return;
   if (!sel.size) return toast(t('needSelSong'));
   const ids = visibleTracks().map(x => x.id).filter(id => sel.has(id));
   const extra = [...sel].filter(id => !ids.includes(id));
@@ -565,16 +813,22 @@ $('bAdd').onclick = async () => {
   sel.clear(); renderLib();
 };
 $('bDel').onclick = async () => {
+  if (guard()) return;
   if (!sel.size) return toast(t('needSelSong'));
-  if (!confirm(t('delSongsQ', {n: sel.size}))) return;
-  for (const id of sel) {
-    await del('tracks', id); await del('files', id);
-    tracks = tracks.filter(x => x.id !== id);
-    for (const p of pls) if (p.ids.includes(id)) { p.ids = p.ids.filter(x => x !== id); await put('playlists', p); }
-    for (const s of skaters) if (s.songs.includes(id)) {
-      s.songs = s.songs.filter(x => x !== id); if (s.fp === id) s.fp = null; if (s.sp === id) s.sp = null; await put('skaters', s);
-    }
-  }
+  const playingHit = !!nowTid() && sel.has(nowTid()) && (isPlaying() || wantPlay);
+  if (!confirm(t('delSongsQ', {n: sel.size}) + (playingHit ? '\n\n' + t('delPlaying') : ''))) return;
+  const ids = [...sel], gone = new Set(ids);
+  const plUp = pls.filter(p => p.ids.some(x => gone.has(x))).map(p => ({...p, ids: p.ids.filter(x => !gone.has(x))}));
+  const skUp = skaters.filter(s => s.songs.some(x => gone.has(x)) || gone.has(s.fp) || gone.has(s.sp))
+    .map(s => ({...s, songs: s.songs.filter(x => !gone.has(x)), fp: gone.has(s.fp) ? null : s.fp, sp: gone.has(s.sp) ? null : s.sp}));
+  try {
+    await txm(['tracks', 'files', 'playlists', 'skaters'], 'readwrite', (ts, fs, ps, ss) => { ids.forEach(id => { ts.delete(id); fs.delete(id); }); plUp.forEach(p => ps.put(p)); skUp.forEach(x => ss.put(x)); });
+  } catch (e) { return toast(t('saveFail')); }
+  if (playingHit) { wantPlay = false; try { au.pause(); } catch {} }
+  tracks = tracks.filter(x => !gone.has(x.id));
+  for (const u of plUp) Object.assign(pls.find(p => p.id === u.id), u);
+  for (const u of skUp) Object.assign(skById(u.id), u);
+  logOp(t('op.delSongs', {n: ids.length}));
   sel.clear(); syncQueue(); renderAll(); storage();
 };
 
@@ -616,8 +870,8 @@ function visibleSk() {
 }
 function trackOptions() {
   const groups = {};
-  for (const x of tracks) (groups[x.cat] ||= []).push(x);
-  return Object.keys(groups).sort(catCmp).map(c => `<optgroup label="${esc(c)}">${groups[c].map(x => `<option value="${x.id}">${esc(x.title)}(${fmt(tLen(x))})</option>`).join('')}</optgroup>`).join('');
+  for (const x of tracks) for (const c of catsOf(x)) (groups[c] ||= []).push(x);
+  return Object.keys(groups).sort(catCmp).map(c => `<optgroup label="${esc(catLabel(c))}">${groups[c].map(x => `<option value="${x.id}">${esc(x.title)}(${fmt(tLen(x))})</option>`).join('')}</optgroup>`).join('');
 }
 function renderSk() {
   sortSk();
@@ -648,7 +902,7 @@ function renderSk() {
         <div class="skf">
           <label>${t('name')}<input type="text" class="fName" value="${esc(s.name)}"></label>
           <label>${t('club')}<input type="text" class="fClub" list="clubList" value="${esc(s.club)}" placeholder="${t('clubEx')}"></label>
-          <label class="skfw">${t('yomi')}<input type="text" class="fYomi" value="${esc(s.yomi || '')}" placeholder="${t('yomiEx')}"></label>
+          ${S.yomiOn ? `<label class="skfw">${t('yomi')}<input type="text" class="fYomi" value="${esc(s.yomi || '')}" placeholder="${t('yomiEx')}"></label>` : ''}
         </div>
         <div style="display:grid;gap:4px">${s.songs.length ? s.songs.map(id => { const x = byId(id); return x ? `
           <div class="sks" data-tid="${id}">
@@ -671,6 +925,7 @@ $('skQ').oninput = renderSk;
 $('skClub').onchange = renderSk;
 $('skAll').onchange = e => { visibleSk().forEach(s => e.target.checked ? skSel.add(s.id) : skSel.delete(s.id)); renderSk(); };
 $('bSkNew').onclick = async () => {
+  if (guard()) return;
   const c = $('skClub').value;
   const s = {id: uid(), name: t('skDefault', {n: skaters.length + 1}), club: c && c !== '\u0000' ? c : '', songs: [], fp: null, sp: null};
   skaters.push(s); await put('skaters', s);
@@ -692,6 +947,7 @@ $('skList').onclick = async e => {
   if (e.target.closest('.skopen') || e.target.closest('.skt')) { openSk.has(s.id) ? openSk.delete(s.id) : openSk.add(s.id); renderSk(); return; }
   if (e.target.closest('.skadd')) { await addToPl(['s:' + s.id], s.name); return; }
   if (e.target.closest('.skdel')) {
+    if (guard()) return;
     if (!confirm(t('delSkQ', {n: s.name}))) return;
     skaters = skaters.filter(x => x !== s); await del('skaters', s.id);
     for (const p of pls) if (p.ids.includes('s:' + s.id)) { p.ids = p.ids.filter(x => x !== 's:' + s.id); await put('playlists', p); }
@@ -699,6 +955,7 @@ $('skList').onclick = async e => {
   }
   const row = e.target.closest('.sks'); if (!row) return;
   const tid = row.dataset.tid;
+  if ((e.target.closest('.tg') || e.target.closest('.srm')) && guard()) return;
   if (e.target.closest('.tg.FP')) { s.fp = s.fp === tid ? null : tid; if (s.sp === tid && s.fp === tid) s.sp = null; await saveSk(s); return; }
   if (e.target.closest('.tg.SP')) { s.sp = s.sp === tid ? null : tid; if (s.fp === tid && s.sp === tid) s.fp = null; await saveSk(s); return; }
   if (e.target.closest('.spl')) { userStart([tid], 0, {type: 'lib'}); return; }
@@ -709,6 +966,7 @@ $('skList').onclick = async e => {
 $('skList').onchange = async e => {
   const card = e.target.closest('.sk'); if (!card) return;
   const s = skById(card.dataset.id);
+  if (guard()) { renderSk(); return; }
   if (e.target.classList.contains('fName')) { const v = e.target.value.trim(); if (v) { s.name = v; await saveSk(s); } return; }
   if (e.target.classList.contains('fClub')) { s.club = e.target.value.trim(); await saveSk(s); return; }
   if (e.target.classList.contains('fYomi')) { s.yomi = e.target.value.trim(); await saveSk(s); return; }
@@ -728,15 +986,18 @@ async function newPl(name) {
   return p;
 }
 $('bNew').onclick = async () => {
+  if (guard()) return;
   const n = prompt(t('newPlQ'), t('plDefault', {n: pls.length + 1}));
   if (n && n.trim()) { uptoAuto = true; await newPl(n.trim()); renderPl(); }
 };
 $('bRen').onclick = async () => {
+  if (guard()) return;
   const p = curP(); if (!p) return;
   const n = prompt(t('renPlQ'), p.name);
   if (n && n.trim()) { p.name = n.trim(); await put('playlists', p); renderPl(); updateNp(); }
 };
 $('bPlDel').onclick = async () => {
+  if (guard()) return;
   const p = curP(); if (!p) return;
   if (!confirm(t('delPlQ', {n: p.name}))) return;
   await del('playlists', p.id); pls = pls.filter(x => x !== p);
@@ -752,7 +1013,7 @@ $('uMinus').onclick = () => stepUpto(-1);
 $('uPlus').onclick = () => stepUpto(1);
 async function setProg(pg) {
   const p = curP(); if (!p) return;
-  p.prog = pg; await put('playlists', p); renderPl(); updateNp();
+  p.prog = pg; await put('playlists', p); renderPl(); updateNp(); logOp(t('op.prog', {p: pg}));
   toast(t('progSet', {p: pg}));
 }
 $('progSeg').onclick = e => { const b = e.target.closest('button'); if (b) setProg(b.dataset.p); };
@@ -774,7 +1035,7 @@ $('bRndReset').onclick = async () => {
 };
 async function nextRound(p) {
   p.round = (p.round || 1) + 1; p.prog = (p.prog || 'FP') === 'FP' ? 'SP' : 'FP';
-  await put('playlists', p);
+  await put('playlists', p); logOp(t('op.round', {n: p.round, p: p.prog}));
   toast(t('roundNext', {n: p.round, p: p.prog}));
 }
 const entryDur = (e, plId) => effDur(tLen(byId(resolve(e, plId))));
@@ -788,7 +1049,7 @@ function entryHtml(e, plId) {
       <div class="sub">${pk.prog ? `<span class="pg ${pk.prog}">${pk.prog}</span>` : `<span class="pg NO">${t('noSong')}</span>`}<em>${x ? esc(x.title) : t('noSongReg')}</em></div></div>`;
   }
   const x = byId(e);
-  return `<div class="pm"><div class="t">${esc(x ? x.title : t('deletedSong'))}</div><div class="sub"><em>${x ? esc(x.cat) : ''}</em></div></div>`;
+  return `<div class="pm"><div class="t">${esc(x ? x.title : t('deletedSong'))}</div><div class="sub"><em>${x ? esc(catText(x)) : ''}</em></div></div>`;
 }
 function renderPl() {
   if (drag?.on || ld?.on) return;
@@ -867,6 +1128,7 @@ $('plList').onclick = async e => {
   if (e.target.classList.contains('num')) { uptoAuto = false; $('upto').value = i + 1; renderCalc(); markUpto(); return; }
   const btn = e.target.closest('button');
   if (btn) {
+    if (guard()) return;
     if (btn.classList.contains('up') && i > 0) [p.ids[i - 1], p.ids[i]] = [p.ids[i], p.ids[i - 1]];
     else if (btn.classList.contains('dn') && i < p.ids.length - 1) [p.ids[i + 1], p.ids[i]] = [p.ids[i], p.ids[i + 1]];
     else if (btn.classList.contains('rm')) p.ids.splice(i, 1);
@@ -884,7 +1146,7 @@ $('plList').ondblclick = e => {
 let drag = null, dragEndedAt = 0;
 const plList = $('plList');
 plList.addEventListener('pointerdown', e => {
-  if (e.button > 0) return;
+  if (e.button > 0 || locked()) return;
   const row = e.target.closest('.pi'); if (!row) return;
   if (e.target.closest('button,input')) return;
   const onHandle = !!e.target.closest('.hd');
@@ -958,8 +1220,8 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && drag?.on) finishDra
 let ld = null, ldEndedAt = 0;
 const shown = el => el && el.getClientRects().length > 0 && getComputedStyle(el).display !== 'none';
 $('sLib').addEventListener('pointerdown', e => {
-  if (e.button > 0 || drag || ld) return;
-  const row = e.target.closest('#libList .lt, #skList .skh'); if (!row) return;
+  if (e.button > 0 || drag || ld || locked()) return;
+  const row = e.target.closest('#libList .lt, #libList .ftile, #skList .skh'); if (!row) return;
   if (e.target.closest('button,input,select,label,textarea,a')) return;
   if (!shown($('sPl')) || !shown($('plList'))) return;
   ld = {row, sx: e.clientX, sy: e.clientY, id: e.pointerId, on: false, touch: e.pointerType !== 'mouse'};
@@ -968,6 +1230,10 @@ $('sLib').addEventListener('pointerdown', e => {
   }, 320);
 });
 function ldEntries(row) {
+  if (row.classList.contains('ftile')) {
+    const c = row.dataset.cat, ids = visibleTracks().filter(x => catsOf(x).includes(c)).map(x => x.id);
+    return {ids, kind: 'song', label: t('quote', {x: catLabel(c)}) + ' ' + t('nSongs', {n: ids.length}), name: catLabel(c)};
+  }
   if (row.classList.contains('lt')) {
     const id = row.dataset.id;
     if (sel.has(id) && sel.size > 1) {
@@ -1076,7 +1342,7 @@ function startQueue(ids, i, c) {
   playAt(i < 0 ? 0 : i);
 }
 const isPlaying = () => !au.paused && !!curUrl;
-function userStart(ids, i, c) { if (isPlaying()) fadeOutThen(() => startQueue(ids, i, c)); else startQueue(ids, i, c); }
+function userStart(ids, i, c) { if (isPlaying()) fadeOutThen(() => startQueue(ids, i, c)); else { cdArm = Date.now(); startQueue(ids, i, c); } }
 function syncQueue() {
   if (ctx?.type !== 'pl') return;
   const p = pls.find(x => x.id === ctx.id), cur = queue[qi];
@@ -1089,6 +1355,7 @@ function syncQueue() {
   if (shuffle) makeOrder();
 }
 let loadSeq = 0, wantPlay = false, lastPos = 0, recov = 0, fails = 0, endFired = false, limitHit = false;
+let busyHold = false, cdT = null, cdArm = 0, cdLeft = 0, pwShown = false, pwT = null;
 function setSrc(blob, pos, autoplay) {
   clearTimeout(fadeTimer); clearInterval(fadeTimer); fadingOut = false; fadeCb = null;
   endFired = false; limitHit = false;
@@ -1105,9 +1372,10 @@ function setSrc(blob, pos, autoplay) {
 function playSafe() {
   initAudio(); actx?.resume?.().catch(() => {});
   wantPlay = true; prepFadeIn();
-  au.play().catch(e => { if (e.name === 'NotAllowedError') { wantPlay = false; toast(t('pressPlay')); } });
+  au.play().catch(e => { if (e.name === 'NotAllowedError') { wantPlay = false; toast(t('pressPlay')); } else if (e.name !== 'AbortError') logErr('play', e); });
 }
 function skipBad() {
+  logErr('play', 'skip', String(fails + 1));
   if (++fails >= queue.length) { fails = 0; wantPlay = false; au.pause(); toast(t('nothingPlayable')); return; }
   next(false);
 }
@@ -1123,10 +1391,11 @@ async function recover(msg) {
 }
 au.onerror = () => {
   if (!curUrl || !au.error) return;
+  logErr('play', 'media error ' + au.error.code);
   if (au.error.code === 4 && lastPos === 0) { toast(t('badFormat', {s: byId(nowTid())?.title || ''})); skipBad(); return; }
   recover(t('recovered'));
 };
-au.onplaying = () => { fails = 0; if (pendingFadeIn) { pendingFadeIn = false; ramp(1, S.fadeInSec); } };
+au.onplaying = () => { fails = 0; hidePlayWarn(); if (pendingFadeIn) { pendingFadeIn = false; ramp(1, S.fadeInSec); } };
 let lastT = -1, stuck = 0;
 setInterval(() => {
   if (wantPlay && !au.paused && !au.ended && curUrl) {
@@ -1150,7 +1419,7 @@ function updateNp() {
     document.title = `${s?.name || ''} ${pk.prog || ''} - ${t('appName')}`;
   } else {
     $('npT').textContent = tr ? tr.title : '';
-    $('npS').innerHTML = `${wait}<em>${tr ? esc(tr.cat) : ''} ・ ${pos}</em>`;
+    $('npS').innerHTML = `${wait}<em>${tr ? esc(catText(tr)) : ''} ・ ${pos}</em>`;
     document.title = `${tr ? tr.title : ''} - ${t('appName')}`;
   }
   updNextBar(); marquee();
@@ -1180,7 +1449,7 @@ function speakName(s, prog) {
 }
 async function playAt(i, autoplay = true) {
   if (i < 0 || i >= queue.length) return;
-  cancelGap();
+  cancelGap(); cancelCd(true);
   qi = i; lastPos = 0; recov = 0;
   const seq = ++loadSeq;
   const e = queue[i], tid = resolve(e, ctxPl()), tr = byId(tid);
@@ -1195,11 +1464,13 @@ async function playAt(i, autoplay = true) {
   if (!f) { toast(t('noDataSkip', {s: tr.title})); skipBad(); return; }
   const sk = isSk(e) ? skById(e.slice(2)) : null;
   const say = autoplay && S.speak && sk;
-  setSrc(f.blob, 0, autoplay && !say);
-  if (say) { wantPlay = true; speakName(sk, skPick(sk, progOf(ctxPl())).prog).then(() => { if (seq === loadSeq && wantPlay) playSafe(); }); }
+  const arm = autoplay && S.cdOn && cdArm && Date.now() - cdArm < 4000; cdArm = 0;
+  const speakThenPlay = () => { busyHold = true; speakName(sk, skPick(sk, progOf(ctxPl())).prog).then(() => { busyHold = false; if (seq === loadSeq && wantPlay) playSafe(); }); };
+  if (arm) { setSrc(f.blob, 0, false); startCountdown(() => { if (seq !== loadSeq) return; if (say) speakThenPlay(); else playSafe(); }); }
+  else { setSrc(f.blob, 0, autoplay && !say); if (say) { wantPlay = true; speakThenPlay(); } }
   updateNp();
   if ('mediaSession' in navigator) {
-    navigator.mediaSession.metadata = new MediaMetadata({title: sk ? `${sk.name}(${skPick(sk, progOf(ctxPl())).prog})` : tr.title, artist: sk ? tr.title : tr.cat, album: t('appName')});
+    navigator.mediaSession.metadata = new MediaMetadata({title: sk ? `${sk.name}(${skPick(sk, progOf(ctxPl())).prog})` : tr.title, artist: sk ? tr.title : catText(tr), album: t('appName')});
   }
   put('kv', {queue, qi, ctx}, 'last').catch(() => {});
   renderLib(); renderPl(); if (libView === 'sk') renderSk();
@@ -1236,8 +1507,8 @@ function prev() {
   }
   playAt(qi > 0 ? qi - 1 : queue.length - 1, !au.paused || wantPlay);
 }
-const goNext = () => { if (isPlaying()) fadeOutThen(() => next(false)); else next(false); };
-const goPrev = () => { if (isPlaying()) fadeOutThen(prev); else prev(); };
+const goNext = () => { logOp(t('op.next')); if (isPlaying()) fadeOutThen(() => next(false)); else next(false); };
+const goPrev = () => { logOp(t('op.prev')); if (isPlaying()) fadeOutThen(prev); else prev(); };
 function stopEnd() {
   wantPlay = false; au.pause();
   toast(t('endReached'));
@@ -1245,16 +1516,23 @@ function stopEnd() {
 }
 function cancelGap() { if (gapT) { clearTimeout(gapT); gapT = null; updateNp(); } }
 function toggle() {
+  if (cdT) { cancelCd(); return; }
   if (gapT) { next(true); return; }
   if (!au.src) {
     const p = curP();
+    cdArm = Date.now();
     if (p && p.ids.length) startQueue(p.ids.slice(), 0, {type: 'pl', id: p.id});
     else if (tracks.length) startQueue(visibleTracks().map(x => x.id), 0, {type: 'lib'});
     return;
   }
   if (au.error) { wantPlay = true; recover(''); return; }
-  if (au.paused) { if (endFired) { endFired = false; limitHit = false; try { au.currentTime = trS(byId(nowTid())); } catch {} } playSafe(); }
-  else { wantPlay = false; if (fadingOut) { clearTimeout(fadeTimer); clearInterval(fadeTimer); fadingOut = false; fadeCb = null; } au.pause(); fadeVal = 1; applyFadeVal(); } // 一時停止はフェードせずすぐ止める
+  if (au.paused) {
+    const atStart = endFired || au.currentTime <= trS(byId(nowTid())) + 0.5;
+    if (endFired) { endFired = false; limitHit = false; try { au.currentTime = trS(byId(nowTid())); } catch {} }
+    hidePlayWarn(); logOp(t('op.play'));
+    if (S.cdOn && atStart) { wantPlay = true; startCountdown(playSafe); } else playSafe();
+  }
+  else { wantPlay = false; logOp(t('op.pause')); if (fadingOut) { clearTimeout(fadeTimer); clearInterval(fadeTimer); fadingOut = false; fadeCb = null; } au.pause(); fadeVal = 1; applyFadeVal(); } // 一時停止はフェードせずすぐ止める
 }
 $('bPP').onclick = toggle;
 $('bNext').onclick = goNext;
@@ -1274,7 +1552,7 @@ function onEnded() {
 au.onended = () => { if (!endFired) onEnded(); };
 function endNow() { au.pause(); onEnded(); }
 au.onplay = () => { $('bPP').innerHTML = ic('pause'); renderCalc(); };
-au.onpause = () => { $('bPP').innerHTML = ic('play'); renderCalc(); };
+au.onpause = () => { $('bPP').innerHTML = ic('play'); renderCalc(); watchPause(); };
 let seeking = false;
 au.ontimeupdate = () => {
   if (!au.paused && !endFired && curUrl && !fadingOut) {
@@ -1304,6 +1582,60 @@ if ('mediaSession' in navigator) {
   ms.setActionHandler('nexttrack', goNext); ms.setActionHandler('previoustrack', goPrev);
 }
 
+/* ========== 再生前のカウントダウン(設定でオンのときだけ。手動で再生を始めたときに限る) ========== */
+function startCountdown(then) {
+  cancelCd(true);
+  cdLeft = S.cdSec; wantPlay = true; busyHold = true; fadeVal = 1; applyFadeVal();
+  const box = $('cd'); box.hidden = false; box.textContent = t('cd.msg', {n: cdLeft});
+  $('bPP').innerHTML = ic('pause'); logOp(t('op.cd', {n: S.cdSec}));
+  cdT = setInterval(() => {
+    cdLeft--;
+    if (cdLeft <= 0) { cancelCd(true); then(); } else box.textContent = t('cd.msg', {n: cdLeft});
+  }, 1000);
+}
+function cancelCd(done) {
+  if (!cdT) return;
+  clearInterval(cdT); cdT = null; $('cd').hidden = true; busyHold = false;
+  if (!done) { wantPlay = false; $('bPP').innerHTML = ic('play'); logOp(t('op.cdCancel')); toast(t('cd.cancelled')); }
+}
+/* ========== 緊急停止(すぐ止める。フェードなし) ========== */
+function emergencyStop() {
+  wantPlay = false; cancelCd(true); cancelGap(); busyHold = false;
+  clearTimeout(fadeTimer); clearInterval(fadeTimer); fadingOut = false; fadeCb = null; pendingFadeIn = false;
+  try { au.pause(); } catch {}
+  fadeVal = 1; applyFadeVal(); hidePlayWarn();
+  try { speechSynthesis?.cancel?.(); } catch {}
+  logOp(t('op.stop')); toast(t('prac.stopped'));
+}
+/* ========== 再生が思わず止まったときの見張り(出力先の切断・他アプリの割り込みなど) ========== */
+function showPlayWarn(msg) {
+  pwShown = true; const el = $('playWarn'); if (!el) return;
+  el.hidden = false; $('pwMsg').textContent = msg || t('pw.paused');
+}
+function hidePlayWarn() { pwShown = false; const el = $('playWarn'); if (el) el.hidden = true; }
+function watchPause() {
+  clearTimeout(pwT);
+  pwT = setTimeout(() => {
+    if (wantPlay && au.paused && !au.ended && !endFired && !gapT && !cdT && !busyHold && curUrl && !fadingOut && !au.seeking && !au.error) {
+      logErr('play', 'unexpected pause'); showPlayWarn();
+    }
+  }, 1100);
+}
+function resumeFromWarn() { hidePlayWarn(); wantPlay = true; playSafe(); }
+$('pwGo').onclick = resumeFromWarn; $('pwX').onclick = hidePlayWarn;
+try {
+  navigator.mediaDevices?.addEventListener?.('devicechange', () => {
+    logErr('play', 'devicechange');
+    if (wantPlay || isPlaying()) { toast(t('pw.dev'), 3500); watchPause(); }
+    if (pwShown) setTimeout(() => { if (wantPlay && au.paused) playSafe(); }, 1200);
+  });
+} catch {}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) return;
+  if (wantPlay) { actx?.resume?.().catch(() => {}); watchPause(); }
+});
+addEventListener('pageshow', () => { if (wantPlay) watchPause(); });
+
 /* 次の人の表示 */
 function peekNext() {
   if (!queue.length || qi < 0) return null;
@@ -1331,7 +1663,7 @@ function updNextBar() {
     sub = `${pk.prog ? `<span class="pg ${pk.prog}">${pk.prog}</span>` : ''}<em>${tr ? esc(tr.title) : t('noSong')}</em>`;
   } else {
     const tr = byId(n.e);
-    main = `${ic('note')}<b>${esc(tr?.title || '')}</b>`; sub = `<em>${esc(tr?.cat || '')}</em>`;
+    main = `${ic('note')}<b>${esc(tr?.title || '')}</b>`; sub = `<em>${tr ? esc(catText(tr)) : ''}</em>`;
   }
   const lab = gapT ? t('nextSoon') : t('nextLabel');
   bar.innerHTML = `<span class="nlab">${lab}${ic('right')}</span><span class="nmain">${main}</span><span class="nsub">${sub}</span>${n.wrap && ctxPl() ? `<span class="nr">${t('roundN', {n: n.round})}</span>` : ''}${!S.autoNext ? `<span class="nr">${t('manualStart')}</span>` : ''}`;
@@ -1372,6 +1704,143 @@ function tickClock() {
 }
 tickClock();
 
+/* ========== 練習運営モード(貸切練習など、複数のスタッフで使う画面) ========== */
+let pracOn = false, pracT0 = 0, pracEl = null, pracChip = null, pracTick = null, prSnap = null;
+const PRAC_KEY = 'otobaco-prac', SES_KEY = 'otobaco-sessions';
+const locked = () => pracOn && S.pracLock;
+function guard() { if (locked()) { toast(t('prac.locked')); return true; } return false; }
+const readSessions = () => { try { return JSON.parse(localStorage.getItem(SES_KEY) || '[]'); } catch { return []; } };
+function entryView(e, prog) {
+  if (isSk(e)) {
+    const sk = skById(e.slice(2)), pk = skPick(sk, prog), tr = byId(pk.tid);
+    return {name: sk?.name || t('deletedSk'), club: sk?.club || '', pg: pk.prog, sub: tr ? tr.title : t('noSong')};
+  }
+  const x = byId(e); return {name: x ? x.title : t('deletedSong'), club: '', pg: '', sub: x ? catText(x) : ''};
+}
+const pad2 = n => String(n).padStart(2, '0');
+function openPrac() {
+  if (pracOn) { showPrac(); return; }
+  const p = curP(); if (!p || !p.ids.length) return toast(t('prac.needPl'));
+  closeSettings(); closeTut();
+  pracOn = true; pracT0 = Date.now(); prSnap = null;
+  try { localStorage.setItem(PRAC_KEY, JSON.stringify({t0: pracT0})); } catch {}
+  logOp(t('op.pracStart', {p: p.name})); buildPrac();
+}
+function buildPrac() {
+  pracEl = document.createElement('div'); pracEl.className = 'prac-back'; pracEl.id = 'prac';
+  pracEl.innerHTML = `<div class="prac" role="dialog" aria-label="${t('prac.title')}">
+    <div class="pr-top">
+      <div class="pr-clk" id="prClk"></div>
+      <div class="pr-end"><span>${t('prac.endAt')}</span><b id="prEnd">--:--</b><small id="prRest"></small></div>
+      <div class="pr-el"><span>${t('prac.elapsed')}</span><b id="prEl">0:00</b></div>
+      <div class="pr-acts"><button class="ghost" id="prMin">${t('prac.min2')}</button><button class="danger" id="prExit">${t('prac.exit')}</button></div>
+    </div>
+    <div class="pr-warn" id="prWarn" hidden></div>
+    <div class="pr-info" id="prInfo"></div>
+    <div class="pr-now"><div class="pr-lab">${t('prac.now')}</div><div class="pr-name" id="prName"></div><div class="pr-sub" id="prSub"></div>
+      <div class="pr-bar"><i><i id="prBar"></i></i><span id="prTime">0:00 / 0:00</span></div><div class="pr-cd" id="prCd" hidden></div></div>
+    <div class="pr-next"><div class="pr-lab">${t('prac.next')}</div><div class="pr-nname" id="prNName"></div><div class="pr-sub" id="prNSub"></div></div>
+    <div class="pr-ctl">
+      <button id="prPrev" class="pr-b">${ic('prev')}<span>${t('prac.prev')}</span></button>
+      <button id="prPP" class="pr-b big pri"></button>
+      <button id="prNextB" class="pr-b">${ic('next')}<span>${t('prac.nextB')}</span></button>
+      <button id="prStop" class="pr-b stop">${ic('stop')}<span>${t('prac.stop')}</span></button>
+    </div>
+    <div class="pr-row"><span class="seg" id="prProg"><button data-p="FP">FP</button><button data-p="SP">SP</button></span>
+      <button id="prUndo" class="ghost">${t('prac.undo')}</button>
+      <details class="pr-log"><summary>${t('prac.log')}</summary><ol id="prLog"></ol></details></div>
+  </div>`;
+  document.body.appendChild(pracEl);
+  pracChip = document.createElement('button'); pracChip.className = 'pracchip'; pracChip.id = 'pracChip'; pracChip.hidden = true;
+  pracChip.innerHTML = `${ic('prac')}<span>${t('prac.chip')}</span>`; pracChip.onclick = showPrac;
+  document.body.appendChild(pracChip);
+  pracEl.onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.id === 'prPP') toggle();
+    else if (b.id === 'prNextB') tapConfirm(b, () => { snap(); goNext(); });
+    else if (b.id === 'prPrev') tapConfirm(b, () => { snap(); goPrev(); });
+    else if (b.id === 'prStop') emergencyStop();
+    else if (b.id === 'prUndo') undoNav();
+    else if (b.id === 'prMin') hidePrac();
+    else if (b.id === 'prExit') pracEnd();
+    else if (b.closest('#prProg')) { if (b.dataset.p !== (curP()?.prog || 'FP')) tapConfirm(b, () => { snap(); setProg(b.dataset.p); }); }
+    prRender();
+  };
+  prRenderLog = () => {
+    const ol = pracEl?.querySelector('#prLog'); if (!ol) return;
+    ol.innerHTML = opsLog.slice(-30).reverse().map(o => { const d = new Date(o.t); return `<li><b>${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}</b> ${esc(o.x)}</li>`; }).join('');
+  };
+  prRenderLog(); prRender();
+  clearInterval(pracTick); pracTick = setInterval(prRender, 400);
+}
+function tapConfirm(btn, fn) {
+  if (!S.pracConfirm) return fn();
+  const lab = btn.querySelector('span') || btn;
+  if (btn.dataset.arm) { clearTimeout(+btn.dataset.arm); delete btn.dataset.arm; btn.classList.remove('arm'); lab.textContent = btn.dataset.lab; fn(); return; }
+  btn.dataset.lab = lab.textContent; btn.classList.add('arm'); lab.textContent = t('prac.again');
+  btn.dataset.arm = String(setTimeout(() => { delete btn.dataset.arm; btn.classList.remove('arm'); lab.textContent = btn.dataset.lab; }, 3000));
+}
+function snap() { const p = curP(); prSnap = {pl: ctxPl(), qi, prog: p?.prog, round: p?.round}; }
+async function undoNav() {
+  const sn = prSnap; if (!sn) return toast(t('prac.noUndo'));
+  const p = pls.find(x => x.id === sn.pl) || curP(); if (!p) return;
+  p.prog = sn.prog || 'FP'; p.round = sn.round || 1; await put('playlists', p);
+  if (ctx?.type === 'pl' && ctx.id === p.id && sn.qi >= 0 && sn.qi < queue.length) { cancelGap(); playAt(sn.qi, false); }
+  renderPl(); updateNp(); logOp(t('op.undo')); prSnap = null; toast(t('prac.undone'));
+}
+function prRender() {
+  if (!pracEl) return;
+  const q = id => pracEl.querySelector('#' + id);
+  const p = curP(), pl = ctxPl(), e = qi >= 0 ? queue[qi] : null;
+  const d = new Date();
+  q('prClk').textContent = `${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
+  q('prEl').textContent = fmt((Date.now() - pracT0) / 1000);
+  let endTxt = '--:--', rest = '';
+  if (p && p.ids.length && !shuffle) {
+    const ce = cycleEnd(p);
+    if (pl === p.id && qi >= 0) {
+      const cur = gapT ? 0 : Math.max(0, curEndAt() - au.currentTime), r = cur + plDur(p, qi + 1, ce - 1) + gap * Math.max(0, ce - 1 - qi);
+      endTxt = clock(new Date(Date.now() + r * 1000)); rest = t('prac.rest', {r: fmt(r)});
+    } else { const tot = plDur(p, 0, ce - 1) + gap * Math.max(0, ce - 1); endTxt = clock(new Date(Date.now() + tot * 1000)); rest = t('prac.total', {r: fmt(tot)}); }
+  } else if (shuffle) rest = t('shuffling');
+  q('prEnd').textContent = endTxt; q('prRest').textContent = rest;
+  // 状態の一覧(スタッフ交代のときの確認用)
+  const prog = p?.prog || 'FP', ce = p ? cycleEnd(p) : 0;
+  q('prInfo').innerHTML = p ? `<span class="pc">${esc(p.name)}</span><span class="pc">${t('roundN', {n: p.round || 1})}</span><span class="pg ${prog}">${prog}</span>`
+    + `<span class="pc">${t('prac.cycle', {n: ce, m: p.ids.length})}</span><span class="pc">${t('prac.gap', {g: secTxt(gap)})}</span>`
+    + `<span class="pc">${S.autoNext ? t('prac.autoOn') : t('prac.autoOff')}</span>${limit ? `<span class="pc">${t('limitN', {l: fmt(limit)})}</span>` : ''}${shuffle ? `<span class="pc">${t('prac.shuffleOn')}</span>` : ''}` : '';
+  [...q('prProg').children].forEach(b => b.classList.toggle('on', b.dataset.p === prog));
+  const now = e != null ? entryView(e, progOf(pl)) : null;
+  q('prName').innerHTML = now ? `${esc(now.name)}${now.club ? ` <span class="club">${esc(now.club)}</span>` : ''}` : t('prac.notYet');
+  q('prSub').innerHTML = now ? `${now.pg ? `<span class="pg ${now.pg}">${now.pg}</span>` : ''}<em>${esc(now.sub)}</em>` : t('prac.pressPlay');
+  q('prBar').style.width = au.duration ? Math.min(100, au.currentTime / au.duration * 100) + '%' : '0';
+  q('prTime').textContent = `${fmt(au.currentTime)} / ${fmt(au.duration)}`;
+  let n = peekNext(); if (!n && qi < 0 && p?.ids.length) n = {e: p.ids[0], prog: p.prog || 'FP'};
+  const nv = n ? entryView(n.e, n.prog) : null;
+  q('prNName').innerHTML = nv ? `${esc(nv.name)}${nv.club ? ` <span class="club">${esc(nv.club)}</span>` : ''}${n.wrap ? `<span class="pc">${t('roundN', {n: n.round})}</span>` : ''}` : '—';
+  q('prNSub').innerHTML = nv ? `${nv.pg ? `<span class="pg ${nv.pg}">${nv.pg}</span>` : ''}<em>${esc(nv.sub)}</em>` : '';
+  const playing = !!cdT || !au.paused;
+  q('prPP').innerHTML = `${ic(playing ? 'pause' : 'play')}<span>${cdT ? t('prac.cancelCd') : playing ? t('prac.pause') : t('prac.play')}</span>`;
+  const cd = q('prCd'); cd.hidden = !cdT; if (cdT) cd.textContent = cdLeft;
+  const w = q('prWarn'); w.hidden = !pwShown; if (pwShown) w.innerHTML = `${esc($('pwMsg').textContent)} <button class="pri" id="prResume">${t('pw.resume')}</button>`;
+}
+document.addEventListener('click', e => { if (e.target.closest?.('#prResume')) resumeFromWarn(); });
+function hidePrac() { if (pracEl) pracEl.style.display = 'none'; if (pracChip) pracChip.hidden = false; }
+function showPrac() { if (pracEl) { pracEl.style.display = ''; prRender(); } if (pracChip) pracChip.hidden = true; }
+function pracEnd() {
+  if (!confirm(t('prac.endQ'))) return;
+  const ses = readSessions(); ses.push({t0: pracT0, t1: Date.now(), ops: opsLog.filter(o => o.t >= pracT0).length});
+  try { localStorage.setItem(SES_KEY, JSON.stringify(ses.slice(-20))); localStorage.removeItem(PRAC_KEY); } catch {}
+  logOp(t('op.pracEnd'));
+  pracOn = false; clearInterval(pracTick); pracEl?.remove(); pracChip?.remove(); pracEl = pracChip = null; prRenderLog = null;
+  toast(t('prac.ended', {m: Math.round((Date.now() - pracT0) / 60000)}), 3500);
+}
+function restorePrac() {
+  try { const r = JSON.parse(localStorage.getItem(PRAC_KEY) || 'null'); if (r?.t0) { pracOn = true; pracT0 = r.t0; buildPrac(); } } catch {}
+}
+$('bPrac').onclick = () => openPrac();
+$('bPrac2').onclick = () => openPrac();
+
 /* ========== キーボード ========== */
 const comboOf = e => (e.ctrlKey ? 'Ctrl+' : '') + (e.altKey ? 'Alt+' : '') + (e.shiftKey ? 'Shift+' : '') + e.code;
 const keyLabel = c => c.split('+').map(x => ({ArrowRight: '→', ArrowLeft: '←', ArrowUp: '↑', ArrowDown: '↓', Space: 'Space'})[x] || x.replace(/^Key/, '').replace(/^Digit/, '')).join(' + ');
@@ -1381,7 +1850,8 @@ const ACTIONS = {
   back: () => { if (au.src) au.currentTime = Math.max(0, au.currentTime - S.seekSec); },
   volUp: () => { $('vol').value = Math.min(1, master() + 0.05); $('vol').oninput(); },
   volDown: () => { $('vol').value = Math.max(0, master() - 0.05); $('vol').oninput(); },
-  prog: () => { const p = curP(); if (p) setProg((p.prog || 'FP') === 'FP' ? 'SP' : 'FP'); }
+  prog: () => { const p = curP(); if (p) setProg((p.prog || 'FP') === 'FP' ? 'SP' : 'FP'); },
+  stop: () => emergencyStop()
 };
 let keyCap = null;
 addEventListener('keydown', e => {
@@ -1412,10 +1882,12 @@ const SET = [
     {k: 'autoNext', type: 'sw'},
     {k: 'fadeIn', type: 'sw', num: {k: 'fadeInSec', min: 0.5, max: 5, step: 0.5}},
     {k: 'fadeOut', type: 'sw', num: {k: 'fadeOutSec', min: 0.5, max: 5, step: 0.5}},
-    {k: 'seekSec', type: 'seg', opts: [5, 10, 15]}]},
+    {k: 'seekSec', type: 'seg', opts: [5, 10, 15]},
+    {k: 'cdOn', type: 'sw', extra: 'cd'}]},
   {id: 'tracks', icon: 'note', items: [{k: 'smartSort', type: 'sw'}, {k: 'trackVol', type: 'sw'}, {k: 'silence', type: 'sw', extra: 'scan'}, {k: 'convQ', type: 'seg', opts: ['hi', 'lo'], extra: 'conv'}]},
   {id: 'sound', icon: 'eq', items: [{k: 'eqOn', type: 'sw', extra: 'eq'}]},
-  {id: 'skate', icon: 'skate', items: [{k: 'nextBig', type: 'sw'}, {k: 'speak', type: 'sw', beta: true, extra: 'speakTest'}]},
+  {id: 'skate', icon: 'skate', items: [{k: 'nextBig', type: 'sw'}, {k: 'yomiOn', type: 'sw'}, {k: 'speak', type: 'sw', beta: true, extra: 'speakTest'}]},
+  {id: 'prac', icon: 'prac', items: [{k: 'pracLock', type: 'sw'}, {k: 'pracConfirm', type: 'sw'}, {type: 'prac'}]},
   {id: 'display', icon: 'eye', items: [
     {k: 'skin', type: 'seg', opts: ['win', 'ios']},
     {k: 'mode', type: 'seg', opts: ['auto', 'light', 'dark']},
@@ -1424,12 +1896,15 @@ const SET = [
     {k: 'den', type: 'seg', opts: ['compact', 'normal', 'comfy']},
     {k: 'btn', type: 'seg', opts: ['l', 's']},
     {k: 'libShow', type: 'seg', opts: ['both', 'pl']},
+    {k: 'catView', type: 'seg', opts: ['list', 'icon']},
+    {k: 'catIcon', type: 'seg', opts: ['s', 'm', 'l']},
     {k: 'clock', type: 'sw'},
     {k: 'marquee', type: 'sw'}]},
   {id: 'keys', icon: 'key', items: [{type: 'keys'}]},
   {id: 'lang', icon: 'globe', items: [{k: 'lang', type: 'seg', opts: ['ja', 'en', 'ko', 'zht', 'zhs']}]},
-  {id: 'backup', icon: 'backup', items: [{type: 'backup'}]},
-  {id: 'about', icon: 'info', items: [{type: 'about'}]}
+  {id: 'backup', icon: 'backup', items: [{type: 'backup'}, {k: 'bkAuto', type: 'sw'}, {k: 'bkRemind', type: 'seg', opts: [0, 7, 14, 30]}]},
+  {id: 'diag', icon: 'shield', items: [{type: 'diag'}]},
+  {id: 'about', icon: 'info', items: [{type: 'about'}, {k: 'updMode', type: 'seg', opts: ['ask', 'auto']}]}
 ];
 let setEl = null, setCat = 'play';
 function openSettings(cat) {
@@ -1468,13 +1943,20 @@ function renderSetBody() {
         `<div class="set-r end"><button data-act="keysReset">${t('resetDefault')}</button></div>`;
     }
     if (it.type === 'backup') {
-      return `<div class="set-r"><div class="set-l"><b>${t('bk.exp')}</b><span class="set-d">${t('bk.exp.d')}</span><span class="set-d bksum">${t('bk.sum', {a: tracks.length, b: skaters.length, c: pls.length})}</span></div>
+      return `<div class="set-r"><div class="set-l"><b>${t('bk.exp')}</b><span class="set-d">${t('bk.exp.d')}</span><span class="set-d bksum">${t('bk.sum2', {a: tracks.length, b: skaters.length, c: pls.length, d: bkMB(tracks.reduce((x, y) => x + (y.size || 0), 0))})}</span><span class="set-d bklast">${esc(bkLastText())}</span></div>
           <div class="set-c"><button class="pri" data-act="bkSave">${ic('backup')}${t('bk.save')}</button>${bkCanShare() ? `<button data-act="bkShare">${ic('share')}${t('bk.share')}</button>` : ''}</div></div>
         <div class="set-r"><div class="set-l"><b>${t('bk.imp')}</b><span class="set-d">${t('bk.imp.d')}</span></div>
-          <div class="set-c"><button data-act="bkPick">${ic('folder')}${t('bk.pick')}</button></div></div>
+          <div class="set-c"><button data-act="bkPick">${ic('folder')}${t('bk.pick')}</button><button data-act="bkCheck">${ic('shield')}${t('bk.check')}</button></div></div>
+        <div class="bkprog" id="bkProgW" hidden><i class="bkbar"><i id="bkBar"></i></i><button data-act="bkCancel">${t('bk.cancel')}</button></div>
         <p class="bkmsg" id="bkMsg" aria-live="polite"></p>
         <p class="set-d bktip">${t('bk.tip')}</p>`;
     }
+    if (it.type === 'prac') {
+      const ses = readSessions();
+      return `<div class="set-r"><div class="set-l"><b>${t('prac.start')}</b><span class="set-d">${t('prac.start.d')}</span></div><div class="set-c"><button class="pri" data-act="pracOpen">${ic('prac')}${pracOn ? t('prac.show') : t('prac.go')}</button></div></div>`
+        + (ses.length ? `<div class="set-r"><div class="set-l"><b>${t('prac.hist')}</b><ul class="sheet-ul">${ses.slice(-5).reverse().map(x => `<li>${esc(new Date(x.t0).toLocaleString(L === 'ja' ? 'ja-JP' : undefined))} — ${t('prac.min', {n: Math.round((x.t1 - x.t0) / 60000)})} / ${t('prac.ops', {n: x.ops})}</li>`).join('')}</ul></div></div>` : '');
+    }
+    if (it.type === 'diag') return `<div id="diagBody" class="diag"><p class="set-d">${t('diag.loading')}</p></div>`;
     if (it.type === 'about') {
       return `<div class="set-r"><div class="set-l"><b>${t('appName')}</b><span class="set-d">${t('version')} ${VERSION}</span></div></div>
         <div class="set-r"><div class="set-l"><b>${t('tutorial')}</b><span class="set-d">${t('tutorialD')}</span></div><div class="set-c"><button data-act="tut">${t('open')}</button></div></div>
@@ -1487,6 +1969,7 @@ function renderSetBody() {
     if (it.type === 'color') ctl = `<span class="swatches">${Object.entries(ACCENTS).map(([n, [a, b]]) => `<button class="swc${S.accent === n ? ' on' : ''}" data-acc="${n}" style="--c:${a};--c2:${b}" title="${t('opt.accent.' + n)}" ${S.skin !== 'ios' ? 'disabled' : ''}></button>`).join('')}</span>`;
     let more = '';
     if (it.num && S[k]) more = `<div class="set-sub"><span>${t('set.' + it.num.k)}</span><span class="stpw"><button class="stp" data-num="${it.num.k}" data-d="-${it.num.step}" data-min="${it.num.min}" data-max="${it.num.max}">−</button><b>${secTxt(S[it.num.k])}</b><button class="stp" data-num="${it.num.k}" data-d="${it.num.step}" data-min="${it.num.min}" data-max="${it.num.max}">+</button></span></div>`;
+    if (it.extra === 'cd' && S.cdOn) more = `<div class="set-sub"><span>${t('set.cdSec')}</span>${segHtml('cdSec', [3, 5, 10])}</div>`;
     if (it.extra === 'conv') more = `<div class="set-sub ffinfo" id="ffInfo"></div>`;
     if (it.extra === 'scan' && S.silence) more = `<div class="set-sub"><span id="scanInfo"></span><button data-act="scan">${t('scanNow')}</button></div>`;
     if (it.extra === 'speakTest' && S.speak) more = `<div class="set-sub"><span class="muted">${t('speakNote')}</span><button data-act="speakTest">${t('speakTest')}</button></div>`;
@@ -1498,14 +1981,16 @@ function renderSetBody() {
   setEl.querySelectorAll('#setB input[type=range]').forEach(fill);
   updScanInfo();
   if (typeof updConvUI === 'function') updConvUI();
+  if (c.id === 'diag') { diagBusy = false; diagFill(); }
 }
 function setVal(k, v) {
   S[k] = v; saveS();
   if (['skin', 'mode', 'accent', 'fs', 'den', 'btn', 'libShow', 'clock'].includes(k)) { applyLook(); if (k === 'libShow') document.documentElement.classList.remove('libopen'), placeStatus(); }
-  if (k === 'lang') { L = v; applyI18n(); setRep(); $('gVal').textContent = secTxt(gap); $('lVal').textContent = limTxt(limit); renderAll(); updateNp(); storage(); renderSettings(); return; }
+  if (k === 'lang') { L = v; applyI18n(); netChip(); setRep(); $('gVal').textContent = secTxt(gap); $('lVal').textContent = limTxt(limit); renderAll(); updateNp(); storage(); renderSettings(); return; }
   if (k === 'eqOn') applyEq();
   if (k === 'trackVol') { applyTrackGain(); renderLib(); }
   if (k === 'smartSort') { sortTracks(); renderAll(); renderPl(); }
+  if (k === 'yomiOn' || k === 'catView' || k === 'catIcon') { libOpenCat = null; renderAll(); }
   if (k === 'silence') { renderAll(); if (v) scanSilence(); }
   if (k === 'nextBig') updNextBar();
   if (k === 'marquee') marquee();
@@ -1529,8 +2014,12 @@ function onSetClick(e) {
   if (a === 'convAll') convert(tracks.filter(needsConv).map(x => x.id));
   if (a === 'bkSave') bkExport(false);
   if (a === 'bkShare') bkExport(true);
-  if (a === 'bkPick') $('fBk').click();
+  if (a === 'bkPick') { bkMode = 'restore'; $('fBk').click(); }
+  if (a === 'bkCheck') { bkMode = 'check'; $('fBk').click(); }
+  if (a === 'bkCancel') bkStop = true;
   if (a === 'speakTest') speakName({name: t('ex.skA')}, 'FP');
+  if (a === 'pracOpen') { closeSettings(); openPrac(); }
+  if (a?.startsWith('diag') || a === 'cacheRebuild') diagAct(a);
 }
 function onSetInput(e) {
   const r = e.target; if (r.dataset.eq == null) return;
@@ -1540,48 +2029,152 @@ function onSetInput(e) {
 $('bSet').onclick = () => openSettings();
 $('bSet2').onclick = () => openSettings();
 
+/* ========== 診断(技術者が原因を調べるための画面) ========== */
+const PRE_FILES = ['./', './index.html', './app.js', './i18n.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './otobako-link.js'];
+const CACHE_NAME = 'otobaco-' + VERSION;
+async function cacheStatus() {
+  try {
+    if (!(await caches.has(CACHE_NAME))) return {ok: false, miss: ['(cache)']};
+    const c = await caches.open(CACHE_NAME), miss = [];
+    for (const f of PRE_FILES) if (!(await c.match(f, {ignoreSearch: true}))) miss.push(f);
+    return {ok: !miss.length, miss};
+  } catch { return {ok: false, miss: ['?']}; }
+}
+async function diagInfo() {
+  const d = {app: 'Otobaco', version: VERSION, schema: SCHEMA, time: new Date().toISOString(), ua: navigator.userAgent, lang: L, online: navigator.onLine, secure: self.isSecureContext, practice: pracOn};
+  const l = await storageLevel();
+  d.storage = l ? {usageMB: Math.round(l.usage / 1e6), quotaMB: Math.round(l.quota / 1e6), freeMB: Math.round(l.free / 1e6), low: l.low} : null;
+  try { d.persisted = await navigator.storage.persisted(); } catch { d.persisted = null; }
+  d.db = {name: DB_NAME, version: DB_VER, open: !!db};
+  try { const r = await checkIntegrity(); d.integrity = {ok: r.ok, tracks: r.tracks, files: r.files, skaters: r.skaters, playlists: r.playlists, noFile: r.noFile.length, orphan: r.orphan.length, badSkRef: r.badSkRef, badPlRef: r.badPlRef}; }
+  catch (e) { d.integrity = {ok: false, error: scrub(e?.message || e)}; }
+  const sw = {supported: 'serviceWorker' in navigator, controller: !!navigator.serviceWorker?.controller};
+  try { const reg = await navigator.serviceWorker?.getRegistration?.(); sw.active = reg?.active?.state || null; sw.waiting = !!reg?.waiting; } catch {}
+  d.sw = sw;
+  try { d.caches = await caches.keys(); } catch { d.caches = []; }
+  d.offlineReady = await cacheStatus();
+  d.converter = ffState;
+  const a = {ctx: actx?.state || 'none', outputs: null};
+  try { a.outputs = (await navigator.mediaDevices.enumerateDevices()).filter(x => x.kind === 'audiooutput').length; } catch {}
+  d.audio = a;
+  let lb = 0; try { lb = +localStorage.getItem(LASTBK) || 0; } catch {}
+  d.lastBackup = lb ? new Date(lb).toISOString() : null;
+  d.errors = readLog().slice(-20);
+  return d;
+}
+let diagBusy = false;
+async function diagFill() {
+  const el = document.getElementById('diagBody'); if (!el || diagBusy) return;
+  diagBusy = true;
+  try {
+    const d = await diagInfo();
+    if (!document.getElementById('diagBody')) return;
+    const row = (k, v, bad) => `<div class="dg-r${bad ? ' bad' : ''}"><span>${esc(k)}</span><b>${esc(v)}</b></div>`;
+    const I = d.integrity, st = d.storage;
+    el.innerHTML = `<div class="dg-grid">
+      ${row(t('diag.ver'), `${VERSION}(${t('diag.schema')} ${SCHEMA})`)}
+      ${row(t('diag.browser'), d.ua.replace(/^Mozilla\/5\.0 /, '').slice(0, 90))}
+      ${row(t('diag.storage'), st ? t('diag.storageV', {u: st.usageMB, q: st.quotaMB, f: st.freeMB}) + (st.low ? ' ' + t('store.lowShort') : '') : '—', st?.low)}
+      ${row(t('diag.persist'), d.persisted == null ? '—' : d.persisted ? t('diag.yes') : t('diag.no'), d.persisted === false)}
+      ${row(t('diag.db'), `${d.db.name} v${d.db.version} / ${d.db.open ? t('diag.open') : t('diag.closed')}`)}
+      ${row(t('diag.counts'), `${t('songs')} ${I.tracks ?? '?'} / ${t('skaters')} ${I.skaters ?? '?'} / ${t('playlist')} ${I.playlists ?? '?'}`)}
+      ${row(t('diag.integ'), I.ok ? t('diag.ok') : t('diag.integBad', {a: I.noFile || 0, b: I.orphan || 0, c: (I.badSkRef || 0) + (I.badPlRef || 0)}), !I.ok)}
+      ${row(t('diag.sw'), d.sw.supported ? (d.sw.controller ? t('diag.swOn') : t('diag.swOff')) : t('diag.swNo'), d.sw.supported && !d.sw.controller)}
+      ${row(t('diag.offline'), d.offlineReady.ok ? t('diag.ok') : t('diag.offlineBad', {x: d.offlineReady.miss.join(', ')}), !d.offlineReady.ok && d.sw.controller)}
+      ${row(t('diag.audio'), `${d.audio.ctx}${d.audio.outputs != null ? ' / ' + t('diag.outputs', {n: d.audio.outputs}) : ''}`)}
+      ${row(t('diag.lastbk'), bkLastText())}
+      ${row(t('diag.conv'), d.converter)}</div>
+      <h4>${t('diag.errors')}</h4>
+      ${d.errors.length ? `<ul class="dg-log">${d.errors.slice().reverse().map(x => `<li><b>${esc(x.a)}</b> <span>${esc(new Date(x.t).toLocaleString())}</span><br>${esc(x.m)}${x.i ? ' (' + esc(x.i) + ')' : ''}</li>`).join('')}</ul>` : `<p class="set-d">${t('diag.noErr')}</p>`}
+      <div class="row dg-btns"><button data-act="diagRun">${t('diag.rerun')}</button>${I.ok ? '' : `<button class="pri" data-act="diagRepair">${t('diag.repair')}</button>`}
+        <button data-act="diagExport">${t('diag.export')}</button><button data-act="diagClear">${t('diag.clear')}</button><button data-act="cacheRebuild">${t('diag.rebuild')}</button></div>
+      <p class="set-d">${t('diag.privacy')}</p><p class="bkmsg" id="diagMsg" aria-live="polite"></p>`;
+  } catch (e) { el.innerHTML = `<p class="bkmsg err">${esc(e?.message || e)}</p>`; }
+  finally { diagBusy = false; }
+}
+function downloadText(name, text, type = 'application/json') {
+  const u = URL.createObjectURL(new Blob([text], {type})), a = document.createElement('a');
+  a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 30000);
+}
+async function diagAct(a) {
+  const msg = m => { const el = document.getElementById('diagMsg'); if (el) el.textContent = m; };
+  if (a === 'diagRun') { diagBusy = false; return diagFill(); }
+  if (a === 'diagExport') { downloadText(`otobaco-diag-${bkStamp()}.json`, JSON.stringify(await diagInfo(), null, 2)); return msg(t('diag.exported')); }
+  if (a === 'diagClear') { try { localStorage.removeItem(LOG_KEY); } catch {} return diagFill(); }
+  if (a === 'diagRepair') {
+    if (guard()) return;
+    if (!confirm(t('diag.repairQ'))) return;
+    try { const r = await repairData(); renderAll(); msg(t('diag.repaired', {a: r.orphans, b: r.sk, c: r.pl})); diagBusy = false; setTimeout(diagFill, 1200); } catch (e) { msg(String(e?.message || e)); }
+    return;
+  }
+  if (a === 'cacheRebuild') {
+    if (!navigator.onLine) return msg(t('diag.needNet'));
+    if (!confirm(t('diag.rebuildQ'))) return;
+    try { for (const k of await caches.keys()) if (k.startsWith('otobaco-')) await caches.delete(k); const reg = await navigator.serviceWorker?.getRegistration?.(); await reg?.update?.(); } catch (e) { logErr('sw', e); }
+    location.reload();
+  }
+}
+
 /* ========== バックアップと復元 ========== */
 // ファイルの形: "OTBK" + 見出しの長さ(4バイト) + 見出し(JSON) + 音声ファイルを順につなげたもの
-const BK_MAGIC = 'OTBK', BK_EXT = '.otobako';
-let bkFile = null, bkBusy = false;
+// fmt:2 では、音声ごとに指紋(h)を入れ、復元の前にファイルが壊れていないか確かめる
+const BK_MAGIC = 'OTBK', BK_EXT = '.otobako', BK_FMT = 2;
+let bkFile = null, bkBusy = false, bkStop = false, bkMode = 'restore';
 const bkMB = x => x >= 1e9 ? (x / 1e9).toFixed(2) + 'GB' : x >= 1e6 ? (x / 1e6).toFixed(1) + 'MB' : Math.max(1, Math.round(x / 1e3)) + 'KB';
 const kvAll = () => tx('kv', 'readonly', st => { const out = []; st.openCursor().onsuccess = e => { const c = e.target.result; if (c) { out.push([c.key, c.value]); c.continue(); } }; return out; });
 const bkCanShare = () => { try { return !!navigator.canShare?.({files: [new File(['x'], 'a' + BK_EXT, {type: 'application/octet-stream'})]}); } catch { return false; } };
 function bkStamp(d = new Date()) { const p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`; }
 function bkSet(msg, err) { const el = document.getElementById('bkMsg'); if (el) { el.textContent = msg || ''; el.classList.toggle('err', !!err); } }
-async function bkMake() {
+function bkProg(msg, p) {
+  bkSet(msg);
+  const w = document.getElementById('bkProgW'), bar = document.getElementById('bkBar');
+  if (w) w.hidden = p == null; if (bar && p != null) bar.style.width = Math.round(Math.min(1, p) * 100) + '%';
+}
+const LASTBK = 'otobaco-lastbk';
+const bkMarkDone = () => { try { localStorage.setItem(LASTBK, String(Date.now())); } catch {} };
+function bkLastText() {
+  let v = 0; try { v = +localStorage.getItem(LASTBK) || 0; } catch {}
+  if (!v) return t('bk.never');
+  const d = Math.floor((Date.now() - v) / 86400000);
+  return t('bk.last', {d: new Date(v).toLocaleString(L === 'ja' ? 'ja-JP' : undefined), n: d});
+}
+async function bkMake(onProg) {
   const files = await getAll('files'), kv = await kvAll();
   const ls = {};
   try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('otobako-')) ls[k] = localStorage.getItem(k); } } catch {}
-  let off = 0; const parts = [], fl = [];
+  const hmap = new Map(tracks.map(x => [x.id, x.hash]));
+  let off = 0, i = 0; const parts = [], fl = [];
   for (const f of files) {
     if (!f?.blob) continue;
-    fl.push({id: f.id, off, size: f.blob.size, type: f.blob.type || '', name: f.blob.name || ''});
+    onProg?.(++i, files.length);
+    const h = hmap.get(f.id) || await hashBlob(f.blob);
+    fl.push({id: f.id, off, size: f.blob.size, type: f.blob.type || '', name: f.blob.name || '', h});
     parts.push(f.blob); off += f.blob.size;
   }
-  const head = {app: 'otobako', fmt: 1, ver: VERSION, date: new Date().toISOString(),
+  const head = {app: 'otobako', fmt: BK_FMT, schema: SCHEMA, ver: VERSION, date: new Date().toISOString(),
     tracks: await getAll('tracks'), playlists: await getAll('playlists'), skaters: await getAll('skaters'), kv, ls, files: fl, total: off};
   const hb = new TextEncoder().encode(JSON.stringify(head));
   const pre = new Uint8Array(8); pre.set(new TextEncoder().encode(BK_MAGIC)); new DataView(pre.buffer).setUint32(4, hb.length, true);
-  return new File([pre, hb, ...parts], `otobako-backup-${bkStamp()}${BK_EXT}`, {type: 'application/octet-stream'});
+  return new File([pre, hb, ...parts], `otobaco-backup-${bkStamp()}${BK_EXT}`, {type: 'application/octet-stream'});
 }
 async function bkExport(share) {
   if (bkBusy) return;
   if (!tracks.length && !skaters.length && !pls.length) return bkSet(t('bk.empty'), true);
   bkBusy = true; bkSet(t('bk.making'));
   try {
-    if (!bkFile) bkFile = await bkMake();
+    if (!bkFile) bkFile = await bkMake((i, n) => bkProg(t('bk.making') + ` ${i}/${n}`, i / n));
+    bkProg('', null);
     if (share) {
-      try { await navigator.share({files: [bkFile], title: bkFile.name}); bkSet(t('bk.sent', {f: bkFile.name})); }
-      catch (e) { if (e?.name !== 'AbortError') { bkDownload(); bkSet(t('bk.shareNo'), true); } else bkSet(''); }
-    } else { bkDownload(); bkSet(t('bk.saved', {f: bkFile.name, d: bkMB(bkFile.size)})); }
-  } catch (e) { bkSet(t('bk.fail', {e: e?.message || e}), true); }
+      try { await navigator.share({files: [bkFile], title: bkFile.name}); bkMarkDone(); bkSet(t('bk.sent', {f: bkFile.name})); }
+      catch (e) { if (e?.name !== 'AbortError') { bkDownload(bkFile); bkMarkDone(); bkSet(t('bk.shareNo'), true); } else bkSet(''); }
+    } else { bkDownload(bkFile); bkMarkDone(); bkSet(t('bk.saved', {f: bkFile.name, d: bkMB(bkFile.size)})); }
+  } catch (e) { logErr('save', e, 'backup'); bkProg('', null); bkSet(t('bk.fail', {e: e?.message || e}), true); }
   bkBusy = false;
   setTimeout(() => { bkFile = null; }, 120000);
 }
-function bkDownload() {
-  const u = URL.createObjectURL(bkFile), a = document.createElement('a');
-  a.href = u; a.download = bkFile.name; document.body.appendChild(a); a.click(); a.remove();
+function bkDownload(f) {
+  const u = URL.createObjectURL(f), a = document.createElement('a');
+  a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(u), 60000);
 }
 async function bkReadHead(file) {
@@ -1592,46 +2185,108 @@ async function bkReadHead(file) {
   if (n <= 0 || 8 + n > file.size) throw 0;
   const head = JSON.parse(new TextDecoder().decode(await file.slice(8, 8 + n).arrayBuffer()));
   if (head.app !== 'otobako' || !Array.isArray(head.tracks) || !Array.isArray(head.files)) throw 0;
+  if ((head.fmt || 1) > BK_FMT) throw 'new';
   if (8 + n + (head.total || 0) > file.size) throw 0;
   head.base = 8 + n;
   return head;
 }
-async function bkRestore(file) {
-  if (bkBusy || !file) return;
-  let head;
-  try { head = await bkReadHead(file); } catch { return bkSet(t('bk.bad'), true); }
-  const d = new Date(head.date);
-  const q = t('bk.confirm', {date: isNaN(d) ? '?' : d.toLocaleString(L === 'ja' ? 'ja-JP' : undefined), a: head.tracks.length, b: head.skaters?.length || 0, c: head.playlists?.length || 0});
-  if (!confirm(q)) return;
-  try {
-    const est = await navigator.storage?.estimate?.();
-    if (est && est.quota && est.quota - (est.usage || 0) < (head.total || 0) * 1.1 && !confirm(t('bk.space', {d: bkMB(head.total || 0)}))) return;
-  } catch {}
-  bkBusy = true;
-  try {
-    wantPlay = false; try { au.pause(); } catch {}
-    for (const s of Object.keys(STORES)) await tx(s, 'readwrite', st => { st.clear(); });
-    for (const x of head.tracks) await put('tracks', x);
-    for (const x of head.playlists || []) await put('playlists', x);
-    for (const x of head.skaters || []) await put('skaters', x);
-    for (const [k, v] of head.kv || []) await put('kv', v, k);
-    let i = 0;
+// バックアップファイルが壊れていないか確かめる(書き込みはしない)。deep=音声の指紋まで照らし合わせる
+async function bkVerify(file, opt = {}) {
+  const head = await bkReadHead(file);
+  const problems = [], warns = [], ids = new Set(); let sum = 0;
+  for (const f of head.files) {
+    if (!f || typeof f.id !== 'string' || !(f.size >= 0) || !(f.off >= 0) || f.off + f.size > (head.total || 0)) { problems.push(t('bk.v.layout')); break; }
+    if (ids.has(f.id)) { problems.push(t('bk.v.dup')); break; }
+    ids.add(f.id); sum += f.size;
+  }
+  if (!problems.length && sum !== (head.total || 0)) problems.push(t('bk.v.total'));
+  for (const k of ['playlists', 'skaters']) if (head[k] != null && !Array.isArray(head[k])) problems.push(t('bk.v.layout'));
+  if (head.kv != null && !Array.isArray(head.kv)) problems.push(t('bk.v.layout'));
+  const noFile = head.tracks.filter(x => !ids.has(x.id)).length;
+  if (noFile) warns.push(t('bk.v.noFile', {n: noFile}));
+  if (!problems.length && opt.deep) {
+    let i = 0, bad = 0;
     for (const f of head.files) {
-      bkSet(t('bk.restoring', {n: ++i, m: head.files.length}));
-      const part = file.slice(head.base + f.off, head.base + f.off + f.size, f.type);
-      const blob = new File([part], f.name || f.id, {type: f.type});
-      await put('files', {id: f.id, blob});
+      if (opt.stop?.()) throw 'stop';
+      opt.onProgress?.(++i, head.files.length);
+      if (!f.h) continue;
+      const h2 = await hashBlob(file.slice(head.base + f.off, head.base + f.off + f.size));
+      if (h2.startsWith('f:') === String(f.h).startsWith('f:') && h2 !== f.h) bad++;
+      if (i % 4 === 0) await new Promise(r => setTimeout(r, 0));
     }
+    if (bad) problems.push(t('bk.v.hash', {n: bad}));
+  }
+  return {head, problems, warns};
+}
+async function bkCheckOnly(file) {
+  if (bkBusy || !file) return;
+  bkBusy = true; bkStop = false;
+  try {
+    const v = await bkVerify(file, {deep: true, onProgress: (i, n) => bkProg(t('bk.verifying', {n: i, m: n}), i / n), stop: () => bkStop});
+    bkProg('', null);
+    if (v.problems.length) bkSet(t('bk.invalid', {x: v.problems.join(' / ')}), true);
+    else bkSet(t('bk.valid', {a: v.head.tracks.length, b: v.head.skaters?.length || 0, c: v.head.playlists?.length || 0}) + (v.warns.length ? ' ' + v.warns.join(' ') : ''));
+  } catch (e) { bkProg('', null); bkSet(e === 'stop' ? t('bk.cancelled') : t(e === 'new' ? 'bk.newer' : 'bk.bad'), true); }
+  bkBusy = false;
+}
+async function bkRestore(file) {
+  if (guard()) return;
+  if (bkBusy || !file) return;
+  bkBusy = true; bkStop = false;
+  try { await bkRestoreCore(file); } finally { bkBusy = false; }
+}
+async function bkRestoreCore(file) {
+  try {
+    // 1) ファイル全体を先に検査する(まだ今のデータには触らない)
+    let v;
+    try { v = await bkVerify(file, {deep: true, onProgress: (i, n) => bkProg(t('bk.verifying', {n: i, m: n}), i / n), stop: () => bkStop}); }
+    catch (e) { bkProg('', null); return bkSet(e === 'stop' ? t('bk.cancelled') : t(e === 'new' ? 'bk.newer' : 'bk.bad'), true); }
+    bkProg('', null);
+    if (v.problems.length) return bkSet(t('bk.invalid', {x: v.problems.join(' / ')}), true);
+    const head = v.head, d = new Date(head.date);
+    const q = t('bk.confirm2', {date: isNaN(d) ? '?' : d.toLocaleString(L === 'ja' ? 'ja-JP' : undefined), a: head.tracks.length, b: head.skaters?.length || 0, c: head.playlists?.length || 0,
+      A: tracks.length, B: skaters.length, C: pls.length}) + (S.bkAuto && (tracks.length || skaters.length || pls.length) ? '\n\n' + t('bk.autoNote') : '') + (v.warns.length ? '\n\n' + v.warns.join('\n') : '');
+    if (!confirm(q)) return bkSet('');
+    const l = await storageLevel();
+    if (l && l.free < (head.total || 0) * 1.1 && !confirm(t('bk.space', {d: bkMB(head.total || 0)}))) return bkSet('');
+    // 2) 今のデータを、念のためファイルに保存する
+    if (S.bkAuto && (tracks.length || skaters.length || pls.length)) {
+      try { bkProg(t('bk.autoMaking'), 0); const f = await bkMake((i, n) => bkProg(t('bk.autoMaking') + ` ${i}/${n}`, i / n)); bkDownload(f); bkMarkDone(); }
+      catch (e) { logErr('save', e, 'prebackup'); bkProg('', null); if (!confirm(t('bk.autoFail'))) return bkSet(''); }
+    }
+    // 3) 全部を1回で書き換える。途中で失敗したら、今のデータはそのまま残る
+    wantPlay = false; try { au.pause(); } catch {}
+    bkProg(t('bk.writing'), null); bkSet(t('bk.writing'));
+    const stores = Object.keys(STORES);
+    const recs = head.files.map(f => ({id: f.id, blob: new File([file.slice(head.base + f.off, head.base + f.off + f.size, f.type)], f.name || f.id, {type: f.type})}));
+    const trs = head.tracks.map(x => normTrack({...x}));
+    const before = {t: tracks.length, s: skaters.length, p: pls.length};
+    try {
+      await txm(stores, 'readwrite', (ts, fs, ps, ss, kv) => {
+        ts.clear(); fs.clear(); ps.clear(); ss.clear(); kv.clear();
+        trs.forEach(x => ts.put(x)); recs.forEach(x => fs.put(x));
+        (head.playlists || []).forEach(x => ps.put(x)); (head.skaters || []).forEach(x => ss.put(x));
+        (head.kv || []).forEach(([k, val]) => kv.put(val, k));
+      });
+    } catch (e) {
+      logErr('save', e, 'restore'); bkBusy = false; bkProg('', null);
+      return bkSet(t('bk.failSafe', {e: e?.name === 'QuotaExceededError' ? t('imp.quota') : (e?.message || e)}), true);
+    }
+    // 4) 書けたか数えて確かめる
+    const chk = await checkIntegrity();
     try {
       for (const k of Object.keys(localStorage)) if (k.startsWith('otobako-')) localStorage.removeItem(k);
-      for (const [k, v] of Object.entries(head.ls || {})) localStorage.setItem(k, v);
+      for (const [k, val] of Object.entries(head.ls || {})) localStorage.setItem(k, val);
       localStorage.setItem('otobako-tut', '1');
     } catch {}
-    bkSet(t('bk.done'));
-    setTimeout(() => location.reload(), 900);
-  } catch (e) { bkSet(t('bk.fail', {e: e?.message || e}), true); bkBusy = false; }
+    bkProg('', null);
+    const same = chk.tracks === trs.length && chk.files === recs.length && chk.skaters === (head.skaters || []).length && chk.playlists === (head.playlists || []).length;
+    bkSet(t(same ? 'bk.done2' : 'bk.doneDiff', {a: before.t, b: chk.tracks, c: before.s, d: chk.skaters, e: before.p, f: chk.playlists}) + (chk.noFile.length ? ' ' + t('bk.v.noFile', {n: chk.noFile.length}) : ''), !same);
+    logErr('save', 'restored', `${chk.tracks}/${chk.files}`);
+    setTimeout(() => location.reload(), 2200);
+  } catch (e) { logErr('save', e, 'restore'); bkProg('', null); bkSet(t('bk.failSafe', {e: e?.message || e}), true); bkBusy = false; }
 }
-$('fBk').onchange = e => { const f = e.target.files[0]; e.target.value = ''; bkRestore(f); };
+$('fBk').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (bkMode === 'check') bkCheckOnly(f); else bkRestore(f); };
 
 /* ========== 変換(WMA・AIFF → MP3)========== */
 // 変換部品(ffmpeg.wasm)はアプリに同梱。ネットにつながっているときに端末へ取り込んで保存し、以後はオフラインで使う
@@ -1643,7 +2298,7 @@ const needsConv = tr => !!tr && CONV_EXT.test(tr.file || '') && !tr.conv;
 const convExt = tr => ((tr.file || '').match(/\.([^.]+)$/)?.[1] || '').toUpperCase();
 const ffUrl = f => new URL(f + '?v=' + FF_VER, location.href).href;
 let ffState = 'none', ffGot = 0, ffPrepP = null, ffWorker = null, ffReadyP = null;
-let cvQueue = [], cvBusy = false, cvStop = false, cvCur = null, cvDone = 0, cvTotal = 0, cvFail = [];
+let cvQueue = [], cvBusy = false, cvStop = false, cvCur = null, cvDone = 0, cvTotal = 0, cvFail = [], cvRej = null, cvCancelled = 0, cvBefore = 0, cvAfter = 0;
 async function ffHas() {
   try { const c = await caches.open(FF_CACHE); return (await Promise.all(FF_FILES.map(f => c.match(ffUrl(f))))).every(Boolean); } catch { return false; }
 }
@@ -1698,6 +2353,7 @@ function ffStop() { try { ffWorker?.terminate(); } catch {} ffWorker = null; ffR
 function ffConvOne(tr, data) {
   return new Promise((ok, ng) => {
     const id = tr.id, dur = tr.dur || 0;
+    cvRej = ng;
     ffWorker.onmessage = e => {
       const m = e.data; if (m.id !== id) return;
       if (m.type === 'prog') { let p = m.p; if (!(p >= 0 && p <= 1) && dur && m.t > 0) p = m.t / 1e6 / dur; cvCur.p = Math.max(0, Math.min(1, p || 0)); updConvBox(); }
@@ -1709,6 +2365,7 @@ function ffConvOne(tr, data) {
   });
 }
 async function convert(ids) {
+  if (guard()) return;
   ids = ids.filter(id => needsConv(byId(id)) && !cvQueue.includes(id) && cvCur?.id !== id);
   if (!ids.length) return;
   cvQueue.push(...ids); cvTotal += ids.length; updConvBox();
@@ -1728,27 +2385,35 @@ async function convert(ids) {
       try {
         const f = await getOne('files', id);
         if (!f?.blob) throw new Error(t('noDataSkip', {s: tr.title}));
+        if (f.blob.size > 400e6) throw new Error(t('cv.tooBig'));
+        const origHash = tr.hash || await hashBlob(f.blob);
         const out = await ffConvOne(tr, await f.blob.arrayBuffer());
         const name = tr.file.replace(/\.[^.]+$/, '') + '.mp3';
         const file = new File([out], name, {type: 'audio/mpeg'});
         const dur = await getDuration(file);
         if (!dur) throw new Error('decode');
-        await put('files', {id, blob: file});
-        Object.assign(tr, {conv: {from: convExt(tr), q: S.convQ, orig: tr.file, origSize: tr.size}, file: name, size: file.size, dur});
-        delete tr.silChecked; delete tr.silH; delete tr.silT; delete tr.silDec;
-        await put('tracks', tr);
+        // 変換後の音声が最後まで読めるか確かめてから、元のファイルと入れ替える
+        if (dur < 1800 && window.OfflineAudioContext) { try { await new OfflineAudioContext(1, 1, 22050).decodeAudioData(await file.arrayBuffer()); } catch { throw new Error('decode'); } }
+        const nt = {...tr, conv: {from: convExt(tr), q: S.convQ, orig: tr.file, origSize: tr.size, origHash}, file: name, size: file.size, dur};
+        delete nt.silChecked; delete nt.silH; delete nt.silT; delete nt.silDec; delete nt.hash;
+        await txm(['files', 'tracks'], 'readwrite', (fs, ts) => { fs.put({id, blob: file}); ts.put(nt); });
+        cvBefore += tr.size || 0; cvAfter += file.size;
+        for (const k of ['silChecked', 'silH', 'silT', 'silDec', 'hash']) delete tr[k];
+        Object.assign(tr, nt);
         if (nowTid() === id && au.paused) { setSrc(file, 0, false); updateNp(); }
       } catch (e) {
-        cvFail.push(tr.title);
-        ffStop(); try { await ffStart(); } catch {}
+        if (cvStop) cvCancelled++;
+        else { cvFail.push(tr.title); logErr('convert', e); }
+        ffStop(); if (!cvStop) { try { await ffStart(); } catch {} }
       }
       cvDone++; renderLibSoon(); updConvBox();
     }
   } finally {
-    const ok = cvDone - cvFail.length, failed = cvFail.slice();
-    cvBusy = false; cvCur = null; cvQueue = []; cvDone = 0; cvTotal = 0; cvFail = [];
+    const ok = cvDone - cvFail.length - cvCancelled, failed = cvFail.slice(), sz = cvBefore ? ' ' + t('cv.sizes', {a: bkMB(cvBefore), b: bkMB(cvAfter)}) : '', cancelled = cvCancelled;
+    cvBusy = false; cvCur = null; cvQueue = []; cvDone = 0; cvTotal = 0; cvFail = []; cvCancelled = 0; cvBefore = 0; cvAfter = 0; cvRej = null;
     ffStop(); updConvBox(); renderAll(); storage(); updConvUI();
-    if (ok > 0) toast(t('cv.done', {n: ok}) + (failed.length ? ' ' + t('cv.failN', {n: failed.length, s: failed.slice(0, 3).join('、')}) : ''), 6000);
+    if (cancelled) toast(t('cv.cancelled', {n: cancelled}), 4000);
+    else if (ok > 0) toast(t('cv.done', {n: ok}) + sz + (failed.length ? ' ' + t('cv.failN', {n: failed.length, s: failed.slice(0, 3).join('、')}) : ''), 6000);
     else if (failed.length) toast(t('cv.failN', {n: failed.length, s: failed.slice(0, 3).join('、')}), 6000);
     if (ok > 0) scanSilence();
   }
@@ -1759,7 +2424,7 @@ function updConvBox() {
   if (!b) {
     b = document.createElement('div'); b.id = 'cvBox'; b.className = 'cvbox'; b.setAttribute('role', 'status');
     b.innerHTML = `<span class="cv-ic">${ic('convert')}</span><div class="cv-m"><b class="cv-t"></b><span class="cv-s"></span><i class="cv-bar"><i></i></i></div><button class="ghost cv-x">${t('cv.stop')}</button>`;
-    b.querySelector('.cv-x').onclick = () => { cvStop = true; cvQueue = []; b.querySelector('.cv-x').disabled = true; };
+    b.querySelector('.cv-x').onclick = () => { cvStop = true; cvQueue = []; b.querySelector('.cv-x').disabled = true; if (cvCur?.id) { ffStop(); cvRej?.(new Error('cancel')); } };
     document.body.appendChild(b);
   }
   const c = cvCur || {};
@@ -1802,7 +2467,7 @@ const TUT_META = [
   {}, {sel: '#bFiles', prep: () => { toView('songs'); openMore(); }}, {sel: '#libList', prep: () => { toView('songs'); openMore(); }},
   {sel: '#bSkNew', prep: () => { toView('sk'); openMore(); }}, {sel: '#skClub', prep: () => { toView('sk'); openMore(); }},
   {sel: '#plList'}, {sel: '#plList'}, {sel: '#progSeg'}, {sel: '#bDet', prep: () => setDet(true)},
-  {sel: '.ctl'}, {sel: '.gap'}, {sel: '#bSet'}, {sel: '#bHelp'}
+  {sel: '.ctl'}, {sel: '.gap'}, {sel: '#bSet'}, {sel: '#bPrac'}, {sel: '#bHelp'}
 ];
 const exHelpers = () => ({
   sk: (n, c, pg, s) => `<div class="ex-row"><b>${ic('person')} ${n}</b><span class="club">${c}</span><span class="pg ${pg}">${pg}</span><span>${s}</span></div>`,
@@ -1890,20 +2555,55 @@ function toast(msg, ms = 2200) {
 let persistNG = false;
 async function storage() {
   try {
-    const e = await navigator.storage.estimate();
+    const l = await storageLevel(); if (!l) throw 0;
     const mb = x => x > 1e9 ? (x / 1e9).toFixed(1) + 'GB' : Math.round(x / 1e6) + 'MB';
     $('ver').textContent = 'v' + VERSION;
-  $('store').textContent = t('storeUse', {u: mb(e.usage), f: mb(e.quota - e.usage)}) + (persistNG ? t('notPersist') : '');
-    $('store').title = persistNG ? t('notPersistT') : '';
+    $('store').textContent = t('storeUse', {u: mb(l.usage), f: mb(l.free)}) + (persistNG ? t('notPersist') : '') + (l.low ? ' ' + t('store.lowShort') : '');
+    $('store').title = l.low ? t('store.low') : persistNG ? t('notPersistT') : '';
+    $('store').classList.toggle('lowst', l.low);
   } catch { $('store').textContent = ''; }
 }
 
+/* ========== 起動 ========== */
+let integBad = null;
+const netChip = () => { const n = $('net'); if (!n) return; n.hidden = navigator.onLine; n.textContent = t('net.off'); n.title = t('net.offT'); };
+addEventListener('online', netChip); addEventListener('offline', netChip);
+// ファイルの版がそろっているか(古いファイルと新しいファイルが混ざると動作が乱れる)
+function verCheck() {
+  const meta = document.querySelector('meta[name=otobaco-ver]')?.content, iv = window.OTOBACO_I18N_VER;
+  if ((meta && meta !== VERSION) || (iv && iv !== VERSION)) {
+    logErr('sw', 'version mismatch', `${meta}/${VERSION}/${iv}`);
+    let tried = ''; try { tried = sessionStorage.getItem('otobaco-vr'); } catch {}
+    if (!tried) {
+      try { sessionStorage.setItem('otobaco-vr', '1'); } catch {}
+      (self.caches ? caches.keys() : Promise.resolve([])).then(ks => Promise.all(ks.filter(k => k.startsWith('otobaco-')).map(k => caches.delete(k)))).catch(() => {}).finally(() => location.reload());
+      return true;
+    }
+    setTimeout(() => toast(t('ver.mixed'), 9000), 800);
+  }
+  return false;
+}
+function bkReminder() {
+  if (!S.bkRemind || !tracks.length) return;
+  let base = 0;
+  try {
+    const last = +localStorage.getItem(LASTBK) || 0; let first = +localStorage.getItem('otobaco-first') || 0;
+    if (!first) { first = Date.now(); localStorage.setItem('otobaco-first', String(first)); }
+    if (localStorage.getItem('otobaco-bkr') === new Date().toDateString()) return;
+    base = last || first;
+  } catch { return; }
+  const days = Math.floor((Date.now() - base) / 86400000);
+  if (days >= S.bkRemind) { try { localStorage.setItem('otobaco-bkr', new Date().toDateString()); } catch {} setTimeout(() => toast(t('bk.remind', {n: days}), 7000), 2500); }
+}
 (async () => {
-  applyLook(); applyI18n(); setRep();
+  if (verCheck()) return;
+  applyLook(); applyI18n(); setRep(); netChip();
   try { db = await openDB(); }
-  catch { toast(t('noStorage')); return; }
+  catch (e) { logErr('db', e, 'open'); toast(t('noStorage'), 6000); return; }
   try { if (navigator.storage?.persist && !(await navigator.storage.persist())) persistNG = true; } catch {}
-  tracks = await getAll('tracks'); sortTracks();
+  tracks = await getAll('tracks');
+  try { await migrate(); } catch (e) { logErr('db', e, 'migrate'); tracks.forEach(normTrack); }
+  sortTracks();
   skaters = (await getAll('skaters')).map(s => ({club: '', songs: [], fp: null, sp: null, ...s}));
   sortSk();
   pls = (await getAll('playlists')).map(p => ({prog: 'FP', round: 1, cycle: 0, ...p}));
@@ -1929,21 +2629,49 @@ async function storage() {
     const i = queue.indexOf(last.queue[last.qi]);
     if (i >= 0) { if (shuffle) { qi = i; makeOrder(); } playAt(i, false); }
   }
+  restorePrac();
   setTimeout(scanSilence, 1500);
+  // 起動時の点検(音声の中身は読まないので速い)
+  checkIntegrity().then(r => {
+    integBad = r.ok ? null : r;
+    if (!r.ok) { logErr('db', 'integrity', `${r.noFile.length}/${r.orphan.length}/${r.badSkRef}/${r.badPlRef}`); toast(t('integ.warn', {n: r.noFile.length + r.orphan.length + r.badSkRef + r.badPlRef}), 8000); }
+  }).catch(e => logErr('db', e, 'integrity'));
+  storageLevel().then(l => { if (l?.low) toast(t('store.low'), 7000); });
+  bkReminder();
+  setTimeout(hashBackfill, 4000);
+  setTimeout(async () => { if (navigator.serviceWorker?.controller) { const c = await cacheStatus(); if (!c.ok) logErr('sw', 'cache incomplete', c.miss.join(',')); } }, 5000);
 })();
 
+/* ========== アプリの更新(再生中・練習中には勝手に切り替えない) ========== */
+let updPending = false, reloading = false, updBar = null;
+function reloadForUpdate() { if (reloading) return; reloading = true; location.reload(); }
+function showUpdBar() {
+  if (updBar) return;
+  updBar = document.createElement('div'); updBar.id = 'updBar'; updBar.setAttribute('role', 'status');
+  updBar.innerHTML = `<span>${t('upd.msg')}</span><button class="pri" data-a="now">${t('upd.now')}</button><button class="ghost" data-a="later">${t('upd.later')}</button>`;
+  updBar.onclick = e => {
+    const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return;
+    if (a === 'later') { updBar.remove(); updBar = null; return; }
+    if ((isPlaying() || pracOn) && !confirm(t('upd.confirmPlaying'))) return;
+    reloadForUpdate();
+  };
+  document.body.appendChild(updBar);
+}
+const offerUpdate = () => { if (S.updMode === 'auto' && !isPlaying() && !wantPlay && !pracOn) reloadForUpdate(); else showUpdBar(); };
+setInterval(() => { if (updPending && S.updMode === 'auto' && !isPlaying() && !wantPlay && !pracOn) reloadForUpdate(); }, 20000);
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   const hadCtl = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).then(reg => {
     reg.update().catch(() => {});
     document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
-  }).catch(() => {});
-  // 新しい版に切り替わったら:再生中でなければ自動で読み直す。再生中ならお知らせだけ
-  let reloaded = false;
+    reg.addEventListener('updatefound', () => {
+      const nw = reg.installing;
+      nw?.addEventListener('statechange', () => { if (nw.state === 'redundant') { logErr('sw', 'install failed'); if (navigator.onLine) toast(t('sw.prepFail'), 7000); } });
+    });
+  }).catch(e => { logErr('sw', e); if (navigator.onLine) toast(t('sw.prepFail'), 7000); });
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (!hadCtl || reloaded) return;
-    if (isPlaying()) { toast(t('updateReady')); return; }
-    reloaded = true; location.reload();
+    if (!hadCtl) { setTimeout(async () => { const c = await cacheStatus(); if (!c.ok) { logErr('sw', 'cache incomplete', c.miss.join(',')); toast(t('sw.prepFail'), 7000); } }, 2000); return; }
+    updPending = true; offerUpdate();
   });
 }
 }
