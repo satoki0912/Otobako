@@ -106,6 +106,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--acc);margin:0}
     .skf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
     .skf label{display:grid;gap:2px;font-size:12px;color:var(--sub)}
     .skf .skfw{grid-column:1/-1}
+    .linkbtn{flex:1 1 auto;justify-content:center}
     .sortrow{gap:8px;flex-wrap:nowrap;align-items:center}
     .sortrow .seg{flex:1 1 auto;min-width:0}
     .sortrow .seg button{flex:1 1 0;padding:3px 6px;white-space:nowrap}
@@ -1176,6 +1177,7 @@ html[data-skin=win] .cvbox{border-radius:8px;background:light-dark(#f9f9f9,#2b2b
           <button id="bDir" data-t-title="importDirT"><span data-ic="folder"></span><span data-t="importDir"></span></button>
           <button id="bDel" class="ic danger" data-t-title="delSelT" data-ic="trash"></button>
         </div>
+        <div class="row"><button id="bLink" class="linkbtn" data-t-title="link.btn.t"><span data-ic="phone"></span><span data-t="link.btn"></span></button></div>
         <div class="row sortrow">
           <span class="muted" data-t="sort.l"></span>
           <span class="seg" id="sortSeg" role="group" data-t-aria="sort.l">

@@ -2,7 +2,7 @@
 'use strict';
 {
 const $ = id => document.getElementById(id);
-const VERSION = '3.1';
+const VERSION = '3.1.1';
 
 /* ========== 設定 ========== */
 const DEF = {
@@ -66,6 +66,7 @@ const P = {
   globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9S14.6 18.4 12 21c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/>',
   backup:'<path d="M4 14.5v3.3c0 1.2 1 2.2 2.2 2.2h11.6c1.2 0 2.2-1 2.2-2.2v-3.3"/><path d="M12 4v10.5M7.8 10.3 12 14.5l4.2-4.2"/>',
   convert:'<path d="M4 9h13l-3.5-3.5M20 15H7l3.5 3.5"/>',
+  phone:'<rect x="7" y="2.5" width="10" height="19" rx="2.4"/><path d="M11 18.5h2"/>',
   share:'<circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="m8.2 10.8 7.6-4.1M8.2 13.2l7.6 4.1"/>',
   info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.3"/>',
   wave:'<path d="M3 12h2M7 8v8M11 5v14M15 9v6M19 7v10M21 12h0"/>',
@@ -248,9 +249,9 @@ const getDuration = file => new Promise(res => {
   setTimeout(() => fin(0), 15000);
   a.src = u;
 });
-async function importFiles(list) {
+async function importFiles(list, opt = {}) {
   const files = [...list].filter(f => f.type.startsWith('audio/') || AUDIO_EXT.test(f.name));
-  if (!files.length) { toast(t('noAudio')); return; }
+  if (!files.length) { if (!opt.quiet) toast(t('noAudio')); return; }
   const known = new Set(tracks.flatMap(x => [x.file + '|' + x.size, x.conv ? x.conv.orig + '|' + x.conv.origSize : '']));
   let n = 0, skip = 0; const newIds = [];
   for (const f of files) {
@@ -271,6 +272,8 @@ async function importFiles(list) {
   $('prog').style.width = '100%';
   setTimeout(() => $('prog').style.width = '0', 500);
   sortTracks(); renderAll(); storage();
+  if (opt.ids) opt.ids.push(...newIds);
+  if (opt.quiet) return;
   toast(t('imported', {n: files.length - skip}) + (skip ? t('importedSkip', {n: skip}) : ''));
   scanSilence();
   if (newIds.length) setTimeout(() => askConvert(newIds), 300);
@@ -279,6 +282,26 @@ $('bFiles').onclick = () => $('fFiles').click();
 $('bDir').onclick = () => $('fDir').click();
 $('fFiles').onchange = e => { importFiles(e.target.files); e.target.value = ''; };
 $('fDir').onchange = e => { importFiles(e.target.files); e.target.value = ''; };
+/* ===== 近くのスマホから取り込む(スマホ用アプリ「おとばこファイル」と Wi-Fi で直接つなぐ) ===== */
+let linkLoad = null;
+const loadLink = () => window.OtobakoLink ? Promise.resolve(true) : (linkLoad ||= new Promise(res => {
+  const sc = document.createElement('script'); sc.src = 'otobako-link.js';
+  sc.onload = () => res(!!window.OtobakoLink);
+  sc.onerror = () => { linkLoad = null; sc.remove(); res(false); };
+  document.head.appendChild(sc);
+}));
+$('bLink').onclick = async () => {
+  if (!(await loadLink())) { toast(t('link.noMod'), 4500); return; }
+  const got = []; let q = Promise.resolve();
+  window.OtobakoLink.openReceive({
+    // 1曲ずつ順番に取り込む(受け取りの完了通知は、保存できてから返る)
+    onFile: f => { q = q.then(() => importFiles([f], {quiet: true, ids: got})); return q; },
+    onDone: () => { q.then(() => {
+      if (!got.length) return;
+      toast(t('link.done', {n: got.length}), 3500); scanSilence(); setTimeout(() => askConvert(got), 600);
+    }); }
+  });
+};
 let dragN = 0;
 addEventListener('dragenter', e => { if (e.dataTransfer?.types.includes('Files')) { dragN++; $('drop').classList.add('on'); } });
 addEventListener('dragleave', () => { if (--dragN <= 0) { dragN = 0; $('drop').classList.remove('on'); } });
@@ -1374,6 +1397,7 @@ addEventListener('keydown', e => {
   }
   if (setEl && !setEl.hidden) return;
   if (tutEl && !tutEl.hidden) return;
+  if (document.querySelector('.obl-back')) return;
   if (e.target.closest('input,select,textarea')) return;
   const c = comboOf(e);
   const a = Object.keys(S.keys).find(k => S.keys[k] === c);

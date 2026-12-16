@@ -1,11 +1,11 @@
 // おとばこ:オフライン用サービスワーカー
 // ネットにつながっているときは必ず最新のファイルを取りに行き、つながらないときだけ保存しておいた版を使う
-const VERSION = '3.1';
+const VERSION = '3.1.1';
 const CACHE = 'otobako-' + VERSION;
 // 変換部品(大きいので別の入れ物に入れ、版を上げても消さない)
 const FF_CACHE = 'otobako-ff';
 const FF_RE = /\/(ffworker\.js|ffmpeg-\d\.wasm)$/;
-const FILES = ['./', './index.html', './app.js', './i18n.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const FILES = ['./', './index.html', './app.js', './i18n.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './otobako-link.js'];
 
 self.addEventListener('install', e => {
   // cache:'reload' で、ブラウザに残っている古いファイルを使わず、サーバーから取り直す
