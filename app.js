@@ -2,7 +2,7 @@
 'use strict';
 {
 const $ = id => document.getElementById(id);
-const VERSION = '4.0.0';
+const VERSION = '4.1.0';
 
 /* ========== 設定 ========== */
 const DEF = {
@@ -475,7 +475,7 @@ $('bFiles').onclick = () => $('fFiles').click();
 $('bDir').onclick = () => $('fDir').click();
 $('fFiles').onchange = e => { importFiles(e.target.files); e.target.value = ''; };
 $('fDir').onchange = e => { importFiles(e.target.files); e.target.value = ''; };
-/* ===== 近くのスマホから取り込む(スマホ用アプリ「おとばこファイル」と Wi-Fi で直接つなぐ) ===== */
+/* ===== 近くのスマホから取り込む(スマホのカメラでQRを読む→送信ページ send.html と Wi-Fi で直接つなぐ) ===== */
 let linkLoad = null;
 const loadLink = () => window.OtobakoLink ? Promise.resolve(true) : (linkLoad ||= new Promise(res => {
   const sc = document.createElement('script'); sc.src = 'otobako-link.js';
@@ -488,6 +488,7 @@ $('bLink').onclick = async () => {
   if (!(await loadLink())) { toast(t('link.noMod'), 4500); return; }
   const tot = {added: [], skipped: 0, failed: [], warn: []}; let q = Promise.resolve();
   window.OtobakoLink.openReceive({
+    sendUrl: new URL('send.html', location.href).href.split('#')[0].split('?')[0],
     // 1曲ずつ順番に取り込む(受け取りの完了通知は、保存できてから返る)。足りない・壊れたファイルは登録しない
     onFile: f => { q = q.then(() => importFiles([f], {quiet: true})).then(r => { tot.added.push(...r.added); tot.skipped += r.skipped; tot.failed.push(...r.failed); tot.warn.push(...r.warn); }).catch(e => { logErr('transfer', e); tot.failed.push({name: f?.name || '?', why: e?.message || String(e)}); }); return q; },
     onDone: () => { q.then(() => {
@@ -2030,7 +2031,7 @@ $('bSet').onclick = () => openSettings();
 $('bSet2').onclick = () => openSettings();
 
 /* ========== 診断(技術者が原因を調べるための画面) ========== */
-const PRE_FILES = ['./', './index.html', './app.js', './i18n.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './otobako-link.js'];
+const PRE_FILES = ['./', './index.html', './app.js', './i18n.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './otobako-link.js', './send.html'];
 const CACHE_NAME = 'otobaco-' + VERSION;
 async function cacheStatus() {
   try {
