@@ -1,7 +1,12 @@
 // おとばこ ことば(日本語・English・한국어)
-self.OTOBACO_I18N_VER = '4.2.1';
+self.OTOBACO_I18N_VER = '4.3.0';
 const I18N = {
 ja: {
+  'link.dest': '行先を決める',
+  'link.destD': '受け取った曲を入れる分類を選んでください。',
+  'link.destNew': '＋ 新しい分類を作る…',
+  'link.destNewQ': '新しい分類の名前',
+  'link.toDest': ' → 「{c}」に入れました',
   'link.choose': 'スマホから受け取る方法',
   'link.wifi': 'Wi-Fiでつないで受け取る',
   'link.wifiD': '速い。スマホとChromebookを同じWi-Fi(テザリング)につなぎます。',
@@ -288,6 +293,11 @@ ja: {
   'act.play': '再生 / 一時停止', 'act.next': '次の曲', 'act.prev': '前の曲', 'act.fwd': '早送り', 'act.back': '巻き戻し', 'act.volUp': '音量を上げる', 'act.volDown': '音量を下げる', 'act.prog': 'FP / SP の切り替え'
 },
 en: {
+  'link.dest': 'Choose a destination',
+  'link.destD': 'Choose the category for the received songs.',
+  'link.destNew': '+ New category…',
+  'link.destNewQ': 'Name of the new category',
+  'link.toDest': ' → added to "{c}"',
   'link.choose': 'How to receive from a phone',
   'link.wifi': 'Receive over Wi-Fi',
   'link.wifiD': 'Fast. Connect the phone and Chromebook to the same Wi-Fi (or tethering).',
@@ -574,6 +584,11 @@ en: {
   'act.play': 'Play / pause', 'act.next': 'Next song', 'act.prev': 'Previous song', 'act.fwd': 'Fast forward', 'act.back': 'Rewind', 'act.volUp': 'Volume up', 'act.volDown': 'Volume down', 'act.prog': 'Switch FP / SP'
 },
 ko: {
+  'link.dest': '저장할 곳 정하기',
+  'link.destD': '받은 곡을 넣을 분류를 고르세요.',
+  'link.destNew': '＋ 새 분류 만들기…',
+  'link.destNewQ': '새 분류 이름',
+  'link.toDest': ' → 「{c}」에 넣었습니다',
   'link.choose': '스마트폰에서 받는 방법',
   'link.wifi': 'Wi-Fi로 연결해 받기',
   'link.wifiD': '빠름. 스마트폰과 Chromebook을 같은 Wi-Fi(테더링)에 연결합니다.',
@@ -1139,6 +1154,11 @@ ko: [
 };
 
 I18N.zht = {
+  'link.dest': '選擇存放位置',
+  'link.destD': '請選擇收到的歌曲要放入的分類。',
+  'link.destNew': '＋ 建立新分類…',
+  'link.destNewQ': '新分類的名稱',
+  'link.toDest': ' → 已放入「{c}」',
   'link.choose': '從手機接收的方式',
   'link.wifi': '透過 Wi-Fi 接收',
   'link.wifiD': '速度快。手機與 Chromebook 需連到同一個 Wi-Fi(或網路共享)。',
@@ -1517,6 +1537,11 @@ TUT_I18N.zht = [
 ];
 
 I18N.zhs = {
+  'link.dest': '选择存放位置',
+  'link.destD': '请选择收到的歌曲要放入的分类。',
+  'link.destNew': '＋ 新建分类…',
+  'link.destNewQ': '新分类的名称',
+  'link.toDest': ' → 已放入"{c}"',
   'link.choose': '从手机接收的方式',
   'link.wifi': '通过 Wi-Fi 接收',
   'link.wifiD': '速度快。手机与 Chromebook 需连到同一个 Wi-Fi(或热点)。',

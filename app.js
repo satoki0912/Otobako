@@ -2,7 +2,7 @@
 'use strict';
 {
 const $ = id => document.getElementById(id);
-const VERSION = '4.2.1';
+const VERSION = '4.3.0';
 
 /* ========== 設定 ========== */
 const DEF = {
@@ -416,11 +416,16 @@ async function importCore(list, opt) {
         if (xf?.blob) { x.hash = await hashBlob(xf.blob); hashes.add(x.hash); await put('tracks', x); }
       }
       const wasConv = origs.some(x => x.conv.origHash ? x.conv.origHash === h : x.conv.orig === f.name && x.conv.origSize === f.size);
-      if (hashes.has(h) || wasConv) { res.skipped++; continue; }
+      if (hashes.has(h) || wasConv) {
+        res.skipped++;
+        // すでにある曲でも、行先の分類には入れておく
+        if (opt.cat) { const ex = tracks.find(x => x.hash === h) || origs.find(x => x.conv.origHash === h || (x.conv.orig === f.name && x.conv.origSize === f.size)); if (ex && !catsOf(ex).includes(opt.cat)) { ex.cats = [...catsOf(ex), opt.cat]; await put('tracks', ex); } }
+        continue;
+      }
       const parts = (f.webkitRelativePath || '').split('/');
       const folder = parts.length > 1 ? parts[parts.length - 2] : '';
       const dur = await getDuration(f);
-      const tr = normTrack({id: uid(), title: f.name.replace(/\.[^.]+$/, ''), file: f.name, cats: folder ? [folder] : [], dur, size: f.size, added: Date.now(), hash: h});
+      const tr = normTrack({id: uid(), title: f.name.replace(/\.[^.]+$/, ''), file: f.name, cats: opt.cat ? [opt.cat] : folder ? [folder] : [], dur, size: f.size, added: Date.now(), hash: h});
       // 音声と曲の情報は、1回でいっしょに保存する
       await txm(['files', 'tracks'], 'readwrite', (fs, ts) => { fs.put({id: tr.id, blob: f}); ts.put(tr); });
       const back = await getOne('files', tr.id).catch(() => null);
@@ -492,40 +497,62 @@ const loadOpt = () => window.OtobacoOptical ? Promise.resolve(true) : (optLoad |
   document.head.appendChild(sc);
 }));
 const pageUrl = f => new URL(f, location.href).href.split('#')[0].split('?')[0];
-// 受け取り方を選ぶ:Wi-Fi(速い)/画面のコード(試験版・Wi-Fi不要)
+// 受け取り方を選ぶ:行先の分類 → Wi-Fi(速い)/画面のコード(試験版・Wi-Fi不要)
+const DEST_KEY = 'otobaco-dest', NEW_DEST = '__otobaco_new_cat__';
+function destOptions(sel) {
+  const cats = [...new Set(tracks.flatMap(catsOf))].sort(catCmp);
+  if (sel && sel !== UNC && !cats.includes(sel)) cats.push(sel);
+  return `<option value="${UNC}"${sel === UNC || !sel ? ' selected' : ''}>${esc(catLabel(UNC))}</option>`
+    + cats.map(c => `<option value="${esc(c)}"${c === sel ? ' selected' : ''}>${esc(catLabel(c))}</option>`).join('')
+    + `<option value="${NEW_DEST}">${esc(t('link.destNew'))}</option>`;
+}
 $('bLink').onclick = () => {
   if (guard()) return;
-  const sh = openSheet(t('link.choose'), `<div class="lkch">
+  let dest = ''; try { dest = localStorage.getItem(DEST_KEY) || ''; } catch {}
+  const sh = openSheet(t('link.choose'), `<div class="lkdest"><label for="lkDest">${ic('folder')}<b>${t('link.dest')}</b></label>
+    <select id="lkDest">${destOptions(dest)}</select><p class="set-d">${t('link.destD')}</p></div>
+    <div class="lkch">
     <button class="lkc" data-m="wifi">${ic('phone')}<span><b>${t('link.wifi')}</b><small>${t('link.wifiD')}</small></span></button>
     <button class="lkc" data-m="opt">${ic('grid')}<span><b>${t('link.opt')}</b><small>${t('link.optD')}</small></span></button></div>`);
+  const selEl = sh.querySelector('#lkDest');
+  let prev = selEl.value;
+  selEl.onchange = () => {
+    if (selEl.value !== NEW_DEST) { prev = selEl.value; return; }
+    const name = sNorm(prompt(t('link.destNewQ')) || '');
+    if (!name || UNCAT_WORDS.has(name)) { selEl.value = prev; return; }
+    selEl.innerHTML = destOptions(name); prev = name;
+  };
   sh.querySelector('.lkch').onclick = e => {
     const m = e.target.closest('[data-m]')?.dataset.m; if (!m) return;
-    sh.remove(); m === 'wifi' ? linkReceive() : optReceive();
+    const cat = selEl.value === UNC || selEl.value === NEW_DEST ? '' : selEl.value;
+    try { localStorage.setItem(DEST_KEY, cat); } catch {}
+    sh.remove(); m === 'wifi' ? linkReceive(cat) : optReceive(cat);
   };
 };
 // 受け取った曲を1曲ずつ順番に取り込み、最後にまとめて知らせる
-function receiveSink() {
+function receiveSink(cat) {
   const tot = {added: [], skipped: 0, failed: [], warn: []}; let q = Promise.resolve();
   return {
-    onFile: f => { q = q.then(() => importFiles([f], {quiet: true})).then(r => { tot.added.push(...r.added); tot.skipped += r.skipped; tot.failed.push(...r.failed); tot.warn.push(...r.warn); }).catch(e => { tot.failed.push({name: f.name, why: String(e?.message || e)}); }); return q; },
+    onFile: f => { q = q.then(() => importFiles([f], {quiet: true, cat})).then(r => { tot.added.push(...r.added); tot.skipped += r.skipped; tot.failed.push(...r.failed); tot.warn.push(...r.warn); }).catch(e => { tot.failed.push({name: f.name, why: String(e?.message || e)}); }); return q; },
     onDone: () => { q.then(() => {
       if (!tot.added.length && !tot.failed.length && !tot.skipped) return;
-      toast(t('link.done', {n: tot.added.length}) + (tot.skipped ? t('importedSkip', {n: tot.skipped}) : '') + (tot.failed.length ? t('imp.failedN', {n: tot.failed.length}) : ''), 4500);
+      toast(t('link.done', {n: tot.added.length}) + (tot.skipped ? t('importedSkip', {n: tot.skipped}) : '') + (tot.failed.length ? t('imp.failedN', {n: tot.failed.length}) : '') + (cat ? t('link.toDest', {c: cat}) : ''), 4500);
+      if (cat) { libView = 'songs'; showLibView(); }
       logOp(t('op.import', {n: tot.added.length}));
       if (tot.failed.length) showImpReport(tot);
       scanSilence(); if (tot.added.length) setTimeout(() => askConvert(tot.added), 600);
     }); }
   };
 }
-async function optReceive() {
+async function optReceive(cat) {
   if (!(await loadOpt())) { toast(t('link.noMod'), 4500); return; }
   await loadLink(); // QRを作る部品を借りる
-  const sink = receiveSink();
-  window.OtobacoOptical.openReceive({url: pageUrl('code.html'), qr: window.OtobakoLink?.qr, onFile: sink.onFile, onDone: sink.onDone});
+  const sink = receiveSink(cat);
+  window.OtobacoOptical.openReceive({url: pageUrl('code.html'), qr: window.OtobakoLink?.qr, destLabel: catLabel(cat || UNC), onFile: sink.onFile, onDone: sink.onDone});
 }
-async function linkReceive() {
+async function linkReceive(cat) {
   if (!(await loadLink())) { toast(t('link.noMod'), 4500); return; }
-  const sink = receiveSink();
+  const sink = receiveSink(cat);
   window.OtobakoLink.openReceive({sendUrl: pageUrl('send.html'), onFile: sink.onFile, onDone: sink.onDone});
 }
 let dragN = 0;

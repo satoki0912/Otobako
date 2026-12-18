@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="otobaco-ver" content="4.2.1">
+<meta name="otobaco-ver" content="4.3.0">
 <meta name="theme-color" content="#000000">
 <title>Otobacoに画面コードで送る</title>
 <link rel="icon" href="icon-192.png">
@@ -92,7 +92,8 @@ details ul{padding-left:1.2em;margin:6px 0}
     <details open>
       <summary>使い方</summary>
       <ul>
-        <li>Chromebookの画面に「読み取り中」のカメラが出ていることを確かめます。</li>
+        <li>Chromebookの画面に、カメラの映像が出ていることを確かめます。</li>
+        <li>Chromebookの画面に、速さのメーターと「おすすめ」が出ます。「上げると速くなります」と出たら、画面をタップして「止める」→設定を変えて、もう一度「コードを表示する」を押してください(続きから受け取れます)。</li>
         <li>「コードを表示する」を押したら、<b>スマホを横向き</b>にして、<b>画面の明るさを最大</b>にします。</li>
         <li>スマホをChromebookのカメラに向けて、20〜40cmくらいの所に<b>立てかけて固定</b>します(手で持つとぶれやすいです)。</li>
         <li>Chromebookに「受け取りました」と出たら、スマホの画面をタップして「止める」を押します。</li>
@@ -129,16 +130,19 @@ details ul{padding-left:1.2em;margin:6px 0}
   const fmtT = s => { s = Math.round(s); return s >= 60 ? `${Math.floor(s / 60)}分${s % 60 ? (s % 60) + '秒' : ''}` : `${s}秒`; };
   const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
   let files = [], dens = 'M', hold = 133;
+  try { const sv = JSON.parse(localStorage.getItem('otobaco-code') || '{}'); if (O.PRESETS.some(x => x.id === sv.dens)) dens = sv.dens; if (O.HOLDS.some(h => h.ms === sv.hold)) hold = sv.hold; } catch {}
+  for (const b of document.querySelectorAll('#dens button')) b.classList.toggle('on', b.dataset.v === dens);
+  for (const b of document.querySelectorAll('#spd button')) b.classList.toggle('on', +b.dataset.v === hold);
 
   function render() {
     $('list').innerHTML = files.map((f, i) => `<li><span class="n">${esc(f.name)}</span><span class="s">${fmt(f.size)}</span><button type="button" data-i="${i}" aria-label="外す">×</button></li>`).join('');
     const tot = files.reduce((a, f) => a + f.size, 0), p = O.PRESETS.find(x => x.id === dens), g = O.geom(p);
-    const K = Math.ceil((tot + 200 + files.length * 120) / g.S), sec = K * hold / 1000 * 1.35;
+    const K = Math.ceil((tot + 200 + files.length * 120) / O.SB), sec = K / g.NB * hold / 1000 * 1.35;
     $('pickL').textContent = files.length ? '曲を追加で選ぶ' : '曲を選ぶ';
     $('go').disabled = !files.length;
     $('est').innerHTML = files.length
       ? `${files.length}曲・合計 ${fmt(tot)}<br>かかる時間の目安:<b>約${fmtT(sec)}</b>(うまく読めれば)` + (tot > 20e6 ? '<br><span class="warn">大きいので時間がかかります。曲を分けて送るのがおすすめです。</span>' : '')
-      : '1画面に入る量:' + fmt(g.S) + ' / 1秒あたり 約' + fmt(g.S * 1000 / hold * 0.7);
+      : '1画面に入る量:' + fmt(g.perFrame) + ' / 1秒あたり 約' + fmt(g.perFrame * 1000 / hold * 0.7);
   }
   $('pick').onclick = () => $('f').click();
   $('f').onchange = e => {
@@ -151,11 +155,12 @@ details ul{padding-left:1.2em;margin:6px 0}
     const b = e.target.closest('button'); if (!b) return;
     [...$(id).children].forEach(x => x.classList.toggle('on', x === b));
     if (id === 'dens') dens = b.dataset.v; else hold = +b.dataset.v;
+    try { localStorage.setItem('otobaco-code', JSON.stringify({dens, hold})); } catch {}
     render();
   };
 
   // ---- コードの表示 ----
-  let enc = null, preset = null, raf = 0, paused = false, lastT = 0, wake = null, off = null, offImg = null;
+  let enc = null, resume = null, preset = null, raf = 0, paused = false, lastT = 0, wake = null, off = null, offImg = null;
   const cv = $('cv'), ctx = cv.getContext('2d');
   function fit() {
     const dpr = window.devicePixelRatio || 1;
@@ -177,16 +182,19 @@ details ul{padding-left:1.2em;margin:6px 0}
     O.paint(preset, enc.next(), offImg); off.getContext('2d').putImageData(offImg, 0, 0); draw();
   }
   function progText() {
-    const s = enc.seq, K = enc.K;
-    $('prog').textContent = s < K ? `1周目 ${Math.floor(s / K * 100)}%` : '読み落とした分を補っています';
-    $('progS').textContent = `表示した画面 ${s}枚(元のデータは${K}画面分)`;
+    const s = enc.seq, F = Math.ceil(enc.K / enc.g.NB);
+    $('prog').textContent = s < F ? `1周目 ${Math.floor(s / F * 100)}%` : '読み落とした分を補っています';
+    $('progS').textContent = `表示した画面 ${s}枚(元のデータは${F}画面分)`;
   }
   $('go').onclick = async () => {
     if (!files.length) return;
     $('go').disabled = true; $('go').textContent = '準備しています…';
     let bundle;
     try { bundle = await O.makeBundle(files); } catch (e) { alert('曲を読み込めませんでした:' + (e?.message || e)); render(); $('go').textContent = 'コードを表示する'; return; }
-    preset = O.PRESETS.find(x => x.id === dens); enc = new O.Encoder(bundle, preset);
+    preset = O.PRESETS.find(x => x.id === dens);
+    // 同じ曲をもう一度表示するときは、前回の続きの番号から出す
+    const probe = new O.Encoder(bundle, preset, hold);
+    enc = resume && resume.session === probe.session && resume.len === bundle.length ? new O.Encoder(bundle, preset, hold, resume.nextId) : probe;
     const g = O.geom(preset); off = document.createElement('canvas'); off.width = g.W; off.height = g.H; offImg = new ImageData(g.W, g.H);
     $('disp').classList.add('on'); fit();
     try { await document.documentElement.requestFullscreen?.({navigationUI: 'hide'}); } catch {}
@@ -199,7 +207,7 @@ details ul{padding-left:1.2em;margin:6px 0}
   $('cv').onclick = () => { paused = true; progText(); $('ctl').classList.add('on'); };
   $('resume').onclick = () => { $('ctl').classList.remove('on'); paused = false; };
   $('stop').onclick = async () => {
-    cancelAnimationFrame(raf); enc = null; $('ctl').classList.remove('on'); $('disp').classList.remove('on');
+    cancelAnimationFrame(raf); if (enc) resume = {session: enc.session, len: enc.b.length, nextId: enc.nextId}; enc = null; $('ctl').classList.remove('on'); $('disp').classList.remove('on');
     try { await wake?.release(); } catch {} wake = null;
     try { if (document.fullscreenElement) await document.exitFullscreen(); } catch {}
     try { screen.orientation?.unlock?.(); } catch {}

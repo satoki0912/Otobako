@@ -1,10 +1,12 @@
 /* Otobaco 画面コード送受信(試験版)
- * スマホの画面に色のマス目を次々と表示し、Chromebook のカメラで読み取って曲を送る。Wi-Fi もネットも使わない。
- * 誤り訂正:リード・ソロモン符号(255,215) / 読み落とし対策:ファウンテン符号 */
+ * スマホの画面に色のマス目を次々と表示し、カメラで読み取って曲を送る。Wi-Fi もネットも使わない。
+ * 誤り訂正:リード・ソロモン符号(255,215)+消失訂正 / 読み落とし対策:ファウンテン符号 / 帯ごとのパケット
+ * このファイルは、画面側の部品と、裏で計算するワーカーの両方を兼ねる。 */
+var OPT_SRC = (typeof document !== 'undefined' && document.currentScript && document.currentScript.src) || 'otobaco-optical.js';
 (function () {
 'use strict';
 // ===== Otobaco 画面コード:共通部分(CRC・誤り訂正・ファウンテン符号・配置) =====
-const OPT_VER = 1;
+const OPT_VER = 2;
 // ---------- CRC32 ----------
 const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
 function crc32(u8, s = 0, e = u8.length) { let c = 0xFFFFFFFF; for (let i = s; i < e; i++) c = CRC_T[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
@@ -28,40 +30,49 @@ function rsSyn(c) {
   for (let j = 0; j < NSYM; j++) { let v = 0; const a = EXP[j]; for (let i = 0; i < c.length; i++) v = gmul(v, a) ^ c[i]; s[j] = v; any |= v; }
   return any ? s : null;
 }
-// 直せたら直した数、直せなければ -1
-function rsFix(c) {
+// 直せたら直した数、直せなければ -1。eras = 自信のないバイトの位置(消失)。誤り e 個と消失 E 個は 2e+E ≤ 40 まで直せる
+function polyMulLow(a, b) { const r = new Array(a.length + b.length - 1).fill(0); for (let i = 0; i < a.length; i++) if (a[i]) for (let j = 0; j < b.length; j++) r[i + j] ^= gmul(a[i], b[j]); return r; }
+function rsFix(c, eras) {
   const S = rsSyn(c); if (!S) return 0;
-  const n = c.length;
+  const n = c.length, E = eras ? eras.length : 0;
+  if (E > NSYM) return -1;
+  // 消失の位置多項式 Γ(x) = Π(1 + X_i x)(低次から)
+  let G = [1];
+  for (let k = 0; k < E; k++) G = polyMulLow(G, [1, EXP[n - 1 - eras[k]]]);
+  // フォーニー症候群 T = S·Γ mod x^NSYM
+  const T = polyMulLow(Array.from(S), G).slice(0, NSYM);
+  // バーレカンプ・マッシー(消失ぶんを飛ばして始める)
   let C = [1], B = [1], L = 0, m = 1, b = 1;
-  for (let k = 0; k < NSYM; k++) {
-    let d = S[k]; for (let i = 1; i <= L; i++) d ^= gmul(C[i] || 0, S[k - i]);
+  for (let k = E; k < NSYM; k++) {
+    let d = T[k]; for (let i = 1; i <= L; i++) d ^= gmul(C[i] || 0, T[k - i]);
     if (!d) { m++; continue; }
-    const coef = gdiv(d, b), T = C.slice(), need = B.length + m;
+    const coef = gdiv(d, b), Tc = C.slice(), need = B.length + m;
     while (C.length < need) C.push(0);
     for (let i = 0; i < B.length; i++) C[i + m] ^= gmul(coef, B[i]);
-    if (2 * L <= k) { L = k + 1 - L; B = T; b = d; m = 1; } else m++;
+    if (2 * L <= k - E) { L = k - E + 1 - L; B = Tc; b = d; m = 1; } else m++;
   }
   while (C.length > 1 && !C[C.length - 1]) C.pop();
-  if (L * 2 > NSYM || C.length - 1 !== L) return -1;
-  // 誤りの場所(チェン探索)
+  if (C.length - 1 !== L || 2 * L + E > NSYM) return -1;
+  const sig = polyMulLow(C, G); while (sig.length > 1 && !sig[sig.length - 1]) sig.pop();
+  const deg = sig.length - 1;
+  // 場所(チェン探索)
   const pos = [];
   for (let i = 0; i < n; i++) {
-    const p = n - 1 - i, xi = (255 - p) % 255; let v = 0;
-    for (let j = C.length - 1; j >= 0; j--) v = gmul(v, EXP[xi]) ^ C[j];
+    const xi = (255 - (n - 1 - i)) % 255; let v = 0;
+    for (let j = deg; j >= 0; j--) v = gmul(v, EXP[xi]) ^ sig[j];
     if (!v) pos.push(i);
   }
-  if (pos.length !== L) return -1;
-  // 誤りの大きさ(フォーニー)
-  const O = new Uint8Array(NSYM);
-  for (let i = 0; i < NSYM; i++) { let v = 0; for (let j = 0; j <= i && j < C.length; j++) v ^= gmul(C[j], S[i - j]); O[i] = v; }
+  if (pos.length !== deg) return -1;
+  // 大きさ(フォーニー)
+  const O = polyMulLow(Array.from(S), sig).slice(0, NSYM);
   for (const i of pos) {
     const p = n - 1 - i, X = EXP[p], Xi = EXP[(255 - p) % 255];
-    let om = 0; for (let j = NSYM - 1; j >= 0; j--) om = gmul(om, Xi) ^ O[j];
-    let dl = 0; for (let j = C.length - 1; j >= 1; j--) if (j & 1) { let t = C[j]; for (let q = 0; q < j - 1; q++) t = gmul(t, Xi); dl ^= t; }
+    let om = 0; for (let j = O.length - 1; j >= 0; j--) om = gmul(om, Xi) ^ O[j];
+    let dl = 0; for (let j = 1; j <= deg; j += 2) { let t = sig[j]; for (let q = 0; q < j - 1; q++) t = gmul(t, Xi); dl ^= t; }
     if (!dl) return -1;
     c[i] ^= gmul(X, gdiv(om, dl));
   }
-  return rsSyn(c) ? -1 : L;
+  return rsSyn(c) ? -1 : pos.length;
 }
 // ---------- 乱数(送る側と受ける側で同じ並びを作る) ----------
 function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
@@ -87,47 +98,65 @@ function repairSet(K, seq, session) {
   return [...set];
 }
 // ---------- 画面の配置 ----------
-const PRESETS = [{id: 'L', cols: 81, rows: 40}, {id: 'M', cols: 118, rows: 54}, {id: 'S', cols: 146, rows: 72}, {id: 'X', cols: 206, rows: 94}];
+// cw = 誤り訂正ブロックの数(2個で1つの帯=1パケット)。logo = 真ん中のロゴの大きさ(マス)
+const PRESETS = [
+  {id: 'L', name: '粗い', cols: 72, rows: 32, cw: 2, logo: 8},
+  {id: 'M', name: 'ふつう', cols: 122, rows: 54, cw: 6, logo: 14},
+  {id: 'S', name: '細かい', cols: 151, rows: 72, cw: 10, logo: 18},
+  {id: 'X', name: '最細', cols: 206, rows: 94, cw: 18, logo: 24}];
+const HOLDS = [{ms: 200, name: 'ゆっくり'}, {ms: 133, name: 'ふつう'}, {ms: 100, name: 'はやい'}, {ms: 80, name: '最速'}];
 const RING = 2, GAP = 2, MARG = 3, BRD = RING + GAP;
 const PAL = [[0, 0, 0], [255, 0, 0], [0, 255, 255], [255, 255, 255]];
 const PLUM = PAL.map(([r, g, b]) => 0.299 * r + 0.587 * g + 0.114 * b);
+const MAGIC = 0xB8, PKT = 2 * KD, HDR = 14, SB = PKT - HDR - 4; // 1パケット 430バイト(中身 412)
+// ロゴ(黒い角丸の四角に水色の音符):0..1 の座標で、各マスの色を決める
+function logoColor(u, v) {
+  const r = 0.2, x = Math.min(u, 1 - u), y = Math.min(v, 1 - v);
+  if (x < r && y < r && Math.hypot(r - x, r - y) > r) return 3;
+  // 連桁(はた)でつながった2つの八分音符
+  const head = (cx, cy) => { const dx = u - cx, dy = v - cy, a = -0.45, X = dx * Math.cos(a) - dy * Math.sin(a), Y = dx * Math.sin(a) + dy * Math.cos(a); return (X / 0.165) ** 2 + (Y / 0.115) ** 2 <= 1; };
+  const top = t => 0.19 - (t - 0.4) * 0.12;
+  const s1 = u >= 0.4 && u <= 0.49 && v >= top(u) && v <= 0.72;
+  const s2 = u >= 0.72 && u <= 0.81 && v >= top(u) && v <= 0.65;
+  const beam = u >= 0.4 && u <= 0.81 && v >= top(u) && v <= top(u) + 0.14;
+  return head(0.33, 0.73) || head(0.65, 0.66) || s1 || s2 || beam ? 2 : 0;
+}
 function geom(p) {
   if (p._g) return p._g;
-  const dataCells = p.cols * (p.rows - 2), nCW = Math.floor(dataCells / 4 / CW), FB = nCW * CW, P = nCW * KD, S = P - 16;
+  const lx = Math.floor((p.cols - p.logo) / 2), ly = 1 + Math.floor((p.rows - 2 - p.logo) / 2);
+  const isLogo = (r, c) => r >= ly && r < ly + p.logo && c >= lx && c < lx + p.logo;
+  const pos = [];
+  for (let r = 1; r < p.rows - 1; r++) for (let c = 0; c < p.cols; c++) if (!isLogo(r, c)) pos.push(r * p.cols + c);
+  const dataCells = pos.length, NB = p.cw / 2, bandCells = 2 * CW * 4;
+  if (NB * bandCells > dataCells) throw new Error('layout ' + p.id);
   const r1 = rng(0x51A7 + p.cols), r2 = rng(0xB07 + p.cols * 7), r3 = rng(0xC0FFEE + p.cols);
   const top = Uint8Array.from({length: p.cols}, () => r1() * 4 | 0), bot = Uint8Array.from({length: p.cols}, () => r2() * 4 | 0);
-  for (let i = 0; i < 4; i++) { top[i * 3 + 1] = i; bot[p.cols - 2 - i * 3] = i; } // 4色が必ず入るように
+  for (let i = 0; i < 4; i++) { top[i * 3 + 1] = i; bot[p.cols - 2 - i * 3] = i; }
   const mask = Uint8Array.from({length: dataCells}, () => r3() * 4 | 0);
-  return (p._g = {dataCells, nCW, FB, P, S, top, bot, mask, W: p.cols + 2 * (BRD + MARG), H: p.rows + 2 * (BRD + MARG)});
+  const logo = [];
+  for (let y = 0; y < p.logo; y++) for (let x = 0; x < p.logo; x++) logo.push([(ly + y) * p.cols + lx + x, logoColor((x + 0.5) / p.logo, (y + 0.5) / p.logo)]);
+  return (p._g = {pos, dataCells, NB, bandCells, top, bot, mask, logo, W: p.cols + 2 * (BRD + MARG), H: p.rows + 2 * (BRD + MARG), perFrame: NB * SB});
 }
-// 1画面分のデータ(P バイト)→ マスの色番号
-function cellsFor(p, payload) {
-  const g = geom(p), fb = new Uint8Array(g.FB);
-  for (let j = 0; j < g.nCW; j++) {
-    const d = payload.subarray(j * KD, (j + 1) * KD), par = rsParity(d);
-    for (let i = 0; i < KD; i++) fb[i * g.nCW + j] = d[i];
-    for (let i = 0; i < NSYM; i++) fb[(KD + i) * g.nCW + j] = par[i];
-  }
+// パケット(430バイト)の並び → 画面のマス(行×列の色番号)
+function frameCells(p, packets) {
+  const g = geom(p), grid = new Uint8Array(p.cols * p.rows);
+  for (let c = 0; c < p.cols; c++) { grid[c] = g.top[c]; grid[(p.rows - 1) * p.cols + c] = g.bot[c]; }
+  for (const [i, v] of g.logo) grid[i] = v;
   const cells = new Uint8Array(g.dataCells);
-  for (let b = 0; b < g.FB; b++) { const v = fb[b]; cells[4 * b] = v >> 6; cells[4 * b + 1] = (v >> 4) & 3; cells[4 * b + 2] = (v >> 2) & 3; cells[4 * b + 3] = v & 3; }
-  for (let k = 0; k < g.dataCells; k++) cells[k] ^= g.mask[k];
-  return cells;
-}
-// マスの色番号 → 1画面分のデータ。直せなければ null
-function payloadFrom(p, cells) {
-  const g = geom(p), fb = new Uint8Array(g.FB);
-  for (let b = 0; b < g.FB; b++) {
-    const k = 4 * b;
-    fb[b] = ((cells[k] ^ g.mask[k]) << 6) | ((cells[k + 1] ^ g.mask[k + 1]) << 4) | ((cells[k + 2] ^ g.mask[k + 2]) << 2) | (cells[k + 3] ^ g.mask[k + 3]);
+  const r4 = rng(packets.length ? packets[0][6] * 7 + packets[0][7] : 1);
+  for (let k = g.NB * g.bandCells; k < g.dataCells; k++) cells[k] = r4() * 4 | 0;
+  for (let b = 0; b < g.NB; b++) {
+    const pk = packets[b], base = b * g.bandCells;
+    for (let j = 0; j < 2; j++) {
+      const d = pk.subarray(j * KD, (j + 1) * KD), par = rsParity(d);
+      for (let i = 0; i < CW; i++) {
+        const v = i < KD ? d[i] : par[i - KD], k = base + 4 * (2 * i + j);
+        cells[k] = v >> 6; cells[k + 1] = (v >> 4) & 3; cells[k + 2] = (v >> 2) & 3; cells[k + 3] = v & 3;
+      }
+    }
   }
-  const out = new Uint8Array(g.P), cw = new Uint8Array(CW); let fixed = 0;
-  for (let j = 0; j < g.nCW; j++) {
-    for (let i = 0; i < CW; i++) cw[i] = fb[i * g.nCW + j];
-    const r = rsFix(cw); if (r < 0) return null; fixed += r;
-    out.set(cw.subarray(0, KD), j * KD);
-  }
-  out.fixed = fixed;
-  return out;
+  for (let k = 0; k < g.dataCells; k++) grid[g.pos[k]] = cells[k] ^ g.mask[k];
+  return grid;
 }
 // ---------- 束ねる(複数の曲を1つのデータにする) ----------
 async function makeBundle(files) {
@@ -147,40 +176,43 @@ function readManifest(u8) {
 }
 // ---------- 送る側:画面を1枚ずつ作る ----------
 class Encoder {
-  constructor(bundle, preset) {
-    this.p = preset; this.g = geom(preset); this.b = bundle; this.S = this.g.S;
-    this.K = Math.max(1, Math.ceil(bundle.length / this.S));
-    this.session = (Math.random() * 65535 | 0) + 1; this.seq = 0;
+  // 同じ曲なら同じ番号になる(設定を変えて表示し直しても、受け取り側は続きから受け取れる)
+  constructor(bundle, preset, hold = 133, startId = 0) {
+    this.p = preset; this.g = geom(preset); this.b = bundle; this.hold = hold;
+    this.pi = PRESETS.indexOf(preset);
+    this.K = Math.max(1, Math.ceil(bundle.length / SB));
+    this.session = ((crc32(bundle) ^ (bundle.length * 2654435761)) & 0xFFFF) || 1;
+    this.seq = Math.ceil(startId / this.g.NB);
   }
-  symbol(seq) {
-    const S = this.S, out = new Uint8Array(S);
-    const src = i => this.b.subarray(i * S, Math.min(this.b.length, (i + 1) * S));
-    if (seq < this.K) out.set(src(seq));
-    else for (const i of repairSet(this.K, seq, this.session)) { const s = src(i); for (let k = 0; k < s.length; k++) out[k] ^= s[k]; }
+  get nextId() { return this.seq * this.g.NB; }
+  symbol(id) {
+    const out = new Uint8Array(SB), src = i => this.b.subarray(i * SB, Math.min(this.b.length, (i + 1) * SB));
+    if (id < this.K) out.set(src(id));
+    else for (const i of repairSet(this.K, id, this.session)) { const s = src(i); for (let k = 0; k < s.length; k++) out[k] ^= s[k]; }
     return out;
   }
-  frame(seq) {
-    const g = this.g, pl = new Uint8Array(g.P), dv = new DataView(pl.buffer);
-    pl[0] = 0xB7; pl[1] = OPT_VER; dv.setUint16(2, this.session, true); dv.setUint32(4, seq, true); dv.setUint32(8, this.b.length, true);
-    pl.set(this.symbol(seq), 12); dv.setUint32(g.P - 4, crc32(pl, 0, g.P - 4), true);
-    return cellsFor(this.p, pl);
+  packet(id) {
+    const pk = new Uint8Array(PKT), dv = new DataView(pk.buffer);
+    pk[0] = MAGIC; pk[1] = OPT_VER; pk[2] = this.pi; pk[3] = Math.min(255, Math.round(this.hold / 4));
+    dv.setUint16(4, this.session, true); dv.setUint32(6, id, true); dv.setUint32(10, this.b.length, true);
+    pk.set(this.symbol(id), HDR); dv.setUint32(PKT - 4, crc32(pk, 0, PKT - 4), true);
+    return pk;
   }
-  next() { return this.frame(this.seq++); }
+  next() { const f = this.seq++, out = []; for (let b = 0; b < this.g.NB; b++) out.push(this.packet(f * this.g.NB + b)); return frameCells(this.p, out); }
 }
-// 画面の絵(1マス=1画素)。あとで拡大して表示する
-function paint(p, cells, img) {
+// 画面の絵(1マス=1画素)
+function paint(p, grid, img) {
   const g = geom(p), W = g.W, d = img.data;
   const put = (x, y, v) => { const o = (y * W + x) * 4, c = PAL[v]; d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 255; };
   for (let i = 0; i < d.length; i += 4) { d[i] = d[i + 1] = d[i + 2] = d[i + 3] = 255; }
   const x0 = MARG, y0 = MARG, x1 = MARG + p.cols + 2 * BRD, y1 = MARG + p.rows + 2 * BRD;
   for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) if (x < x0 + RING || x >= x1 - RING || y < y0 + RING || y >= y1 - RING) put(x, y, 0);
   const ox = MARG + BRD, oy = MARG + BRD;
-  for (let c = 0; c < p.cols; c++) { put(ox + c, oy, g.top[c]); put(ox + c, oy + p.rows - 1, g.bot[c]); }
-  let k = 0; for (let r = 1; r < p.rows - 1; r++) for (let c = 0; c < p.cols; c++) put(ox + c, oy + r, cells[k++]);
+  for (let r = 0; r < p.rows; r++) for (let c = 0; c < p.cols; c++) put(ox + c, oy + r, grid[r * p.cols + c]);
 }
 // ---------- 受ける側:ファウンテン符号を元に戻す ----------
 class Collector {
-  constructor(session, len, S) {
+  constructor(session, len, S = SB) {
     this.session = session; this.len = len; this.S = S; this.K = Math.max(1, Math.ceil(len / S));
     this.known = new Array(this.K).fill(null); this.count = 0; this.seen = new Set(); this.wait = new Map(); this.frames = 0; this.ec = 0;
   }
@@ -267,20 +299,19 @@ function homography(src, dst) {
   return bb.map((v, i) => v / A[i][i]);
 }
 class Reader {
-  constructor() { this.last = null; this.buf = {}; }
+  constructor() { this.seen = new Set(); }
   alloc(w, h) {
     if (this.w === w && this.h === h) return;
     this.w = w; this.h = h; const hw = w >> 1, hh = h >> 1; this.hw = hw; this.hh = hh;
     this.gray = new Uint8Array(hw * hh); this.integ = new Uint32Array((hw + 1) * (hh + 1));
     this.lab = new Int32Array(hw * hh); this.stack = new Int32Array(hw * hh);
   }
-  // 1枚の画像を読む。{quad, payload} または {quad} または null
-  read(img) {
-    const {width: w, height: h, data: d} = img; this.alloc(w, h);
-    if (this.last) { const r = this.tryQuad(d, this.last.quad, this.last); if (r) return r; }
+  // 1枚の画像を読む。hint = 前回見つけた位置({quad, p})
+  read(img, hint) {
+    const {width: w, height: h, data: d} = img; this.alloc(w, h); this.mean = null;
+    if (hint) { const r = this.tryQuad(d, hint.quad, hint.p); if (r && r.ok) return r; }
     const quads = this.find(d); let best = null;
-    for (const q of quads) { const r = this.tryQuad(d, q, null); if (r && r.payload) return r; if (r && !best) best = r; }
-    if (!best) this.last = null;
+    for (const q of quads) { const r = this.tryQuad(d, q, null); if (r && r.ok) return r; if (r && (!best || r.corr > best.corr)) best = r; }
     return best;
   }
   find(d) {
@@ -343,7 +374,6 @@ class Reader {
       out[0] = r / 5; out[1] = g / 5; out[2] = b / 5; return true;
     };
   }
-  // 案内のマスが一番よく合うように、4つの角を少しずつ動かす
   pilotScore(d, p, Qo) {
     const g = geom(p), Gc = [[-BRD, -BRD], [p.cols + BRD, -BRD], [p.cols + BRD, p.rows + BRD], [-BRD, p.rows + BRD]];
     const H = homography(Gc, Qo); if (!H) return null;
@@ -374,13 +404,12 @@ class Reader {
     }
     return {Q, best};
   }
-  tryQuad(d, quad, hint) {
+  tryQuad(d, quad, hp) {
     const L = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
-    const Q = L(quad[0], quad[1]) >= L(quad[0], quad[3]) ? quad : [quad[1], quad[2], quad[3], quad[0]];
+    const Q = hp ? quad : L(quad[0], quad[1]) >= L(quad[0], quad[3]) ? quad : [quad[1], quad[2], quad[3], quad[0]];
     const syms = [[0, 1, 2, 3], [2, 3, 0, 1], [1, 0, 3, 2], [3, 2, 1, 0]];
-    const tries = hint ? [[hint.p, 0]] : [];
-    if (!hint) for (const p of [PRESETS[1], PRESETS[2], PRESETS[3], PRESETS[0]]) for (let o = 0; o < 4; o++) tries.push([p, o]);
-    const px = [0, 0, 0];
+    const tries = hp ? [[hp, 0]] : [];
+    if (!hp) for (const p of [PRESETS[1], PRESETS[2], PRESETS[3], PRESETS[0]]) for (let o = 0; o < 4; o++) tries.push([p, o]);
     let best = null;
     for (const [p, o] of tries) {
       const Qo = syms[o].map(i => Q[i]), r = this.pilotScore(d, p, Qo);
@@ -388,164 +417,343 @@ class Reader {
     }
     if (!best || best.corr < 0.5) return null;
     { const a = this.align(d, best.p, best.Qo, best); best = {...a.best, p: best.p, Qo: a.Q}; }
-    if (best.corr < 0.7) return {quad: best.Qo, corr: best.corr};
     const {p, H, meas, exp} = best, g = geom(p), Qo = best.Qo;
+    const cellPx = Math.hypot(Qo[1][0] - Qo[0][0], Qo[1][1] - Qo[0][1]) / (p.cols + 2 * BRD);
+    const res = {quad: Qo, p, corr: best.corr, cellPx, packets: [], bands: g.NB, okBands: 0, dupBands: 0, conf: 0, ok: false};
+    if (best.corr < 0.7) return res;
     // 案内のマスで色の基準を作る(画面の色合いやカメラの色のくせに合わせる)
     const cen = [0, 1, 2, 3].map(() => [0, 0, 0, 0]);
     meas.forEach((m, i) => { const c = cen[exp[i]]; c[0] += m[0]; c[1] += m[1]; c[2] += m[2]; c[3]++; });
-    if (cen.some(c => !c[3])) return {quad: Qo, corr: best.corr};
+    if (cen.some(c => !c[3])) return res;
     cen.forEach(c => { c[0] /= c[3]; c[1] /= c[3]; c[2] /= c[3]; });
-    const smp = this.sampler(d, H), cells = new Uint8Array(g.dataCells); let k = 0;
-    for (let r = 1; r < p.rows - 1; r++) for (let c = 0; c < p.cols; c++) {
-      if (!smp(c + 0.5, r + 0.5, px)) return {quad: Qo, corr: best.corr};
-      let bi = 0, bd = 1e18;
-      for (let q = 0; q < 4; q++) { const e = cen[q], dd = (px[0] - e[0]) ** 2 + (px[1] - e[1]) ** 2 + (px[2] - e[2]) ** 2; if (dd < bd) { bd = dd; bi = q; } }
-      cells[k++] = bi;
+    const smp = this.sampler(d, H), px = [0, 0, 0];
+    // マスの読み取り(色番号と自信の度合い)
+    const cellOf = (k, out) => {
+      const pos = g.pos[k], r = (pos / p.cols) | 0, c = pos - r * p.cols;
+      if (!smp(c + 0.5, r + 0.5, px)) return false;
+      let b1 = 0, d1 = 1e18, d2 = 1e18;
+      for (let q = 0; q < 4; q++) { const e = cen[q], dd = (px[0] - e[0]) ** 2 + (px[1] - e[1]) ** 2 + (px[2] - e[2]) ** 2; if (dd < d1) { d2 = d1; d1 = dd; b1 = q; } else if (dd < d2) d2 = dd; }
+      out.v = b1 ^ g.mask[k]; out.c = 1 - Math.sqrt(d1 / (d2 || 1)); return true;
+    };
+    const o = {v: 0, c: 0}, bytes = new Uint8Array(2 * CW), conf = new Float32Array(2 * CW);
+    let confSum = 0, confN = 0;
+    for (let b = 0; b < g.NB; b++) {
+      const base = b * g.bandCells;
+      // まず頭の部分だけ読んで、もう受け取った帯なら重い計算を飛ばす
+      let hv = [];
+      for (let i = 0; i < HDR; i++) { let v = 0; for (let q = 0; q < 4; q++) { if (!cellOf(base + 4 * (2 * i) + q, o)) { hv = null; break; } v = (v << 2) | o.v; } if (!hv) break; hv.push(v); }
+      if (hv && hv[0] === MAGIC) {
+        const sess = hv[4] | hv[5] << 8, id = (hv[6] | hv[7] << 8 | hv[8] << 16 | hv[9] << 24) >>> 0;
+        if (this.seen.has(sess + ':' + id)) { res.dupBands++; res.okBands++; continue; }
+      }
+      let okb = true;
+      for (let k = 0; k < 2 * CW; k++) {
+        let v = 0, cmin = 1;
+        for (let q = 0; q < 4; q++) { if (!cellOf(base + 4 * k + q, o)) { okb = false; break; } v = (v << 2) | o.v; if (o.c < cmin) cmin = o.c; }
+        if (!okb) break;
+        bytes[k] = v; conf[k] = cmin; confSum += cmin; confN++;
+      }
+      if (!okb) continue;
+      const pk = new Uint8Array(PKT), cw = new Uint8Array(CW);
+      for (let j = 0; j < 2 && okb; j++) {
+        const cf = new Float32Array(CW);
+        for (let i = 0; i < CW; i++) { cw[i] = bytes[2 * i + j]; cf[i] = conf[2 * i + j]; }
+        const orig = cw.slice();
+        let r = rsFix(cw, null);
+        if (r < 0) {
+          // 自信のないバイトを「分からない」として直す(消失訂正)
+          const order = [...Array(CW).keys()].sort((a, b) => cf[a] - cf[b]);
+          for (const n of [12, 24, 36]) { cw.set(orig); r = rsFix(cw, order.slice(0, n)); if (r >= 0) break; }
+        }
+        if (r < 0) okb = false; else pk.set(cw.subarray(0, KD), j * KD);
+      }
+      if (!okb) continue;
+      const dv = new DataView(pk.buffer);
+      if (pk[0] !== MAGIC || pk[1] !== OPT_VER || dv.getUint32(PKT - 4, true) !== crc32(pk, 0, PKT - 4)) continue;
+      const sess = dv.getUint16(4, true), id = dv.getUint32(6, true);
+      this.seen.add(sess + ':' + id); if (this.seen.size > 200000) this.seen.clear();
+      res.okBands++;
+      res.packets.push({session: sess, id, len: dv.getUint32(10, true), preset: pk[2], hold: pk[3] * 4, sym: pk.slice(HDR, HDR + SB)});
     }
-    this.last = {quad: Qo, p};
-    const pl = payloadFrom(p, cells);
-    const res = {quad: Qo, corr: best.corr, preset: p.id};
-    if (!pl || pl[0] !== 0xB7 || pl[1] !== OPT_VER) return res;
-    const dv = new DataView(pl.buffer);
-    if (dv.getUint32(g.P - 4, true) !== crc32(pl, 0, g.P - 4)) return res;
-    res.payload = {session: dv.getUint16(2, true), seq: dv.getUint32(4, true), len: dv.getUint32(8, true), sym: pl.slice(12, 12 + g.S), S: g.S, fixed: pl.fixed};
+    res.conf = confN ? confSum / confN : 0;
+    res.ok = res.okBands > 0;
     return res;
   }
 }
-// ---------- 受け取り画面(Otobaco 本体で使う) ----------
+// ---------- 読み取りの段取り:見つけた後はコードの周りだけを、ちょうどよい大きさで解析する ----------
+class Proc {
+  constructor() { this.reader = new Reader(); this.last = null; this.miss = 0; this.cv = null; this.ctx = null; }
+  canvas(w, h) {
+    if (!this.cv) { this.cv = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(w, h) : document.createElement('canvas'); this.ctx = this.cv.getContext('2d', {willReadFrequently: true}); }
+    if (this.cv.width !== w || this.cv.height !== h) { this.cv.width = w; this.cv.height = h; }
+    return this.ctx;
+  }
+  // src = ImageBitmap か video。W,H = 元の大きさ
+  run(src, W, H) {
+    const t0 = performance.now(), L = this.last;
+    let sx = 0, sy = 0, sw = W, sh = H, sc = Math.min(1, 1280 / W), hint = null;
+    if (L) {
+      const xs = L.quad.map(q => q[0]), ys = L.quad.map(q => q[1]), m = (Math.max(...xs) - Math.min(...xs)) * 0.12;
+      sx = Math.max(0, Math.floor(Math.min(...xs) - m)); sy = Math.max(0, Math.floor(Math.min(...ys) - m));
+      sw = Math.min(W, Math.ceil(Math.max(...xs) + m)) - sx; sh = Math.min(H, Math.ceil(Math.max(...ys) + m)) - sy;
+      // マスが大きく写っているときは縮めて計算を軽くする(1マス4.5画素ほどあれば十分読める)
+      sc = Math.min(1, Math.max(0.4, Math.round(4.6 / L.cellPx * 20) / 20));
+    }
+    const cw = Math.max(16, Math.round(sw * sc)), ch = Math.max(16, Math.round(sh * sc)), ctx = this.canvas(cw, ch);
+    ctx.drawImage(src, sx, sy, sw, sh, 0, 0, cw, ch);
+    const img = ctx.getImageData(0, 0, cw, ch), fx = cw / sw, fy = ch / sh;
+    if (L) hint = {quad: L.quad.map(([x, y]) => [(x - sx) * fx, (y - sy) * fy]), p: L.p};
+    const r = this.reader.read(img, hint);
+    const out = {ms: 0, found: false, ok: false, packets: [], okBands: 0, dupBands: 0, bands: 0, conf: 0, cellPx: 0, corr: 0, scale: sc, roi: !!L};
+    if (r && r.corr >= 0.7) {
+      const quad = r.quad.map(([x, y]) => [x / fx + sx, y / fy + sy]), cellPx = r.cellPx / fx;
+      Object.assign(out, {found: true, ok: r.ok, quad, packets: r.packets, okBands: r.okBands, dupBands: r.dupBands, bands: r.bands, conf: r.conf, cellPx, corr: r.corr, preset: PRESETS.indexOf(r.p)});
+      this.last = {quad, p: r.p, cellPx}; this.miss = 0;
+    } else if (++this.miss > 2) this.last = null;
+    out.ms = performance.now() - t0;
+    return out;
+  }
+}
+// ワーカー(裏の計算役)として読み込まれたとき
+if (typeof window === 'undefined' && typeof importScripts === 'function') {
+  const proc = new Proc();
+  self.onmessage = e => {
+    const {bmp} = e.data;
+    let out;
+    try { out = proc.run(bmp, bmp.width, bmp.height); } catch (err) { out = {error: String(err && err.message || err)}; }
+    try { bmp.close(); } catch {}
+    self.postMessage(out, (out.packets || []).map(p => p.sym.buffer));
+  };
+}
+if (typeof window !== 'undefined') {
+// ---------- 受け取り画面(Otobaco 本体で使う。色や形は Otobaco のデザインに合わせる) ----------
 const CSS = `
-.obo-back{position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:12px}
-.obo-card{width:min(1040px,100%);max-height:calc(100vh - 24px);overflow:auto;background:#fff;color:#141a26;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.4);font-family:"Segoe UI","Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
-.obo-h{display:flex;align-items:center;gap:10px;padding:12px 16px;background:#1f3a8a;color:#fff;border-radius:14px 14px 0 0;position:sticky;top:0;z-index:2}
-.obo-h b{flex:1;font-size:18px}.obo-h small{opacity:.8;font-weight:400;margin-left:8px}
-.obo-back .obo-x:hover{background:rgba(255,255,255,.3)}
-.obo-back .obo-x{width:40px;padding:0;height:40px;border-radius:8px;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:20px;cursor:pointer}
+.obo-back{position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:12px}
+.obo-card{width:min(1060px,100%);max-height:calc(100vh - 24px);overflow:auto;background:light-dark(#ffffff,#1f2127);color:var(--ink,#141a26);border:1px solid var(--line2,#d0d5dd);border-radius:12px;box-shadow:0 18px 50px rgba(0,0,0,.32)}
+.obo-h{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line,#e3e6eb);position:sticky;top:0;background:inherit;z-index:2}
+.obo-h h3{margin:0;font-size:calc(18px*var(--fz,1));flex:1;min-width:0}
+.obo-chip{display:inline-flex;align-items:center;gap:6px;max-width:45%;padding:3px 12px;border-radius:99px;background:color-mix(in srgb,var(--acc,#1f6feb) 14%,transparent);color:var(--ink,#141a26);font-size:calc(13px*var(--fz,1));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.obo-chip b{color:var(--acc,#1f6feb)}
 .obo-b{padding:14px 16px 18px}
-.obo-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr);gap:16px;align-items:start}
-@media (max-width:720px){.obo-grid{grid-template-columns:1fr}}
-.obo-qr{text-align:center}.obo-qr canvas{width:100%;max-width:300px;height:auto;image-rendering:pixelated;border:1px solid #dde2ea;border-radius:10px}
-.obo-ol{margin:8px 0;padding-left:1.4em;line-height:1.7;font-size:15px}.obo-ol li{margin:2px 0}
-.obo-cam{position:relative;background:#111;border-radius:12px;overflow:hidden;aspect-ratio:16/9}
+.obo-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:18px;align-items:start}
+@media (max-width:760px){.obo-grid{grid-template-columns:1fr}}
+.obo-qr{text-align:center}.obo-qr canvas{width:100%;max-width:280px;height:auto;image-rendering:pixelated;border:1px solid var(--line,#e3e6eb);border-radius:10px;background:#fff}
+.obo-ol{margin:8px 0;padding-left:1.4em;line-height:1.7;font-size:calc(15px*var(--fz,1))}
+.obo-cam{position:relative;background:#111;border-radius:10px;overflow:hidden;aspect-ratio:16/9}
 .obo-cam video,.obo-cam canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform:scaleX(-1)}
-.obo-st{margin:8px 0 0;font-size:15px;font-weight:600;min-height:1.5em}
-.obo-big{font-size:clamp(28px,4vw,44px);font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
-.obo-bar{height:14px;border-radius:7px;background:#e6eaf0;overflow:hidden;margin:8px 0}.obo-bar>i{display:block;height:100%;width:0;background:#1f6feb;transition:width .3s}
-.obo-kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px;margin:6px 0}.obo-kv span{color:#5b6474}.obo-kv b{font-variant-numeric:tabular-nums}
-.obo-files{margin:8px 0;padding-left:1.2em;font-size:14px;line-height:1.6}
-.obo-tip{font-size:13px;color:#5b6474;line-height:1.6;margin:8px 0 0}
-.obo-back .obo-btn:hover{filter:brightness(1.08);background:#1f6feb}
-.obo-back .obo-btn.sub:hover{background:#e2e7ef}
-.obo-back .obo-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:10px;border:0;background:#1f6feb;color:#fff;font-size:16px;font-weight:700;cursor:pointer;margin:10px 8px 0 0}
-.obo-back .obo-btn.sub{background:#eef1f6;color:#141a26}
-.obo-err{color:#c42b1c;font-weight:700}
-@media (prefers-color-scheme:dark){.obo-card{background:#181c24;color:#eef1f6}.obo-bar{background:#2a303b}.obo-kv span,.obo-tip{color:#9aa3b2}.obo-btn.sub{background:#2a303b;color:#eef1f6}.obo-qr canvas{border-color:#2a303b}}
+.obo-st{margin:8px 0 0;font-size:calc(14px*var(--fz,1));font-weight:600;min-height:1.5em;color:var(--sub,#5b6474)}
+.obo-gauge{display:block;width:100%;max-width:320px;margin:0 auto -6px}
+.obo-gnum{font:800 36px/1 system-ui,sans-serif;fill:var(--ink,#141a26);font-variant-numeric:tabular-nums}
+.obo-gunit{font:600 13px system-ui,sans-serif;fill:var(--sub,#5b6474)}
+.obo-glab{font:700 14px system-ui,sans-serif}
+.obo-gtick{font:600 11px system-ui,sans-serif;fill:var(--sub,#5b6474)}
+.obo-prog{display:flex;align-items:baseline;gap:10px;margin:6px 0 4px}
+.obo-prog b{font-size:calc(26px*var(--fz,1));font-variant-numeric:tabular-nums}
+.obo-prog span{color:var(--sub,#5b6474);font-size:calc(14px*var(--fz,1))}
+.obo-bar{height:10px;border-radius:5px;background:var(--line,#e3e6eb);overflow:hidden}.obo-bar>i{display:block;height:100%;width:0;background:var(--acc,#1f6feb);transition:width .3s}
+.obo-adv{display:flex;gap:10px;align-items:flex-start;margin:12px 0 6px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--c) 12%,transparent);border-left:4px solid var(--c);font-size:calc(14px*var(--fz,1));line-height:1.55}
+.obo-adv b{display:block;font-size:calc(15px*var(--fz,1))}
+.obo-adv .ic{flex:none;width:22px;height:22px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px;margin-top:1px}
+.obo-kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}
+.obo-kv div{padding:6px 10px;border-radius:8px;background:color-mix(in srgb,var(--ink,#141a26) 5%,transparent)}
+.obo-kv span{display:block;color:var(--sub,#5b6474);font-size:calc(12px*var(--fz,1))}
+.obo-kv b{font-variant-numeric:tabular-nums;font-size:calc(15px*var(--fz,1))}
+.obo-files{margin:6px 0;padding-left:1.2em;font-size:calc(14px*var(--fz,1));line-height:1.6}
+.obo-tip{font-size:calc(13px*var(--fz,1));color:var(--sub,#5b6474);line-height:1.6;margin:8px 0 0}
+.obo-err{color:light-dark(#c42b1c,#ff9aa2);font-weight:700}
+.obo-done{font-size:calc(26px*var(--fz,1));font-weight:800;margin:4px 0 8px}
 `;
 function el(tag, attrs, ...kids) { const e = document.createElement(tag); if (attrs) for (const k in attrs) { if (k.startsWith('on')) e[k] = attrs[k]; else e.setAttribute(k, attrs[k]); } for (const k of kids) if (k != null) e.append(k.nodeType ? k : document.createTextNode(String(k))); return e; }
 const fmtB = b => b >= 1048576 ? (b / 1048576).toFixed(1) + 'MB' : Math.max(1, Math.round(b / 1024)) + 'KB';
 const fmtT = s => { s = Math.max(0, Math.round(s)); return s >= 60 ? `${Math.floor(s / 60)}分${String(s % 60).padStart(2, '0')}秒` : `${s}秒`; };
+// ---- 速度ゲージ(半円のメーター) ----
+const G_MAX = 50, G_ZONES = [[0, 8, '#e5534b', '遅い'], [8, 20, '#d4a72c', 'ふつう'], [20, G_MAX, null, '速い']];
+function gaugeSVG() {
+  const NS = 'http://www.w3.org/2000/svg', s = document.createElementNS(NS, 'svg');
+  s.setAttribute('viewBox', '0 0 260 180'); s.setAttribute('class', 'obo-gauge'); s.setAttribute('role', 'img');
+  const cx = 130, cy = 116, R = 92;
+  const pt = (v, r) => { const a = Math.PI * (1 - Math.min(G_MAX, Math.max(0, v)) / G_MAX); return [cx + r * Math.cos(a), cy - r * Math.sin(a)]; };
+  const arc = (a, b, r) => { const [x1, y1] = pt(a, r), [x2, y2] = pt(b, r); return `M${x1.toFixed(1)} ${y1.toFixed(1)} A${r} ${r} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`; };
+  let h = `<path d="${arc(0, G_MAX, R)}" fill="none" stroke="var(--line,#e3e6eb)" stroke-width="14" stroke-linecap="round"/>`;
+  for (const [a, b, c] of G_ZONES) h += `<path d="${arc(a + 0.4, b - 0.4, R + 13)}" fill="none" stroke="${c || 'var(--acc,#1f6feb)'}" stroke-width="4" stroke-linecap="round" opacity=".8"/>`;
+  h += `<path id="gv" d="${arc(0, 0.01, R)}" fill="none" stroke="var(--acc,#1f6feb)" stroke-width="14" stroke-linecap="round"/>`;
+  for (const v of [0, 10, 20, 30, 40, 50]) { const [x1, y1] = pt(v, R - 12), [x2, y2] = pt(v, R - 18), [x, y] = pt(v, R - 30); h += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="var(--sub,#5b6474)" stroke-width="2"/><text x="${x.toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="middle" class="obo-gtick">${v}</text>`; }
+  h += `<line id="gn" x1="${cx}" y1="${cy}" x2="${cx - R + 40}" y2="${cy}" stroke="var(--ink,#141a26)" stroke-width="3.5" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="7" fill="var(--ink,#141a26)"/>`;
+  h += `<text x="${cx}" y="${cy + 44}" text-anchor="middle"><tspan id="gnum" class="obo-gnum">0</tspan><tspan class="obo-gunit" dx="6">KB/秒</tspan></text>`;
+  h += `<text id="glab" x="${cx}" y="${cy + 64}" text-anchor="middle" class="obo-glab" fill="var(--sub,#5b6474)">—</text>`;
+  s.innerHTML = h;
+  s.set = v => {
+    const [x, y] = pt(v, R - 40), zone = G_ZONES.find(([a, b]) => v < b) || G_ZONES[2], col = zone[2] || 'var(--acc,#1f6feb)';
+    s.querySelector('#gn').setAttribute('x2', x.toFixed(1)); s.querySelector('#gn').setAttribute('y2', y.toFixed(1));
+    s.querySelector('#gv').setAttribute('d', arc(0, Math.max(0.01, Math.min(G_MAX, v)), R)); s.querySelector('#gv').setAttribute('stroke', col);
+    s.querySelector('#gnum').textContent = v >= 10 ? Math.round(v) : v.toFixed(1);
+    const lab = s.querySelector('#glab'); lab.textContent = zone[3]; lab.setAttribute('fill', col);
+    s.setAttribute('aria-label', `受け取りの速さ 毎秒${v.toFixed(1)}KB(${zone[3]})`);
+  };
+  return s;
+}
+// ---- 状態から、おすすめを考える ----
+function advise(m) {
+  const P = PRESETS, H = HOLDS, pi = m.preset, hi = H.findIndex(h => Math.abs(h.ms - m.hold) < 8);
+  const up = (k, txt) => ({c: 'var(--acc,#1f6feb)', i: '↑', t: '速くできます', d: txt});
+  const warn = txt => ({c: '#d4a72c', i: '!', t: '読み取りが不安定です', d: txt});
+  const ok = txt => ({c: '#2da44e', i: '✓', t: 'よい状態です', d: txt});
+  if (m.age > 2) return warn('コードが見えていません。スマホの画面全体がカメラに写るようにしてください。');
+  if (m.ratio >= 0.85) {
+    if (pi >= 0 && pi < P.length - 1) {
+      const nx = P[pi + 1], need = m.cellPx * geom(P[pi]).W / geom(nx).W;
+      if (need >= 3.9) return up(0, `余裕があります。スマホで「マス目の細かさ」を「${nx.name}」に上げると、約${(geom(nx).perFrame / geom(P[pi]).perFrame).toFixed(1)}倍速くなります。`);
+    }
+    if (hi >= 0 && hi < H.length - 1 && m.proc >= 1.7 * 1000 / H[hi + 1].ms) return up(0, `余裕があります。スマホで「切り替えの速さ」を「${H[hi + 1].name}」に上げると速くなります。`);
+    return ok('この端末ではいまの設定がいちばん速い状態です。このまま置いておいてください。');
+  }
+  if (m.proc < 1.3 * m.disp) return warn(`計算が追いついていません。${hi > 0 ? `スマホで「切り替えの速さ」を「${H[hi - 1].name}」に下げると、かえって速くなります。` : 'スマホの「マス目の細かさ」を下げてください。'}`);
+  if (m.cellPx < 3.9) return warn(`マスが小さく写っています。スマホを近づけるか、${pi > 0 ? `「マス目の細かさ」を「${P[pi - 1].name}」に下げてください。` : '画面の明るさを上げてください。'}`);
+  if (m.conf < 0.45) return warn('ぼやけているか、反射しているようです。少し離す・角度を変える・部屋を明るくする、を試してください。');
+  if (m.ratio >= 0.5) return ok('順調に読み取れています。');
+  return warn('読み落としが多めです。スマホが動かないように立てかけて固定してください。');
+}
 function openReceive(opt = {}) {
   if (!document.getElementById('obo-css')) document.head.append(el('style', {id: 'obo-css'}, CSS));
-  let stream = null, alive = true, col = null, reader = new Reader(), t0 = 0, hist = [], lastSeen = 0, man = null, finished = false, busy = false;
-  const cap = document.createElement('canvas'), cctx = cap.getContext('2d', {willReadFrequently: true});
+  let stream = null, alive = true, col = null, t0 = 0, man = null, finished = false, busy = false, worker = null, proc = null, lastOut = null, gauge = null;
+  const st = {cam: 0, procN: 0, bandsOk: 0, bands: 0, conf: 0, confN: 0, cellPx: 0, preset: -1, hold: 133, last: 0, ids: [], cnt: [], win: []};
   const video = el('video', {playsinline: '', muted: '', autoplay: ''}); video.muted = true;
   const ov = el('canvas'), octx = ov.getContext('2d');
-  const st = el('p', {class: 'obo-st'}, 'カメラを準備しています…');
-  const close = () => { alive = false; try { stream?.getTracks().forEach(t => t.stop()); } catch {} back.remove(); opt.onClose?.(); };
+  const stTxt = el('p', {class: 'obo-st', 'aria-live': 'polite'}, 'カメラを準備しています…');
+  const close = () => { alive = false; try { stream?.getTracks().forEach(t => t.stop()); } catch {} try { worker?.terminate(); } catch {} back.remove(); opt.onClose?.(); };
   const body = el('div', {class: 'obo-b'});
-  const back = el('div', {class: 'obo-back'}, el('div', {class: 'obo-card', role: 'dialog'},
-    el('div', {class: 'obo-h'}, el('b', null, '画面のコードで受け取る', el('small', null, '試験版・Wi-Fi不要')), el('button', {class: 'obo-x', 'aria-label': '閉じる', onclick: close}, '×')), body));
+  const back = el('div', {class: 'obo-back'}, el('div', {class: 'obo-card', role: 'dialog', 'aria-modal': 'true'},
+    el('div', {class: 'obo-h'}, el('h3', null, '画面のコードで受け取る'),
+      opt.destLabel ? el('span', {class: 'obo-chip', title: '受け取った曲の行先'}, '行先 ', el('b', null, opt.destLabel)) : null,
+      el('button', {class: 'ic ghost', 'aria-label': '閉じる', onclick: close}, '✕')), body));
   document.body.append(back);
   const cam = el('div', {class: 'obo-cam'}, video, ov);
-  // はじめの画面:QR+カメラ
   const qr = opt.url && opt.qr ? opt.qr(opt.url) : null;
-  const left = el('div', null,
-    qr ? el('div', {class: 'obo-qr'}, qr) : null,
-    el('ol', {class: 'obo-ol'},
-      el('li', null, 'スマホのカメラで左のQRを読み、出てきたリンクを開く'),
-      el('li', null, '開いたページで曲を選び、「コードを表示する」を押す'),
-      el('li', null, 'スマホを横向きにして、画面の明るさを最大にする'),
-      el('li', null, 'スマホの画面を、このChromebookのカメラに向けて固定する(20〜40cm)')));
-  const right = el('div', null, cam, st, el('p', {class: 'obo-tip'}, '読み取りが始まると、自動で受け取りの画面に変わります。スマホはコップや本に立てかけると安定します。'));
-  body.append(el('div', {class: 'obo-grid'}, left, right));
+  body.append(el('div', {class: 'obo-grid'},
+    el('div', null, qr ? el('div', {class: 'obo-qr'}, qr) : null,
+      el('ol', {class: 'obo-ol'},
+        el('li', null, 'スマホのカメラでQRを読み、出てきたリンクを開く'),
+        el('li', null, '開いたページで曲を選び、「コードを表示する」を押す'),
+        el('li', null, 'スマホを横向きにして、画面の明るさを最大にする'),
+        el('li', null, 'スマホの画面を、このカメラに向けて立てかける'))),
+    el('div', null, cam, stTxt, el('p', {class: 'obo-tip'}, '読み取りが始まると、速さのメーターと、もっと速くするためのおすすめが表示されます。'))));
   // 受け取り中の画面
-  const big = el('div', {class: 'obo-big'}, '0%'), bar = el('i'), kv = el('div', {class: 'obo-kv'}), files = el('ul', {class: 'obo-files'});
+  const pctB = el('b', null, '0%'), pctS = el('span'), bar = el('i'), adv = el('div'), kv = el('div', {class: 'obo-kv'}), files = el('ul', {class: 'obo-files'});
   function showReading() {
+    gauge = gaugeSVG();
     body.replaceChildren(el('div', {class: 'obo-grid'},
-      el('div', null, el('div', null, '受け取り中'), big, el('div', {class: 'obo-bar'}, bar), kv, files,
-        el('p', {class: 'obo-tip'}, '読めない画面があっても、あとの画面で自動的に埋め合わせます。スマホは動かさずにそのままにしてください。うまく進まないときは、スマホ側で「粗い」に変えるか、少し近づけてください。')),
-      el('div', null, cam, st)));
+      el('div', null, gauge, el('div', {class: 'obo-prog'}, pctB, pctS), el('div', {class: 'obo-bar'}, bar), adv, kv, files),
+      el('div', null, cam, stTxt, el('p', {class: 'obo-tip'}, '読めない画面があっても、あとの画面で自動的に埋め合わせます。スマホは動かさずにそのままにしてください。'))));
   }
+  const kvRow = (k, v) => el('div', null, el('span', null, k), el('b', null, v));
   function updStats() {
     if (!col) return;
-    const now = performance.now(), pct = Math.floor(col.count / col.K * 100);
-    hist.push([now, col.count]); while (hist.length > 2 && now - hist[0][0] > 6000) hist.shift();
-    const dt = (now - hist[0][0]) / 1000, rate = dt > 1 ? (col.count - hist[0][1]) / dt : 0;
-    big.textContent = pct + '%'; bar.style.width = pct + '%';
-    const left = rate > 0.05 ? (col.K - col.count) / rate : null;
+    const now = performance.now();
+    st.win.push({t: now, cnt: col.count, cam: st.cam, proc: st.procN, ok: st.bandsOk, maxId: st.maxId || 0});
+    while (st.win.length > 2 && now - st.win[0].t > 5000) st.win.shift();
+    const a = st.win[0], dt = Math.max(0.001, (now - a.t) / 1000), NB = st.preset >= 0 ? geom(PRESETS[st.preset]).NB : 1;
+    const rate = (col.count - a.cnt) * SB / 1024 / dt, disp = Math.max(0, ((st.maxId || 0) - a.maxId) / NB / dt);
+    const m = {preset: st.preset, hold: st.hold, cellPx: st.cellPx, conf: st.confN ? st.conf / st.confN : 0, cam: (st.cam - a.cam) / dt, proc: (st.procN - a.proc) / dt, disp, age: (now - st.last) / 1000,
+      ratio: disp > 0.5 ? Math.min(1, (st.bandsOk - a.ok) / dt / (disp * NB)) : 0};
+    st.conf = 0; st.confN = 0;
+    const pct = Math.floor(col.count / col.K * 100);
+    gauge?.set(dt > 1 ? rate : 0);
+    pctB.textContent = pct + '%'; bar.style.width = pct + '%';
+    const left = rate > 0.05 ? (col.K - col.count) * SB / 1024 / rate : null;
+    pctS.textContent = `${fmtB(Math.min(col.len, col.count * SB))} / ${fmtB(col.len)}` + (left != null && dt > 1.5 ? ` ・ 残り約${fmtT(left * 1.1)}` : '');
+    if (dt > 1.5) {
+      const a2 = advise(m);
+      adv.replaceChildren(el('div', {class: 'obo-adv', style: `--c:${a2.c}`}, el('span', {class: 'ic', 'aria-hidden': 'true'}, a2.i), el('div', null, el('b', null, a2.t), a2.d)));
+    }
+    const P = PRESETS[st.preset], H = HOLDS.find(h => Math.abs(h.ms - st.hold) < 8);
     kv.replaceChildren(
-      el('span', null, '受け取ったデータ'), el('b', null, `${fmtB(Math.min(col.len, col.count * col.S))} / ${fmtB(col.len)}`),
-      el('span', null, '速さ'), el('b', null, rate > 0 ? `${fmtB(rate * col.S)}/秒` : '—'),
-      el('span', null, '残り時間(目安)'), el('b', null, left != null ? '約' + fmtT(left * 1.15) : '—'),
-      el('span', null, '読めた画面'), el('b', null, `${col.frames}枚`));
-    if (!man) { const m = readManifest(col.prefix()); if (m) { man = m.man; files.replaceChildren(...man.files.map(f => el('li', null, `${f.n}(${fmtB(f.s)})`))); } }
+      kvRow('読めた割合', dt > 1.5 ? Math.round(m.ratio * 100) + '%' : '—'),
+      kvRow('スマホの設定', P ? `${P.name}・${H ? H.name : st.hold + 'ms'}` : '—'),
+      kvRow('カメラ', `${st.res || '—'}・${m.cam.toFixed(0)}枚/秒`),
+      kvRow('計算', `${m.proc.toFixed(1)}枚/秒${worker ? '' : '(簡易)'}`),
+      kvRow('マスの大きさ', st.cellPx ? st.cellPx.toFixed(1) + '画素' : '—'),
+      kvRow('写りのよさ', m.conf ? Math.round(m.conf * 100) + '%' : '—'));
+    if (!man) { const mm = readManifest(col.prefix()); if (mm) { man = mm.man; files.replaceChildren(...man.files.map(f => el('li', null, `${f.n}(${fmtB(f.s)})`))); } }
   }
   async function finish() {
-    finished = true; try { stream?.getTracks().forEach(t => t.stop()); } catch {}
-    const all = col.bundle(), m = readManifest(all);
-    const ok = [], bad = [];
+    finished = true; try { stream?.getTracks().forEach(t => t.stop()); } catch {} try { worker?.terminate(); } catch {}
+    const all = col.bundle(), m = readManifest(all), ok = [], bad = [];
     if (m) { let o = m.off; for (const f of m.man.files) { const b = all.slice(o, o + f.s); o += f.s; if (b.length === f.s && crc32(b) === f.c) ok.push(new File([b], f.n, {type: f.t || ''})); else bad.push(f.n); } }
+    const secs = (performance.now() - t0) / 1000;
     body.replaceChildren(el('div', null,
-      el('div', {class: 'obo-big'}, m ? `${ok.length}曲を受け取りました` : '受け取りに失敗しました'),
+      el('div', {class: 'obo-done'}, m ? `${ok.length}曲を受け取りました` : '受け取りに失敗しました'),
       bad.length ? el('p', {class: 'obo-err'}, `壊れていた曲:${bad.join('、')}`) : null,
       el('ul', {class: 'obo-files'}, ...ok.map(f => el('li', null, `${f.name}(${fmtB(f.size)})`))),
-      el('p', {class: 'obo-tip'}, `かかった時間:${fmtT((performance.now() - t0) / 1000)}。スマホの画面で「止める」を押してください。`),
-      el('button', {class: 'obo-btn', onclick: close}, '閉じる')));
+      el('p', {class: 'obo-tip'}, `かかった時間 ${fmtT(secs)}・平均 ${(col.len / 1024 / Math.max(1, secs)).toFixed(1)}KB/秒` + (opt.destLabel ? `・行先「${opt.destLabel}」` : '') + '。スマホの画面をタップして「止める」を押してください。'),
+      el('button', {class: 'pri', onclick: close}, '閉じる')));
     for (const f of ok) { try { await opt.onFile?.(f); } catch {} }
     opt.onDone?.({files: ok.length, bad});
   }
   function drawQuad(q, good) {
-    ov.width = cap.width; ov.height = cap.height; octx.clearRect(0, 0, ov.width, ov.height);
+    if (ov.width !== video.videoWidth) { ov.width = video.videoWidth; ov.height = video.videoHeight; }
+    octx.clearRect(0, 0, ov.width, ov.height);
     if (!q) return;
-    octx.lineWidth = Math.max(3, cap.width / 300); octx.strokeStyle = good ? '#22c55e' : '#f59e0b';
+    octx.lineWidth = Math.max(3, ov.width / 300); octx.strokeStyle = good ? '#2da44e' : '#d4a72c';
     octx.beginPath(); q.forEach(([x, y], i) => i ? octx.lineTo(x, y) : octx.moveTo(x, y)); octx.closePath(); octx.stroke();
   }
-  function tick() {
-    if (!alive || finished) return;
-    const next = () => alive && !finished && (video.requestVideoFrameCallback ? video.requestVideoFrameCallback(tick) : requestAnimationFrame(tick));
-    if (busy || video.readyState < 2 || !video.videoWidth) return next();
-    busy = true;
-    try {
-      if (cap.width !== video.videoWidth) { cap.width = video.videoWidth; cap.height = video.videoHeight; }
-      cctx.drawImage(video, 0, 0);
-      const res = reader.read(cctx.getImageData(0, 0, cap.width, cap.height));
-      drawQuad(res?.quad, !!res?.payload);
-      if (res?.payload) {
-        const pl = res.payload;
-        if (!col || col.session !== pl.session) {
-          if (col) st.textContent = '新しい送信が始まったので、はじめから受け取り直します';
-          col = new Collector(pl.session, pl.len, pl.S); man = null; t0 = performance.now(); hist = []; showReading();
+  function handle(out) {
+    busy = false; if (!alive || finished || !out) return;
+    st.procN++;
+    if (out.error) { stTxt.textContent = '読み取りでエラー:' + out.error; return; }
+    lastOut = out; drawQuad(out.found ? out.quad : null, out.ok);
+    if (out.found) { st.cellPx = out.cellPx; if (out.conf) { st.conf += out.conf; st.confN++; } }
+    if (out.ok) {
+      st.last = performance.now(); st.bandsOk += out.okBands;
+      for (const pk of out.packets) {
+        if (!col || col.session !== pk.session || col.len !== pk.len) {
+          if (col) stTxt.textContent = '新しい送信が始まったので、はじめから受け取り直します';
+          col = new Collector(pk.session, pk.len, SB); man = null; t0 = performance.now(); st.win = []; st.maxId = 0; showReading();
         }
-        col.add(pl.seq, pl.sym); lastSeen = performance.now();
-        st.textContent = 'コードを読み取っています';
-        updStats();
-        if (col.done()) { busy = false; finish(); return; }
-      } else {
-        const lost = performance.now() - lastSeen > 1500;
-        if (lost) st.textContent = res ? 'コードは見えています。ピントや明るさを調整中…' : (col ? 'コードが見えません。スマホの位置を確かめてください' : 'スマホのコードを探しています…');
-        if (col && lost) updStats();
+        st.preset = pk.preset; st.hold = pk.hold; st.maxId = Math.max(st.maxId || 0, pk.id);
+        col.add(pk.id, pk.sym);
       }
-    } catch (e) { st.textContent = '読み取りでエラー:' + (e?.message || e); }
-    busy = false; next();
+      stTxt.textContent = 'コードを読み取っています';
+      if (col && col.done()) { finish(); return; }
+    } else if (performance.now() - st.last > 1500) stTxt.textContent = out.found ? 'コードは見えています。読める画面を待っています…' : (col ? 'コードが見えません。スマホの位置を確かめてください' : 'スマホのコードを探しています…');
   }
+  function onFrame() {
+    if (!alive || finished) return;
+    st.cam++;
+    if (!busy && video.readyState >= 2 && video.videoWidth) {
+      busy = true;
+      if (worker) createImageBitmap(video).then(bmp => worker.postMessage({bmp}, [bmp])).catch(() => { busy = false; });
+      else { let out; try { out = proc.run(video, video.videoWidth, video.videoHeight); } catch (e) { out = {error: String(e?.message || e)}; } handle(out); }
+    }
+    video.requestVideoFrameCallback ? video.requestVideoFrameCallback(onFrame) : setTimeout(onFrame, 33);
+  }
+  // 裏で計算する役(使えない端末では画面と同じところで計算する)
+  try {
+    if (typeof Worker !== 'undefined' && typeof OffscreenCanvas !== 'undefined' && typeof createImageBitmap === 'function' && opt.workerUrl) {
+      worker = new Worker(opt.workerUrl); worker.onmessage = e => handle(e.data); worker.onerror = () => { worker = null; proc = new Proc(); busy = false; };
+    }
+  } catch { worker = null; }
+  if (!worker) proc = new Proc();
+  const tick = setInterval(() => { if (!alive || finished) return clearInterval(tick); updStats(); }, 600);
   (async () => {
     try {
       stream = await navigator.mediaDevices.getUserMedia({audio: false, video: {width: {ideal: 1920}, height: {ideal: 1080}, frameRate: {ideal: 30}}});
       if (!alive) { stream.getTracks().forEach(t => t.stop()); return; }
+      const tr = stream.getVideoTracks()[0];
+      // ピント・明るさ・色合いを自動で合わせ続けるように頼む(対応しているカメラだけ)
+      try {
+        const cap = tr.getCapabilities?.() || {}, adv2 = [];
+        if (cap.focusMode?.includes('continuous')) adv2.push({focusMode: 'continuous'});
+        if (cap.exposureMode?.includes('continuous')) adv2.push({exposureMode: 'continuous'});
+        if (cap.whiteBalanceMode?.includes('continuous')) adv2.push({whiteBalanceMode: 'continuous'});
+        if (adv2.length) await tr.applyConstraints({advanced: adv2}).catch(() => {});
+      } catch {}
+      const s = tr.getSettings?.() || {}; if (s.width) st.res = `${s.width}×${s.height}`;
       video.srcObject = stream; await video.play().catch(() => {});
-      st.textContent = 'スマホのコードを探しています…'; tick();
-    } catch (e) { st.innerHTML = ''; st.append(el('span', {class: 'obo-err'}, 'カメラを使えませんでした。ブラウザのカメラの許可を確認してください。')); }
+      stTxt.textContent = 'スマホのコードを探しています…'; onFrame();
+    } catch (e) { stTxt.replaceChildren(el('span', {class: 'obo-err'}, 'カメラを使えませんでした。ブラウザのカメラの許可を確認してください。')); }
   })();
   return {close};
 }
-self.OtobacoOptical = {version: '1.1', PRESETS, geom, Encoder, paint, makeBundle, readManifest, Reader, Collector, crc32, openReceive};
+self.OtobacoOptical = {version: '2.0', PRESETS, HOLDS, geom, Encoder, paint, makeBundle, readManifest, Reader, Proc, Collector, crc32, SB, openReceive: o => openReceive({workerUrl: OPT_SRC, ...o})};
+}
 })();
