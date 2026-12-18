@@ -2,7 +2,7 @@
 'use strict';
 {
 const $ = id => document.getElementById(id);
-const VERSION = '4.2.0';
+const VERSION = '4.2.1';
 
 /* ========== 設定 ========== */
 const DEF = {

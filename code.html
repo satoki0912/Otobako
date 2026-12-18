@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="otobaco-ver" content="4.2.0">
+<meta name="otobaco-ver" content="4.2.1">
 <meta name="theme-color" content="#000000">
 <title>Otobacoに画面コードで送る</title>
 <link rel="icon" href="icon-192.png">
@@ -29,7 +29,7 @@ ul.files .n{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.35}
 ul.files .s{color:var(--sub);font-size:13px;white-space:nowrap}
 ul.files button{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:var(--sub);font-size:22px;cursor:pointer}
 .seg{display:flex;gap:6px}
-.seg button{flex:1;min-height:52px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:16px;font-weight:700;cursor:pointer;line-height:1.2}
+.seg button{flex:1;min-width:0;padding:0 2px;min-height:52px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:16px;font-weight:700;cursor:pointer;line-height:1.2}
 .seg button small{display:block;font-size:12px;font-weight:400;color:var(--sub)}
 .seg button.on{background:var(--acc);border-color:var(--acc);color:#fff}
 .seg button.on small{color:#e6eeff}
@@ -76,12 +76,14 @@ details ul{padding-left:1.2em;margin:6px 0}
       <button type="button" data-v="L">粗い<small>読みやすい</small></button>
       <button type="button" data-v="M" class="on">ふつう<small>おすすめ</small></button>
       <button type="button" data-v="S">細かい<small>速い</small></button>
+      <button type="button" data-v="X">最細<small>約2倍速</small></button>
     </div>
     <h2 style="margin-top:14px">切り替えの速さ</h2>
     <div class="seg" id="spd">
       <button type="button" data-v="200">ゆっくり</button>
       <button type="button" data-v="133" class="on">ふつう</button>
       <button type="button" data-v="100">はやい</button>
+      <button type="button" data-v="80">最速</button>
     </div>
     <p class="est" id="est"></p>
   </section>
@@ -100,6 +102,7 @@ details ul{padding-left:1.2em;margin:6px 0}
       <summary>うまく読めないとき</summary>
       <ul>
         <li>「粗い」にするか、スマホを少し近づけてください。</li>
+        <li>「最細」は、スマホがカメラの映像の横幅の6〜7割くらいを占めるまで近づけると読めます。速さはChromebookの受け取り画面に出るので、くらべて一番速い組み合わせを選んでください。</li>
         <li>照明が画面に映り込まない角度にしてください。</li>
         <li>途中で読めない画面があっても、あとから自動で埋め合わせます。止めずに続けてください。</li>
       </ul>
@@ -160,11 +163,11 @@ details ul{padding-left:1.2em;margin:6px 0}
   }
   function draw() {
     const g = O.geom(preset), land = cv.width >= cv.height, L = land ? cv.width : cv.height, S = land ? cv.height : cv.width;
-    const cell = Math.max(1, Math.floor(Math.min(L / g.W, S / g.H)));
+    const cell = Math.min(L / g.W, S / g.H);
     ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
     ctx.imageSmoothingEnabled = false;
     ctx.save(); ctx.translate(cv.width / 2, cv.height / 2); if (!land) ctx.rotate(Math.PI / 2);
-    ctx.drawImage(off, -g.W * cell / 2 | 0, -g.H * cell / 2 | 0, g.W * cell, g.H * cell);
+    ctx.drawImage(off, -g.W * cell / 2, -g.H * cell / 2, g.W * cell, g.H * cell);
     ctx.restore();
   }
   function step(t) {

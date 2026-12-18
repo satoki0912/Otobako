@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>おとばこ Otobaco</title>
-<meta name="otobaco-ver" content="4.2.0">
+<meta name="otobaco-ver" content="4.2.1">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1155,13 +1155,14 @@ html[data-skin=win] .cvbox{border-radius:8px;background:light-dark(#f9f9f9,#2b2b
 
 /* ===== v4.0 ===== */
 .lkch{display:grid;gap:10px}
-.lkc{display:flex;align-items:center;gap:14px;text-align:left;justify-content:flex-start;min-height:76px;padding:12px 16px;border-radius:12px;border:1px solid var(--line2);background:var(--card);color:var(--ink);cursor:pointer}
+.lkc{display:flex;align-items:center;gap:14px;text-align:left;justify-content:flex-start;min-height:76px;padding:12px 16px;border-radius:12px;border:1px solid var(--line2);background:light-dark(#f6f7f9,#2b2e35);color:var(--ink);cursor:pointer}
+.lkc:hover{background:light-dark(#eef3fd,#323743)}
 .lkc:hover{border-color:var(--acc)}
 .lkc svg.i{width:34px;height:34px;flex:none;color:var(--acc)}
 .lkc b{display:block;font-size:calc(17px*var(--fz))}
 .lkc small{display:block;color:var(--sub);font-size:calc(13px*var(--fz));line-height:1.5;margin-top:2px}
-.sheet-back{position:fixed;inset:0;z-index:85;background:rgba(0,0,0,.36);display:flex;align-items:center;justify-content:center;padding:16px}
-.sheet{width:min(560px,100%);max-height:min(82vh,660px);display:flex;flex-direction:column;background:var(--card);color:var(--ink);border:1px solid var(--line2);border-radius:12px;box-shadow:0 18px 50px rgba(0,0,0,.32)}
+.sheet-back{position:fixed;inset:0;z-index:85;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px}
+.sheet{width:min(560px,100%);max-height:min(82vh,660px);display:flex;flex-direction:column;background:light-dark(#ffffff,#1f2127);backdrop-filter:none;-webkit-backdrop-filter:none;color:var(--ink);border:1px solid var(--line2);border-radius:12px;box-shadow:0 18px 50px rgba(0,0,0,.32)}
 .sheet-h{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
 .sheet-h h3{margin:0;flex:1;font-size:calc(18px*var(--fz))}
 .sheet-b{padding:12px 16px;overflow:auto;line-height:1.7;font-size:calc(15px*var(--fz))}
@@ -1176,7 +1177,7 @@ html[data-skin=win] .cvbox{border-radius:8px;background:light-dark(#f9f9f9,#2b2b
 .netchip{padding:0 8px;border-radius:99px;border:1px solid var(--line2);font-size:11px;white-space:nowrap}
 .netchip[hidden]{display:none}
 .lowst{color:light-dark(#c42b1c,#ff9aa2)!important;font-weight:700}
-#updBar{position:fixed;left:50%;bottom:140px;transform:translateX(-50%);z-index:92;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 20px);padding:10px 14px;border-radius:12px;background:var(--card);color:var(--ink);border:1px solid var(--acc);box-shadow:0 10px 30px rgba(0,0,0,.28);font-size:calc(15px*var(--fz))}
+#updBar{position:fixed;left:50%;bottom:140px;transform:translateX(-50%);z-index:92;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 20px);padding:10px 14px;border-radius:12px;background:light-dark(#ffffff,#1f2127);color:var(--ink);border:1px solid var(--acc);box-shadow:0 10px 30px rgba(0,0,0,.28);font-size:calc(15px*var(--fz))}
 .bkprog{display:flex;align-items:center;gap:10px;padding:6px 0}
 .bkprog[hidden]{display:none}
 .bkbar{flex:1;display:block;height:8px;border-radius:4px;background:var(--press);overflow:hidden}

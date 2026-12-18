@@ -87,7 +87,7 @@ function repairSet(K, seq, session) {
   return [...set];
 }
 // ---------- 画面の配置 ----------
-const PRESETS = [{id: 'L', cols: 81, rows: 40}, {id: 'M', cols: 118, rows: 54}, {id: 'S', cols: 146, rows: 72}];
+const PRESETS = [{id: 'L', cols: 81, rows: 40}, {id: 'M', cols: 118, rows: 54}, {id: 'S', cols: 146, rows: 72}, {id: 'X', cols: 206, rows: 94}];
 const RING = 2, GAP = 2, MARG = 3, BRD = RING + GAP;
 const PAL = [[0, 0, 0], [255, 0, 0], [0, 255, 255], [255, 255, 255]];
 const PLUM = PAL.map(([r, g, b]) => 0.299 * r + 0.587 * g + 0.114 * b);
@@ -379,7 +379,7 @@ class Reader {
     const Q = L(quad[0], quad[1]) >= L(quad[0], quad[3]) ? quad : [quad[1], quad[2], quad[3], quad[0]];
     const syms = [[0, 1, 2, 3], [2, 3, 0, 1], [1, 0, 3, 2], [3, 2, 1, 0]];
     const tries = hint ? [[hint.p, 0]] : [];
-    if (!hint) for (const p of [PRESETS[1], PRESETS[2], PRESETS[0]]) for (let o = 0; o < 4; o++) tries.push([p, o]);
+    if (!hint) for (const p of [PRESETS[1], PRESETS[2], PRESETS[3], PRESETS[0]]) for (let o = 0; o < 4; o++) tries.push([p, o]);
     const px = [0, 0, 0];
     let best = null;
     for (const [p, o] of tries) {
@@ -547,5 +547,5 @@ function openReceive(opt = {}) {
   })();
   return {close};
 }
-self.OtobacoOptical = {version: '1.0', PRESETS, geom, Encoder, paint, makeBundle, readManifest, Reader, Collector, crc32, openReceive};
+self.OtobacoOptical = {version: '1.1', PRESETS, geom, Encoder, paint, makeBundle, readManifest, Reader, Collector, crc32, openReceive};
 })();
