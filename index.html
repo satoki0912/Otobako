@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>おとばこ Otobaco</title>
-<meta name="otobaco-ver" content="4.1.0">
+<meta name="otobaco-ver" content="4.2.0">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1154,6 +1154,12 @@ html[data-skin=win] .cvbox{border-radius:8px;background:light-dark(#f9f9f9,#2b2b
 @media (max-width:600px){.cvbox{right:12px;left:12px;width:auto;top:calc(64px + env(safe-area-inset-top));bottom:auto}}
 
 /* ===== v4.0 ===== */
+.lkch{display:grid;gap:10px}
+.lkc{display:flex;align-items:center;gap:14px;text-align:left;justify-content:flex-start;min-height:76px;padding:12px 16px;border-radius:12px;border:1px solid var(--line2);background:var(--card);color:var(--ink);cursor:pointer}
+.lkc:hover{border-color:var(--acc)}
+.lkc svg.i{width:34px;height:34px;flex:none;color:var(--acc)}
+.lkc b{display:block;font-size:calc(17px*var(--fz))}
+.lkc small{display:block;color:var(--sub);font-size:calc(13px*var(--fz));line-height:1.5;margin-top:2px}
 .sheet-back{position:fixed;inset:0;z-index:85;background:rgba(0,0,0,.36);display:flex;align-items:center;justify-content:center;padding:16px}
 .sheet{width:min(560px,100%);max-height:min(82vh,660px);display:flex;flex-direction:column;background:var(--card);color:var(--ink);border:1px solid var(--line2);border-radius:12px;box-shadow:0 18px 50px rgba(0,0,0,.32)}
 .sheet-h{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}

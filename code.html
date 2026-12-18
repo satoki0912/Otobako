@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="otobaco-ver" content="4.2.0">
+<meta name="theme-color" content="#000000">
+<title>Otobacoに画面コードで送る</title>
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:#f3f5f9;--card:#fff;--ink:#141a26;--sub:#5b6474;--line:#dde2ea;--acc:#1f6feb}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1117;--card:#181c24;--ink:#eef1f6;--sub:#9aa3b2;--line:#2a303b;--acc:#4c9bff}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:560px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 14px calc(130px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;gap:12px;margin:4px 2px 14px}
+header img{width:44px;height:44px;border-radius:11px}
+header h1{font-size:20px;margin:0;line-height:1.25}
+header small{display:block;color:var(--sub);font-size:13px;font-weight:400}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 12px}
+.card h2{font-size:15px;margin:0 0 8px;color:var(--sub)}
+.pick{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:62px;border-radius:14px;border:2px dashed var(--acc);background:transparent;color:var(--acc);font-size:19px;font-weight:700;cursor:pointer}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+ul.files{list-style:none;margin:12px 0 0;padding:0}
+ul.files li{display:flex;align-items:center;gap:10px;padding:9px 2px;border-top:1px solid var(--line);font-size:16px}
+ul.files li:first-child{border-top:0}
+ul.files .n{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.35}
+ul.files .s{color:var(--sub);font-size:13px;white-space:nowrap}
+ul.files button{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:var(--sub);font-size:22px;cursor:pointer}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;min-height:52px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:16px;font-weight:700;cursor:pointer;line-height:1.2}
+.seg button small{display:block;font-size:12px;font-weight:400;color:var(--sub)}
+.seg button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.seg button.on small{color:#e6eeff}
+.est{margin:10px 0 0;font-size:15px;line-height:1.6}
+.est b{font-size:19px}
+.warn{color:#c42b1c;font-weight:700}
+details{font-size:15px;line-height:1.7}
+summary{cursor:pointer;font-weight:700}
+details ul{padding-left:1.2em;margin:6px 0}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line)}
+.go{display:block;width:100%;max-width:560px;margin:0 auto;min-height:62px;border:0;border-radius:14px;background:var(--acc);color:#fff;font-size:20px;font-weight:800;cursor:pointer}
+.go:disabled{opacity:.4}
+/* コード表示 */
+#disp{position:fixed;inset:0;z-index:50;background:#fff;display:none;touch-action:manipulation}
+#disp.on{display:block}
+#cv{position:absolute;inset:0;width:100%;height:100%}
+#ctl{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.72);color:#fff;padding:20px}
+#ctl.on{display:flex}
+#ctl .box{max-width:520px;width:100%;text-align:center;line-height:1.6}
+#ctl .big{font-size:30px;font-weight:800;margin:6px 0}
+#ctl p{margin:8px 0;font-size:16px}
+#ctl .row{display:flex;gap:10px;margin-top:16px}
+#ctl .row button{flex:1;min-height:58px;border-radius:14px;border:0;font-size:18px;font-weight:800;cursor:pointer}
+#ctl .b1{background:#fff;color:#111}
+#ctl .b2{background:#c42b1c;color:#fff}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="icon-192.png" alt="">
+    <h1>画面のコードで送る<small>試験版・Wi-Fiもネットも使いません</small></h1>
+  </header>
+
+  <section class="card">
+    <input type="file" id="f" multiple accept="audio/*,.mp3,.m4a,.aac,.wav,.wma,.aif,.aiff,.flac,.ogg,.oga,.opus,.webm">
+    <button class="pick" id="pick" type="button">♪ <span id="pickL">曲を選ぶ</span></button>
+    <ul class="files" id="list"></ul>
+  </section>
+
+  <section class="card">
+    <h2>マス目の細かさ</h2>
+    <div class="seg" id="dens">
+      <button type="button" data-v="L">粗い<small>読みやすい</small></button>
+      <button type="button" data-v="M" class="on">ふつう<small>おすすめ</small></button>
+      <button type="button" data-v="S">細かい<small>速い</small></button>
+    </div>
+    <h2 style="margin-top:14px">切り替えの速さ</h2>
+    <div class="seg" id="spd">
+      <button type="button" data-v="200">ゆっくり</button>
+      <button type="button" data-v="133" class="on">ふつう</button>
+      <button type="button" data-v="100">はやい</button>
+    </div>
+    <p class="est" id="est"></p>
+  </section>
+
+  <section class="card">
+    <details open>
+      <summary>使い方</summary>
+      <ul>
+        <li>Chromebookの画面に「読み取り中」のカメラが出ていることを確かめます。</li>
+        <li>「コードを表示する」を押したら、<b>スマホを横向き</b>にして、<b>画面の明るさを最大</b>にします。</li>
+        <li>スマホをChromebookのカメラに向けて、20〜40cmくらいの所に<b>立てかけて固定</b>します(手で持つとぶれやすいです)。</li>
+        <li>Chromebookに「受け取りました」と出たら、スマホの画面をタップして「止める」を押します。</li>
+      </ul>
+    </details>
+    <details>
+      <summary>うまく読めないとき</summary>
+      <ul>
+        <li>「粗い」にするか、スマホを少し近づけてください。</li>
+        <li>照明が画面に映り込まない角度にしてください。</li>
+        <li>途中で読めない画面があっても、あとから自動で埋め合わせます。止めずに続けてください。</li>
+      </ul>
+    </details>
+  </section>
+</main>
+<div class="bar"><button class="go" id="go" type="button" disabled>コードを表示する</button></div>
+
+<div id="disp"><canvas id="cv"></canvas>
+  <div id="ctl"><div class="box">
+    <div id="prog" class="big"></div>
+    <p id="progS"></p>
+    <p>スマホを横向きにして、明るさを最大にしてください。<br>Chromebookに「受け取りました」と出たら「止める」を押します。</p>
+    <div class="row"><button class="b1" id="resume">続ける</button><button class="b2" id="stop">止める</button></div>
+  </div></div>
+</div>
+
+<script src="otobaco-optical.js"></script>
+<script>
+(() => {
+  'use strict';
+  const O = window.OtobacoOptical, $ = id => document.getElementById(id);
+  const fmt = b => b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
+  const fmtT = s => { s = Math.round(s); return s >= 60 ? `${Math.floor(s / 60)}分${s % 60 ? (s % 60) + '秒' : ''}` : `${s}秒`; };
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+  let files = [], dens = 'M', hold = 133;
+
+  function render() {
+    $('list').innerHTML = files.map((f, i) => `<li><span class="n">${esc(f.name)}</span><span class="s">${fmt(f.size)}</span><button type="button" data-i="${i}" aria-label="外す">×</button></li>`).join('');
+    const tot = files.reduce((a, f) => a + f.size, 0), p = O.PRESETS.find(x => x.id === dens), g = O.geom(p);
+    const K = Math.ceil((tot + 200 + files.length * 120) / g.S), sec = K * hold / 1000 * 1.35;
+    $('pickL').textContent = files.length ? '曲を追加で選ぶ' : '曲を選ぶ';
+    $('go').disabled = !files.length;
+    $('est').innerHTML = files.length
+      ? `${files.length}曲・合計 ${fmt(tot)}<br>かかる時間の目安:<b>約${fmtT(sec)}</b>(うまく読めれば)` + (tot > 20e6 ? '<br><span class="warn">大きいので時間がかかります。曲を分けて送るのがおすすめです。</span>' : '')
+      : '1画面に入る量:' + fmt(g.S) + ' / 1秒あたり 約' + fmt(g.S * 1000 / hold * 0.7);
+  }
+  $('pick').onclick = () => $('f').click();
+  $('f').onchange = e => {
+    const seen = new Set(files.map(f => f.name + '|' + f.size));
+    for (const f of e.target.files) { const k = f.name + '|' + f.size; if (f.size > 0 && !seen.has(k)) { seen.add(k); files.push(f); } }
+    e.target.value = ''; render();
+  };
+  $('list').onclick = e => { const b = e.target.closest('button[data-i]'); if (b) { files.splice(+b.dataset.i, 1); render(); } };
+  for (const id of ['dens', 'spd']) $(id).onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    [...$(id).children].forEach(x => x.classList.toggle('on', x === b));
+    if (id === 'dens') dens = b.dataset.v; else hold = +b.dataset.v;
+    render();
+  };
+
+  // ---- コードの表示 ----
+  let enc = null, preset = null, raf = 0, paused = false, lastT = 0, wake = null, off = null, offImg = null;
+  const cv = $('cv'), ctx = cv.getContext('2d');
+  function fit() {
+    const dpr = window.devicePixelRatio || 1;
+    cv.width = Math.round(innerWidth * dpr); cv.height = Math.round(innerHeight * dpr);
+  }
+  function draw() {
+    const g = O.geom(preset), land = cv.width >= cv.height, L = land ? cv.width : cv.height, S = land ? cv.height : cv.width;
+    const cell = Math.max(1, Math.floor(Math.min(L / g.W, S / g.H)));
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.imageSmoothingEnabled = false;
+    ctx.save(); ctx.translate(cv.width / 2, cv.height / 2); if (!land) ctx.rotate(Math.PI / 2);
+    ctx.drawImage(off, -g.W * cell / 2 | 0, -g.H * cell / 2 | 0, g.W * cell, g.H * cell);
+    ctx.restore();
+  }
+  function step(t) {
+    raf = requestAnimationFrame(step);
+    if (paused || t - lastT < hold) return;
+    lastT = t;
+    O.paint(preset, enc.next(), offImg); off.getContext('2d').putImageData(offImg, 0, 0); draw();
+  }
+  function progText() {
+    const s = enc.seq, K = enc.K;
+    $('prog').textContent = s < K ? `1周目 ${Math.floor(s / K * 100)}%` : '読み落とした分を補っています';
+    $('progS').textContent = `表示した画面 ${s}枚(元のデータは${K}画面分)`;
+  }
+  $('go').onclick = async () => {
+    if (!files.length) return;
+    $('go').disabled = true; $('go').textContent = '準備しています…';
+    let bundle;
+    try { bundle = await O.makeBundle(files); } catch (e) { alert('曲を読み込めませんでした:' + (e?.message || e)); render(); $('go').textContent = 'コードを表示する'; return; }
+    preset = O.PRESETS.find(x => x.id === dens); enc = new O.Encoder(bundle, preset);
+    const g = O.geom(preset); off = document.createElement('canvas'); off.width = g.W; off.height = g.H; offImg = new ImageData(g.W, g.H);
+    $('disp').classList.add('on'); fit();
+    try { await document.documentElement.requestFullscreen?.({navigationUI: 'hide'}); } catch {}
+    try { await screen.orientation?.lock?.('landscape'); } catch {}
+    try { wake = await navigator.wakeLock?.request('screen'); if (wake) wake.onrelease = () => { wake = null; }; } catch {}
+    paused = false; lastT = 0; cancelAnimationFrame(raf); raf = requestAnimationFrame(step);
+    $('go').textContent = 'コードを表示する';
+  };
+  addEventListener('resize', () => { if (enc && $('disp').classList.contains('on')) { fit(); draw(); } });
+  $('cv').onclick = () => { paused = true; progText(); $('ctl').classList.add('on'); };
+  $('resume').onclick = () => { $('ctl').classList.remove('on'); paused = false; };
+  $('stop').onclick = async () => {
+    cancelAnimationFrame(raf); enc = null; $('ctl').classList.remove('on'); $('disp').classList.remove('on');
+    try { await wake?.release(); } catch {} wake = null;
+    try { if (document.fullscreenElement) await document.exitFullscreen(); } catch {}
+    try { screen.orientation?.unlock?.(); } catch {}
+    render();
+  };
+  document.addEventListener('visibilitychange', async () => { if (!document.hidden && enc && !wake) try { wake = await navigator.wakeLock?.request('screen'); if (wake) wake.onrelease = () => { wake = null; }; } catch {} });
+  render();
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+</script>
+</body>
+</html>

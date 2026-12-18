@@ -2,7 +2,7 @@
 'use strict';
 {
 const $ = id => document.getElementById(id);
-const VERSION = '4.1.0';
+const VERSION = '4.2.0';
 
 /* ========== 設定 ========== */
 const DEF = {
@@ -69,6 +69,7 @@ const P = {
   backup:'<path d="M4 14.5v3.3c0 1.2 1 2.2 2.2 2.2h11.6c1.2 0 2.2-1 2.2-2.2v-3.3"/><path d="M12 4v10.5M7.8 10.3 12 14.5l4.2-4.2"/>',
   convert:'<path d="M4 9h13l-3.5-3.5M20 15H7l3.5 3.5"/>',
   phone:'<rect x="7" y="2.5" width="10" height="19" rx="2.4"/><path d="M11 18.5h2"/>',
+  grid:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h2v2H7zM11 9h2v2h-2zM15 13h2v2h-2zM9 13h2v2H9z"/>',
   share:'<circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="m8.2 10.8 7.6-4.1M8.2 13.2l7.6 4.1"/>',
   info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.3"/>',
   wave:'<path d="M3 12h2M7 8v8M11 5v14M15 9v6M19 7v10M21 12h0"/>',
@@ -483,22 +484,50 @@ const loadLink = () => window.OtobakoLink ? Promise.resolve(true) : (linkLoad ||
   sc.onerror = () => { linkLoad = null; sc.remove(); res(false); };
   document.head.appendChild(sc);
 }));
-$('bLink').onclick = async () => {
+let optLoad = null;
+const loadOpt = () => window.OtobacoOptical ? Promise.resolve(true) : (optLoad ||= new Promise(res => {
+  const sc = document.createElement('script'); sc.src = 'otobaco-optical.js';
+  sc.onload = () => res(!!window.OtobacoOptical);
+  sc.onerror = () => { optLoad = null; sc.remove(); res(false); };
+  document.head.appendChild(sc);
+}));
+const pageUrl = f => new URL(f, location.href).href.split('#')[0].split('?')[0];
+// 受け取り方を選ぶ:Wi-Fi(速い)/画面のコード(試験版・Wi-Fi不要)
+$('bLink').onclick = () => {
   if (guard()) return;
-  if (!(await loadLink())) { toast(t('link.noMod'), 4500); return; }
+  const sh = openSheet(t('link.choose'), `<div class="lkch">
+    <button class="lkc" data-m="wifi">${ic('phone')}<span><b>${t('link.wifi')}</b><small>${t('link.wifiD')}</small></span></button>
+    <button class="lkc" data-m="opt">${ic('grid')}<span><b>${t('link.opt')}</b><small>${t('link.optD')}</small></span></button></div>`);
+  sh.querySelector('.lkch').onclick = e => {
+    const m = e.target.closest('[data-m]')?.dataset.m; if (!m) return;
+    sh.remove(); m === 'wifi' ? linkReceive() : optReceive();
+  };
+};
+// 受け取った曲を1曲ずつ順番に取り込み、最後にまとめて知らせる
+function receiveSink() {
   const tot = {added: [], skipped: 0, failed: [], warn: []}; let q = Promise.resolve();
-  window.OtobakoLink.openReceive({
-    sendUrl: new URL('send.html', location.href).href.split('#')[0].split('?')[0],
-    // 1曲ずつ順番に取り込む(受け取りの完了通知は、保存できてから返る)。足りない・壊れたファイルは登録しない
-    onFile: f => { q = q.then(() => importFiles([f], {quiet: true})).then(r => { tot.added.push(...r.added); tot.skipped += r.skipped; tot.failed.push(...r.failed); tot.warn.push(...r.warn); }).catch(e => { logErr('transfer', e); tot.failed.push({name: f?.name || '?', why: e?.message || String(e)}); }); return q; },
+  return {
+    onFile: f => { q = q.then(() => importFiles([f], {quiet: true})).then(r => { tot.added.push(...r.added); tot.skipped += r.skipped; tot.failed.push(...r.failed); tot.warn.push(...r.warn); }).catch(e => { tot.failed.push({name: f.name, why: String(e?.message || e)}); }); return q; },
     onDone: () => { q.then(() => {
       if (!tot.added.length && !tot.failed.length && !tot.skipped) return;
-      toast(t('link.done', {n: tot.added.length}) + (tot.skipped ? t('importedSkip', {n: tot.skipped}) : '') + (tot.failed.length ? t('imp.failedN', {n: tot.failed.length}) : ''), 4000);
+      toast(t('link.done', {n: tot.added.length}) + (tot.skipped ? t('importedSkip', {n: tot.skipped}) : '') + (tot.failed.length ? t('imp.failedN', {n: tot.failed.length}) : ''), 4500);
+      logOp(t('op.import', {n: tot.added.length}));
       if (tot.failed.length) showImpReport(tot);
       scanSilence(); if (tot.added.length) setTimeout(() => askConvert(tot.added), 600);
     }); }
-  });
-};
+  };
+}
+async function optReceive() {
+  if (!(await loadOpt())) { toast(t('link.noMod'), 4500); return; }
+  await loadLink(); // QRを作る部品を借りる
+  const sink = receiveSink();
+  window.OtobacoOptical.openReceive({url: pageUrl('code.html'), qr: window.OtobakoLink?.qr, onFile: sink.onFile, onDone: sink.onDone});
+}
+async function linkReceive() {
+  if (!(await loadLink())) { toast(t('link.noMod'), 4500); return; }
+  const sink = receiveSink();
+  window.OtobakoLink.openReceive({sendUrl: pageUrl('send.html'), onFile: sink.onFile, onDone: sink.onDone});
+}
 let dragN = 0;
 addEventListener('dragenter', e => { if (e.dataTransfer?.types.includes('Files')) { dragN++; $('drop').classList.add('on'); } });
 addEventListener('dragleave', () => { if (--dragN <= 0) { dragN = 0; $('drop').classList.remove('on'); } });
@@ -2031,7 +2060,7 @@ $('bSet').onclick = () => openSettings();
 $('bSet2').onclick = () => openSettings();
 
 /* ========== 診断(技術者が原因を調べるための画面) ========== */
-const PRE_FILES = ['./', './index.html', './app.js', './i18n.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './otobako-link.js', './send.html'];
+const PRE_FILES = ['./', './index.html', './app.js', './i18n.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './otobako-link.js', './send.html', './code.html', './otobaco-optical.js'];
 const CACHE_NAME = 'otobaco-' + VERSION;
 async function cacheStatus() {
   try {

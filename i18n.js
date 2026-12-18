@@ -1,7 +1,12 @@
 // おとばこ ことば(日本語・English・한국어)
-self.OTOBACO_I18N_VER = '4.1.0';
+self.OTOBACO_I18N_VER = '4.2.0';
 const I18N = {
 ja: {
+  'link.choose': 'スマホから受け取る方法',
+  'link.wifi': 'Wi-Fiでつないで受け取る',
+  'link.wifiD': '速い。スマホとChromebookを同じWi-Fi(テザリング)につなぎます。',
+  'link.opt': '画面のコードで受け取る(試験版)',
+  'link.optD': 'Wi-Fiもネットも不要。スマホに出る色のマス目をカメラで読み取ります。時間がかかります(1曲数分)。',
   'err.generic': '予期しないエラーが起きました。データは保たれています。続く場合は設定の「診断」を確認してください。',
   'db.blocked': '別のタブでおとばこが開いています。そのタブを閉じてください。',
   'imp.stop': '中止',
@@ -283,6 +288,11 @@ ja: {
   'act.play': '再生 / 一時停止', 'act.next': '次の曲', 'act.prev': '前の曲', 'act.fwd': '早送り', 'act.back': '巻き戻し', 'act.volUp': '音量を上げる', 'act.volDown': '音量を下げる', 'act.prog': 'FP / SP の切り替え'
 },
 en: {
+  'link.choose': 'How to receive from a phone',
+  'link.wifi': 'Receive over Wi-Fi',
+  'link.wifiD': 'Fast. Connect the phone and Chromebook to the same Wi-Fi (or tethering).',
+  'link.opt': 'Receive by screen code (beta)',
+  'link.optD': 'No Wi-Fi or internet needed. The camera reads colored grids shown on the phone. Slow (a few minutes per song).',
   'err.generic': 'An unexpected error occurred. Your data is kept. If it continues, check Diagnostics in Settings.',
   'db.blocked': 'Otobaco is open in another tab. Please close that tab.',
   'imp.stop': 'Stop',
@@ -564,6 +574,11 @@ en: {
   'act.play': 'Play / pause', 'act.next': 'Next song', 'act.prev': 'Previous song', 'act.fwd': 'Fast forward', 'act.back': 'Rewind', 'act.volUp': 'Volume up', 'act.volDown': 'Volume down', 'act.prog': 'Switch FP / SP'
 },
 ko: {
+  'link.choose': '스마트폰에서 받는 방법',
+  'link.wifi': 'Wi-Fi로 연결해 받기',
+  'link.wifiD': '빠름. 스마트폰과 Chromebook을 같은 Wi-Fi(테더링)에 연결합니다.',
+  'link.opt': '화면 코드로 받기(시험판)',
+  'link.optD': 'Wi-Fi·인터넷 불필요. 스마트폰에 나오는 색 격자를 카메라로 읽습니다. 시간이 걸립니다(곡당 몇 분).',
   'err.generic': '예상치 못한 오류가 발생했습니다. 데이터는 보존됩니다. 계속되면 설정의 "진단"을 확인하세요.',
   'db.blocked': '다른 탭에서 Otobaco가 열려 있습니다. 해당 탭을 닫아 주세요.',
   'imp.stop': '중지',
@@ -1124,6 +1139,11 @@ ko: [
 };
 
 I18N.zht = {
+  'link.choose': '從手機接收的方式',
+  'link.wifi': '透過 Wi-Fi 接收',
+  'link.wifiD': '速度快。手機與 Chromebook 需連到同一個 Wi-Fi(或網路共享)。',
+  'link.opt': '以畫面代碼接收(測試版)',
+  'link.optD': '不需 Wi-Fi 或網路。用相機讀取手機上顯示的彩色方格。較花時間(每首約數分鐘)。',
   'err.generic': '發生未預期的錯誤。資料已保留。若持續發生,請查看設定中的「診斷」。',
   'db.blocked': '另一個分頁已開啟 Otobaco,請關閉該分頁。',
   'imp.stop': '中止',
@@ -1497,6 +1517,11 @@ TUT_I18N.zht = [
 ];
 
 I18N.zhs = {
+  'link.choose': '从手机接收的方式',
+  'link.wifi': '通过 Wi-Fi 接收',
+  'link.wifiD': '速度快。手机与 Chromebook 需连到同一个 Wi-Fi(或热点)。',
+  'link.opt': '用屏幕代码接收(测试版)',
+  'link.optD': '无需 Wi-Fi 或网络。用摄像头读取手机上显示的彩色方格。较花时间(每首约几分钟)。',
   'err.generic': '发生未预期的错误。数据已保留。若持续发生,请查看设置中的"诊断"。',
   'db.blocked': '另一个标签页已打开 Otobaco,请关闭该标签页。',
   'imp.stop': '中止',
