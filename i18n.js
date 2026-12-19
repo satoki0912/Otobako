@@ -1,5 +1,5 @@
 // おとばこ ことば(日本語・English・한국어)
-self.OTOBACO_I18N_VER = '4.4.0';
+self.OTOBACO_I18N_VER = '4.5.0';
 const I18N = {
 ja: {
   'link.dest': '行先を決める',
@@ -7,11 +7,11 @@ ja: {
   'link.destNew': '＋ 新しい分類を作る…',
   'link.destNewQ': '新しい分類の名前',
   'link.toDest': ' → 「{c}」に入れました',
-  'link.choose': 'スマホから受け取る方法',
+  'link.choose': 'スマホから受け取る',
   'link.wifi': 'Wi-Fiでつないで受け取る',
   'link.wifiD': '速い。スマホとChromebookを同じWi-Fi(テザリング)につなぎます。',
-  'link.opt': '画面のコードで受け取る(試験版)',
-  'link.optD': 'Wi-Fiもネットも不要。スマホに出る色のマス目をカメラで読み取ります。時間がかかります(1曲数分)。',
+  'link.opt': '受け取りを始める',
+  'link.optD': 'QRを出してカメラを起動します。スマホに出る色のマス目を読み取るので、Wi-Fiもネットも要りません。',
   'err.generic': '予期しないエラーが起きました。データは保たれています。続く場合は設定の「診断」を確認してください。',
   'db.blocked': '別のタブでおとばこが開いています。そのタブを閉じてください。',
   'imp.stop': '中止',
@@ -263,7 +263,7 @@ ja: {
   updateReady: '新しい版があります。再生が終わったら、アプリを開き直してください', noStorage: 'このブラウザでは保存機能が使えません', toc: '目次', prev: '前へ', next: '次へ', finish: '終わる',
   'ex.songA': '曲A', 'ex.songB': '曲B', 'ex.songC': '曲C', 'ex.songD': '曲D', 'ex.skA': 'スケーターA', 'ex.skB': 'スケーターB', 'ex.clubA': 'クラブA', 'ex.clubB': 'クラブB',
   'cat.play': '再生', 'cat.tracks': '曲の調整', 'cat.sound': '音質', 'cat.skate': 'スケート', 'cat.display': '表示', 'cat.keys': 'キーボード', 'cat.lang': '言語', 'cat.about': '情報',
-  "set.convQ": "MP3に変換するときの音質", "set.convQ.d": "WMA・AIFF など、そのままでは再生できない曲を MP3 に変換します。「高」は 256kbps(きれい)、「低」は 128kbps(容量が半分)。", "opt.convQ.hi": "高", "opt.convQ.lo": "低", "cv.row": "{k}→MP3に変換", "cv.rowT": "{k} はこのままでは再生できません。押すと MP3 に変換します", "cv.ask": "{k} の曲が {n} 曲あります。このままでは再生できません。\n\nMP3 に変換しますか?(音質:{q}。設定の「曲の調整」で変えられます)", "cv.later": "あとで変換するときは、曲の行の「→MP3に変換」を押してください。", "cv.noFF": "変換機能の準備がまだです。ネットにつながっているときにもう一度試してください。", "cv.fail": "変換できませんでした {s}{e}", "cv.failN": "{n} 曲は変換できませんでした({s})。コピー防止つきの曲か、ファイルが壊れている可能性があります。", "cv.done": "{n} 曲を MP3 に変換しました。", "cv.stop": "中止", "cv.prep": "変換機能を準備しています… {p}%", "cv.starting": "変換を始めています…", "cv.now": "MP3 に変換中 {n}/{m}", "cv.cantPlay": "「{s}」は {k} のため再生できません。曲の行の「→MP3に変換」で変換してください。", "cv.st.ready": "変換機能:準備OK(オフラインでも使えます)", "cv.st.loading": "変換機能:取り込み中… {p}%", "cv.st.error": "変換機能:取り込みに失敗しました", "cv.st.none": "変換機能:まだ準備していません(ネットにつながると自動で準備)", "cv.prepNow": "今すぐ準備", "cv.need": "変換が必要な曲:{n} 曲", "cv.needNone": "変換が必要な曲はありません", "cv.convAll": "まとめて変換({n})", "sort.l": "並び順", "sort.asc": "あ→ん", "sort.desc": "ん→あ", "sort.added": "追加順", "sort.asc.t": "50音順(あ→ん)に並べます", "sort.desc.t": "50音の逆順(ん→あ)に並べます", "sort.added.t": "取り込んだ順に並べます", "yomi": "よみがな(並び替え用・なくてもOK)", "yomiEx": "例:たなか はなこ", "link.btn": "近くのスマホから取り込む", "link.btn.t": "スマホのカメラでQRを読むだけで、Wi-Fiでつないで曲を受け取ります(アプリ不要)", "link.noMod": "受け取り機能を読み込めませんでした。ネットにつながっているときに、一度開き直してください。", "link.done": "スマホから{n}曲を取り込みました。", "set.smartSort": "スマート並び替え", "set.smartSort.d": "オフ:頭文字だけで並べます(頭文字が同じ曲は追加順)。オン:頭文字が同じときは、違いが出てくるところまで見て並べます。数字も 2→10 の順になります。",
+  "set.convQ": "MP3に変換するときの音質", "set.convQ.d": "WMA・AIFF など、そのままでは再生できない曲を MP3 に変換します。「高」は 256kbps(きれい)、「低」は 128kbps(容量が半分)。", "opt.convQ.hi": "高", "opt.convQ.lo": "低", "cv.row": "{k}→MP3に変換", "cv.rowT": "{k} はこのままでは再生できません。押すと MP3 に変換します", "cv.ask": "{k} の曲が {n} 曲あります。このままでは再生できません。\n\nMP3 に変換しますか?(音質:{q}。設定の「曲の調整」で変えられます)", "cv.later": "あとで変換するときは、曲の行の「→MP3に変換」を押してください。", "cv.noFF": "変換機能の準備がまだです。ネットにつながっているときにもう一度試してください。", "cv.fail": "変換できませんでした {s}{e}", "cv.failN": "{n} 曲は変換できませんでした({s})。コピー防止つきの曲か、ファイルが壊れている可能性があります。", "cv.done": "{n} 曲を MP3 に変換しました。", "cv.stop": "中止", "cv.prep": "変換機能を準備しています… {p}%", "cv.starting": "変換を始めています…", "cv.now": "MP3 に変換中 {n}/{m}", "cv.cantPlay": "「{s}」は {k} のため再生できません。曲の行の「→MP3に変換」で変換してください。", "cv.st.ready": "変換機能:準備OK(オフラインでも使えます)", "cv.st.loading": "変換機能:取り込み中… {p}%", "cv.st.error": "変換機能:取り込みに失敗しました", "cv.st.none": "変換機能:まだ準備していません(ネットにつながると自動で準備)", "cv.prepNow": "今すぐ準備", "cv.need": "変換が必要な曲:{n} 曲", "cv.needNone": "変換が必要な曲はありません", "cv.convAll": "まとめて変換({n})", "sort.l": "並び順", "sort.asc": "あ→ん", "sort.desc": "ん→あ", "sort.added": "追加順", "sort.asc.t": "50音順(あ→ん)に並べます", "sort.desc.t": "50音の逆順(ん→あ)に並べます", "sort.added.t": "取り込んだ順に並べます", "yomi": "よみがな(並び替え用・なくてもOK)", "yomiEx": "例:たなか はなこ", "link.btn": "近くのスマホから取り込む", "link.btn.t": "スマホの画面に出る色のマス目をカメラで読み取って、曲を受け取ります(Wi-Fi・ネット不要)", "link.noMod": "受け取り機能を読み込めませんでした。ネットにつながっているときに、一度開き直してください。", "link.done": "スマホから{n}曲を取り込みました。", "set.smartSort": "スマート並び替え", "set.smartSort.d": "オフ:頭文字だけで並べます(頭文字が同じ曲は追加順)。オン:頭文字が同じときは、違いが出てくるところまで見て並べます。数字も 2→10 の順になります。",
   "cat.backup": "バックアップと復元", "bk.exp": "書き出す(バックアップ)", "bk.exp.d": "曲(音声ファイルごと)・スケーター・プレイリスト・設定を、1つのファイルにまとめます。別の端末で「復元」すると、今とまったく同じ状態になります。", "bk.sum": "いまの中身:曲 {a}・スケーター {b}人・プレイリスト {c}", "bk.save": "ファイルに保存", "bk.share": "ほかの端末へ送る", "bk.shareNo": "この端末からは直接送れなかったので、ファイルとして保存しました。Google ドライブや LINE などで送ってください。", "bk.making": "ファイルを作っています…", "bk.saved": "{f}({d})を保存しました。ダウンロード フォルダにあります。", "bk.sent": "{f} を送りました。", "bk.imp": "復元する", "bk.imp.d": "書き出したファイル(.otobako)を読み込み、そのときと同じ状態に戻します。今この端末にある曲・スケーター・プレイリストはすべて置き換わります。", "bk.pick": "ファイルを選ぶ", "bk.bad": "おとばこのバックアップファイルではないか、ファイルが壊れています。", "bk.confirm": "{date} に作ったバックアップです。\n曲 {a}・スケーター {b}人・プレイリスト {c}\n\n今この端末のデータはすべて置き換わります。復元しますか?", "bk.restoring": "復元しています… {n}/{m} 曲", "bk.done": "復元しました。読み直します…", "bk.fail": "うまくいきませんでした:{e}", "bk.space": "空き容量が足りないかもしれません(必要なのは約 {d})。続けますか?", "bk.empty": "まだ書き出すデータがありません。", "bk.tip": "送り方の例:Chromebook ではファイルアプリから Google ドライブへ入れ、スマホでは「ファイルを選ぶ」から Google ドライブのファイルを選びます。",
   'set.autoNext': '自動で連続再生', 'set.autoNext.d': 'オフにすると、1曲終わるごとに止まり、次の曲を用意して待ちます。再生ボタンで次が始まります。',
   'set.fadeIn': 'フェードイン', 'set.fadeIn.d': '曲の始まりと再開のときに、音をだんだん大きくします。', 'set.fadeInSec': 'フェードインの長さ',
@@ -298,11 +298,11 @@ en: {
   'link.destNew': '+ New category…',
   'link.destNewQ': 'Name of the new category',
   'link.toDest': ' → added to "{c}"',
-  'link.choose': 'How to receive from a phone',
+  'link.choose': 'Receive from a phone',
   'link.wifi': 'Receive over Wi-Fi',
   'link.wifiD': 'Fast. Connect the phone and Chromebook to the same Wi-Fi (or tethering).',
-  'link.opt': 'Receive by screen code (beta)',
-  'link.optD': 'No Wi-Fi or internet needed. The camera reads colored grids shown on the phone. Slow (a few minutes per song).',
+  'link.opt': 'Start receiving',
+  'link.optD': 'Shows a QR and starts the camera. It reads the colored grid on the phone, so no Wi-Fi or internet is needed.',
   'err.generic': 'An unexpected error occurred. Your data is kept. If it continues, check Diagnostics in Settings.',
   'db.blocked': 'Otobaco is open in another tab. Please close that tab.',
   'imp.stop': 'Stop',
@@ -554,7 +554,7 @@ en: {
   updateReady: 'A new version is ready. Reopen the app when playback is finished', noStorage: 'Saving is not available in this browser', toc: 'Contents', prev: 'Back', next: 'Next', finish: 'Done',
   'ex.songA': 'Song A', 'ex.songB': 'Song B', 'ex.songC': 'Song C', 'ex.songD': 'Song D', 'ex.skA': 'Skater A', 'ex.skB': 'Skater B', 'ex.clubA': 'Club A', 'ex.clubB': 'Club B',
   'cat.play': 'Playback', 'cat.tracks': 'Songs', 'cat.sound': 'Sound', 'cat.skate': 'Skating', 'cat.display': 'Display', 'cat.keys': 'Keyboard', 'cat.lang': 'Language', 'cat.about': 'About',
-  "set.convQ": "MP3 conversion quality", "set.convQ.d": "Converts songs that can’t be played as they are (WMA, AIFF, etc.) to MP3. “High” is 256 kbps (clean); “Low” is 128 kbps (half the size).", "opt.convQ.hi": "High", "opt.convQ.lo": "Low", "cv.row": "{k} → convert to MP3", "cv.rowT": "{k} can’t be played as is. Tap to convert to MP3", "cv.ask": "{n} song(s) are {k}, which can’t be played as is.\n\nConvert them to MP3? (Quality: {q}. You can change this under Settings → Songs.)", "cv.later": "To convert later, tap “→ convert to MP3” on the song row.", "cv.noFF": "The converter isn’t ready yet. Try again while connected to the internet.", "cv.fail": "Couldn’t convert {s}{e}", "cv.failN": "{n} song(s) couldn’t be converted ({s}). They may be copy-protected or damaged.", "cv.done": "Converted {n} song(s) to MP3.", "cv.stop": "Stop", "cv.prep": "Preparing the converter… {p}%", "cv.starting": "Starting conversion…", "cv.now": "Converting to MP3 {n}/{m}", "cv.cantPlay": "“{s}” is {k} and can’t be played. Use “→ convert to MP3” on its row.", "cv.st.ready": "Converter: ready (works offline)", "cv.st.loading": "Converter: downloading… {p}%", "cv.st.error": "Converter: download failed", "cv.st.none": "Converter: not prepared yet (prepares automatically when online)", "cv.prepNow": "Prepare now", "cv.need": "Songs to convert: {n}", "cv.needNone": "No songs need converting", "cv.convAll": "Convert all ({n})", "sort.l": "Sort", "sort.asc": "A→Z", "sort.desc": "Z→A", "sort.added": "Added", "sort.asc.t": "Sort in gojūon order (あ→ん) / A→Z", "sort.desc.t": "Reverse order (ん→あ) / Z→A", "sort.added.t": "Sort by the order they were added", "yomi": "Reading (for sorting, optional)", "yomiEx": "e.g. たなか はなこ", "link.btn": "Import from a nearby phone", "link.btn.t": "Receive songs over Wi-Fi — just scan the QR with the phone camera (no app needed)", "link.noMod": "Couldn’t load the receiver. Reopen the app once while connected to the internet.", "link.done": "Imported {n} song(s) from the phone.", "set.smartSort": "Smart sort", "set.smartSort.d": "Off: sorts by the first character only (same first character keeps the order added). On: when first characters match, it compares on to where the names differ. Numbers also sort 2 → 10.",
+  "set.convQ": "MP3 conversion quality", "set.convQ.d": "Converts songs that can’t be played as they are (WMA, AIFF, etc.) to MP3. “High” is 256 kbps (clean); “Low” is 128 kbps (half the size).", "opt.convQ.hi": "High", "opt.convQ.lo": "Low", "cv.row": "{k} → convert to MP3", "cv.rowT": "{k} can’t be played as is. Tap to convert to MP3", "cv.ask": "{n} song(s) are {k}, which can’t be played as is.\n\nConvert them to MP3? (Quality: {q}. You can change this under Settings → Songs.)", "cv.later": "To convert later, tap “→ convert to MP3” on the song row.", "cv.noFF": "The converter isn’t ready yet. Try again while connected to the internet.", "cv.fail": "Couldn’t convert {s}{e}", "cv.failN": "{n} song(s) couldn’t be converted ({s}). They may be copy-protected or damaged.", "cv.done": "Converted {n} song(s) to MP3.", "cv.stop": "Stop", "cv.prep": "Preparing the converter… {p}%", "cv.starting": "Starting conversion…", "cv.now": "Converting to MP3 {n}/{m}", "cv.cantPlay": "“{s}” is {k} and can’t be played. Use “→ convert to MP3” on its row.", "cv.st.ready": "Converter: ready (works offline)", "cv.st.loading": "Converter: downloading… {p}%", "cv.st.error": "Converter: download failed", "cv.st.none": "Converter: not prepared yet (prepares automatically when online)", "cv.prepNow": "Prepare now", "cv.need": "Songs to convert: {n}", "cv.needNone": "No songs need converting", "cv.convAll": "Convert all ({n})", "sort.l": "Sort", "sort.asc": "A→Z", "sort.desc": "Z→A", "sort.added": "Added", "sort.asc.t": "Sort in gojūon order (あ→ん) / A→Z", "sort.desc.t": "Reverse order (ん→あ) / Z→A", "sort.added.t": "Sort by the order they were added", "yomi": "Reading (for sorting, optional)", "yomiEx": "e.g. たなか はなこ", "link.btn": "Import from a nearby phone", "link.btn.t": "Receive songs by reading the colored grid on the phone screen with the camera (no Wi-Fi or internet)", "link.noMod": "Couldn’t load the receiver. Reopen the app once while connected to the internet.", "link.done": "Imported {n} song(s) from the phone.", "set.smartSort": "Smart sort", "set.smartSort.d": "Off: sorts by the first character only (same first character keeps the order added). On: when first characters match, it compares on to where the names differ. Numbers also sort 2 → 10.",
   "cat.backup": "Backup & restore", "bk.exp": "Export (backup)", "bk.exp.d": "Packs songs (including the audio files), skaters, playlists and settings into one file. Restoring it on another device gives you exactly the same state.", "bk.sum": "Now: {a} songs · {b} skaters · {c} playlists", "bk.save": "Save to file", "bk.share": "Send to another device", "bk.shareNo": "Couldn’t send directly from this device, so the file was saved instead. Send it with Google Drive, a messaging app, etc.", "bk.making": "Creating the file…", "bk.saved": "Saved {f} ({d}) to your Downloads folder.", "bk.sent": "Sent {f}.", "bk.imp": "Restore", "bk.imp.d": "Reads an exported file (.otobako) and returns to that exact state. All songs, skaters and playlists currently on this device will be replaced.", "bk.pick": "Choose file", "bk.bad": "This is not an Otobako backup file, or the file is damaged.", "bk.confirm": "Backup made on {date}.\n{a} songs · {b} skaters · {c} playlists\n\nEverything on this device will be replaced. Restore?", "bk.restoring": "Restoring… {n}/{m} songs", "bk.done": "Restored. Reloading…", "bk.fail": "Something went wrong: {e}", "bk.space": "There may not be enough free space (about {d} needed). Continue?", "bk.empty": "There is nothing to export yet.", "bk.tip": "Example: on a Chromebook, put the file in Google Drive from the Files app; on a phone, use “Choose file” and pick it from Google Drive.",
   'set.autoNext': 'Continuous playback', 'set.autoNext.d': 'When off, playback stops after each song and the next one waits. Press play to start it.',
   'set.fadeIn': 'Fade in', 'set.fadeIn.d': 'Gradually raise the volume when a song starts or resumes.', 'set.fadeInSec': 'Fade-in length',
@@ -589,11 +589,11 @@ ko: {
   'link.destNew': '＋ 새 분류 만들기…',
   'link.destNewQ': '새 분류 이름',
   'link.toDest': ' → 「{c}」에 넣었습니다',
-  'link.choose': '스마트폰에서 받는 방법',
+  'link.choose': '스마트폰에서 받기',
   'link.wifi': 'Wi-Fi로 연결해 받기',
   'link.wifiD': '빠름. 스마트폰과 Chromebook을 같은 Wi-Fi(테더링)에 연결합니다.',
-  'link.opt': '화면 코드로 받기(시험판)',
-  'link.optD': 'Wi-Fi·인터넷 불필요. 스마트폰에 나오는 색 격자를 카메라로 읽습니다. 시간이 걸립니다(곡당 몇 분).',
+  'link.opt': '받기 시작',
+  'link.optD': 'QR을 표시하고 카메라를 켭니다. 스마트폰의 색 격자를 읽으므로 Wi-Fi·인터넷이 필요 없습니다.',
   'err.generic': '예상치 못한 오류가 발생했습니다. 데이터는 보존됩니다. 계속되면 설정의 "진단"을 확인하세요.',
   'db.blocked': '다른 탭에서 Otobaco가 열려 있습니다. 해당 탭을 닫아 주세요.',
   'imp.stop': '중지',
@@ -845,7 +845,7 @@ ko: {
   updateReady: '새 버전이 있습니다. 재생이 끝나면 앱을 다시 여세요', noStorage: '이 브라우저에서는 저장 기능을 사용할 수 없습니다', toc: '목차', prev: '이전', next: '다음', finish: '끝내기',
   'ex.songA': '곡A', 'ex.songB': '곡B', 'ex.songC': '곡C', 'ex.songD': '곡D', 'ex.skA': '스케이터A', 'ex.skB': '스케이터B', 'ex.clubA': '클럽A', 'ex.clubB': '클럽B',
   'cat.play': '재생', 'cat.tracks': '곡 조정', 'cat.sound': '음질', 'cat.skate': '스케이트', 'cat.display': '표시', 'cat.keys': '키보드', 'cat.lang': '언어', 'cat.about': '정보',
-  "set.convQ": "MP3 변환 음질", "set.convQ.d": "WMA·AIFF 등 그대로는 재생할 수 없는 곡을 MP3로 변환합니다. 「높음」은 256kbps(깨끗함), 「낮음」은 128kbps(용량 절반).", "opt.convQ.hi": "높음", "opt.convQ.lo": "낮음", "cv.row": "{k}→MP3 변환", "cv.rowT": "{k}은(는) 그대로 재생할 수 없습니다. 누르면 MP3로 변환합니다", "cv.ask": "{k} 곡이 {n}곡 있습니다. 그대로는 재생할 수 없습니다.\n\nMP3로 변환할까요? (음질: {q}. 설정의 「곡 조정」에서 바꿀 수 있습니다)", "cv.later": "나중에 변환하려면 곡 행의 「→MP3 변환」을 누르세요.", "cv.noFF": "변환 기능이 아직 준비되지 않았습니다. 인터넷에 연결된 상태에서 다시 시도하세요.", "cv.fail": "변환하지 못했습니다 {s}{e}", "cv.failN": "{n}곡은 변환하지 못했습니다({s}). 복사 방지가 걸린 곡이거나 파일이 손상되었을 수 있습니다.", "cv.done": "{n}곡을 MP3로 변환했습니다.", "cv.stop": "중지", "cv.prep": "변환 기능 준비 중… {p}%", "cv.starting": "변환을 시작하는 중…", "cv.now": "MP3로 변환 중 {n}/{m}", "cv.cantPlay": "‘{s}’은(는) {k}라서 재생할 수 없습니다. 곡 행의 「→MP3 변환」으로 변환하세요.", "cv.st.ready": "변환 기능: 준비 완료(오프라인에서도 사용 가능)", "cv.st.loading": "변환 기능: 내려받는 중… {p}%", "cv.st.error": "변환 기능: 내려받기 실패", "cv.st.none": "변환 기능: 아직 준비 안 됨(인터넷에 연결되면 자동 준비)", "cv.prepNow": "지금 준비", "cv.need": "변환이 필요한 곡: {n}곡", "cv.needNone": "변환이 필요한 곡이 없습니다", "cv.convAll": "모두 변환({n})", "sort.l": "정렬", "sort.asc": "가→하", "sort.desc": "하→가", "sort.added": "추가순", "sort.asc.t": "50음순(あ→ん) / 가나다순으로 정렬합니다", "sort.desc.t": "반대 순서(ん→あ)로 정렬합니다", "sort.added.t": "가져온 순서대로 정렬합니다", "yomi": "읽는 법(정렬용, 없어도 됨)", "yomiEx": "예: たなか はなこ", "link.btn": "가까운 스마트폰에서 가져오기", "link.btn.t": "스마트폰 카메라로 QR만 읽으면 Wi-Fi로 연결해 곡을 받습니다(앱 불필요)", "link.noMod": "받기 기능을 불러오지 못했습니다. 인터넷에 연결된 상태에서 앱을 한 번 다시 열어 주세요.", "link.done": "스마트폰에서 {n}곡을 가져왔습니다.", "set.smartSort": "스마트 정렬", "set.smartSort.d": "끔: 첫 글자만으로 정렬합니다(첫 글자가 같으면 추가한 순서). 켬: 첫 글자가 같으면 달라지는 부분까지 비교해 정렬합니다. 숫자도 2 → 10 순서가 됩니다.",
+  "set.convQ": "MP3 변환 음질", "set.convQ.d": "WMA·AIFF 등 그대로는 재생할 수 없는 곡을 MP3로 변환합니다. 「높음」은 256kbps(깨끗함), 「낮음」은 128kbps(용량 절반).", "opt.convQ.hi": "높음", "opt.convQ.lo": "낮음", "cv.row": "{k}→MP3 변환", "cv.rowT": "{k}은(는) 그대로 재생할 수 없습니다. 누르면 MP3로 변환합니다", "cv.ask": "{k} 곡이 {n}곡 있습니다. 그대로는 재생할 수 없습니다.\n\nMP3로 변환할까요? (음질: {q}. 설정의 「곡 조정」에서 바꿀 수 있습니다)", "cv.later": "나중에 변환하려면 곡 행의 「→MP3 변환」을 누르세요.", "cv.noFF": "변환 기능이 아직 준비되지 않았습니다. 인터넷에 연결된 상태에서 다시 시도하세요.", "cv.fail": "변환하지 못했습니다 {s}{e}", "cv.failN": "{n}곡은 변환하지 못했습니다({s}). 복사 방지가 걸린 곡이거나 파일이 손상되었을 수 있습니다.", "cv.done": "{n}곡을 MP3로 변환했습니다.", "cv.stop": "중지", "cv.prep": "변환 기능 준비 중… {p}%", "cv.starting": "변환을 시작하는 중…", "cv.now": "MP3로 변환 중 {n}/{m}", "cv.cantPlay": "‘{s}’은(는) {k}라서 재생할 수 없습니다. 곡 행의 「→MP3 변환」으로 변환하세요.", "cv.st.ready": "변환 기능: 준비 완료(오프라인에서도 사용 가능)", "cv.st.loading": "변환 기능: 내려받는 중… {p}%", "cv.st.error": "변환 기능: 내려받기 실패", "cv.st.none": "변환 기능: 아직 준비 안 됨(인터넷에 연결되면 자동 준비)", "cv.prepNow": "지금 준비", "cv.need": "변환이 필요한 곡: {n}곡", "cv.needNone": "변환이 필요한 곡이 없습니다", "cv.convAll": "모두 변환({n})", "sort.l": "정렬", "sort.asc": "가→하", "sort.desc": "하→가", "sort.added": "추가순", "sort.asc.t": "50음순(あ→ん) / 가나다순으로 정렬합니다", "sort.desc.t": "반대 순서(ん→あ)로 정렬합니다", "sort.added.t": "가져온 순서대로 정렬합니다", "yomi": "읽는 법(정렬용, 없어도 됨)", "yomiEx": "예: たなか はなこ", "link.btn": "가까운 스마트폰에서 가져오기", "link.btn.t": "스마트폰 화면의 색 격자를 카메라로 읽어 곡을 받습니다(Wi-Fi·인터넷 불필요)", "link.noMod": "받기 기능을 불러오지 못했습니다. 인터넷에 연결된 상태에서 앱을 한 번 다시 열어 주세요.", "link.done": "스마트폰에서 {n}곡을 가져왔습니다.", "set.smartSort": "스마트 정렬", "set.smartSort.d": "끔: 첫 글자만으로 정렬합니다(첫 글자가 같으면 추가한 순서). 켬: 첫 글자가 같으면 달라지는 부분까지 비교해 정렬합니다. 숫자도 2 → 10 순서가 됩니다.",
   "cat.backup": "백업 및 복원", "bk.exp": "내보내기(백업)", "bk.exp.d": "곡(음성 파일 포함)·스케이터·재생목록·설정을 하나의 파일로 묶습니다. 다른 기기에서 「복원」하면 지금과 똑같은 상태가 됩니다.", "bk.sum": "현재: 곡 {a}·스케이터 {b}명·재생목록 {c}", "bk.save": "파일로 저장", "bk.share": "다른 기기로 보내기", "bk.shareNo": "이 기기에서는 바로 보낼 수 없어 파일로 저장했습니다. Google 드라이브나 메신저 등으로 보내 주세요.", "bk.making": "파일을 만드는 중…", "bk.saved": "{f}({d})을(를) 다운로드 폴더에 저장했습니다.", "bk.sent": "{f}을(를) 보냈습니다.", "bk.imp": "복원하기", "bk.imp.d": "내보낸 파일(.otobako)을 읽어 그때와 똑같은 상태로 되돌립니다. 지금 이 기기에 있는 곡·스케이터·재생목록은 모두 바뀝니다.", "bk.pick": "파일 선택", "bk.bad": "오토바코 백업 파일이 아니거나 파일이 손상되었습니다.", "bk.confirm": "{date}에 만든 백업입니다.\n곡 {a}·스케이터 {b}명·재생목록 {c}\n\n이 기기의 데이터가 모두 바뀝니다. 복원할까요?", "bk.restoring": "복원 중… {n}/{m}곡", "bk.done": "복원했습니다. 다시 불러옵니다…", "bk.fail": "실패했습니다: {e}", "bk.space": "저장 공간이 부족할 수 있습니다(약 {d} 필요). 계속할까요?", "bk.empty": "아직 내보낼 데이터가 없습니다.", "bk.tip": "예: Chromebook에서는 파일 앱에서 Google 드라이브에 넣고, 휴대폰에서는 「파일 선택」으로 Google 드라이브의 파일을 고릅니다.",
   'set.autoNext': '자동 연속 재생', 'set.autoNext.d': '끄면 한 곡이 끝날 때마다 멈추고 다음 곡을 준비해 기다립니다. 재생 버튼으로 시작합니다.',
   'set.fadeIn': '페이드 인', 'set.fadeIn.d': '곡을 시작하거나 다시 재생할 때 소리를 점점 크게 합니다.', 'set.fadeInSec': '페이드 인 길이',
@@ -889,7 +889,7 @@ ja: [
     <ul><li><b>ファイルを取り込む</b>:${x.n.sa}・${x.n.sb}…を選びます。選ぶ画面の左側から <b>Googleドライブ・マイファイル・USBメモリ</b> を開けます。</li>
     <li><b>フォルダごと</b>:フォルダの中の曲をまとめて取り込みます。フォルダ名がそのまま<b>分類</b>になります。</li>
     <li>ファイルを画面にドラッグしても取り込めます。</li>
-    <li><b>近くのスマホから取り込む</b>:「操作」のボタンを押し、出てきたQRをスマホのカメラで読み取ります。開いたページで曲を選んで送り、スマホに出たQRをChromebookのカメラに見せるとつながります(アプリは不要)。つなぐ前に、スマホの「テザリング」をオンにして、ChromebookをそのWi-Fiにつないでおきます。ネットがなくても送れます。</li></ul>
+    <li><b>近くのスマホから取り込む</b>:「操作」のボタンを押して行先の分類を選び、出てきたQRをスマホのカメラで読み取ります。開いたページで曲を選んで「コードを表示する」を押し、スマホをChromebookのカメラに向けて立てかけると、画面の色のマス目から曲が届きます。Wi-Fiもネットも要りません。</li></ul>
     <p class="note">曲はこの端末の中に保存されるので、USBメモリを抜いても再生できます。同じ曲は二重に入りません。</p>`},
   {t: '2. 曲を整理する', b: x => `
     ${x.song(x.n.sa, '0:30')}${x.song(x.n.sb, '2:50')}
@@ -980,7 +980,7 @@ en: [
     <ul><li><b>Import files</b>: choose ${x.n.sa}, ${x.n.sb}… <b>Google Drive, My files and USB drives</b> are on the left of the file picker.</li>
     <li><b>Import folder</b>: imports every song in a folder. The folder name becomes the <b>category</b>.</li>
     <li>You can also drag files onto the screen.</li>
-    <li><b>Import from a nearby phone</b>: tap the button under “Actions”, scan the QR with the phone camera, pick songs on the page that opens, and show the phone’s QR to the Chromebook camera (no app needed). Before connecting, turn on tethering on the phone and join the Chromebook to that Wi-Fi. No internet needed.</li></ul>
+    <li><b>Import from a nearby phone</b>: tap the button under “Actions”, choose a destination category, and scan the QR with the phone camera. Pick songs on the page that opens, tap “Show code”, and stand the phone facing the Chromebook camera — the songs arrive through the colored grid on the screen. No Wi-Fi or internet needed.</li></ul>
     <p class="note">Songs are stored on this device, so they still play after you unplug the USB drive. The same song is never imported twice.</p>`},
   {t: '2. Organize songs', b: x => `
     ${x.song(x.n.sa, '0:30')}${x.song(x.n.sb, '2:50')}
@@ -1071,7 +1071,7 @@ ko: [
     <ul><li><b>파일 가져오기</b>: ${x.n.sa}·${x.n.sb}…를 고릅니다. 선택 화면 왼쪽에서 <b>Google 드라이브·내 파일·USB</b>를 열 수 있습니다.</li>
     <li><b>폴더째로</b>: 폴더 안의 곡을 한꺼번에 가져옵니다. 폴더 이름이 그대로 <b>분류</b>가 됩니다.</li>
     <li>파일을 화면에 끌어다 놓아도 가져올 수 있습니다.</li>
-    <li><b>가까운 스마트폰에서 가져오기</b>: 「조작」의 버튼을 누르고, 나온 QR을 스마트폰 카메라로 읽습니다. 열린 페이지에서 곡을 골라 보내고, 스마트폰에 나온 QR을 Chromebook 카메라에 보여 주면 연결됩니다(앱 불필요). 연결 전에 스마트폰의 테더링을 켜고 Chromebook을 그 Wi-Fi에 연결해 두세요. 인터넷이 없어도 보낼 수 있습니다.</li></ul>
+    <li><b>가까운 스마트폰에서 가져오기</b>: 「조작」의 버튼을 누르고 저장할 분류를 고른 뒤, 나온 QR을 스마트폰 카메라로 읽습니다. 열린 페이지에서 곡을 골라 「코드 표시」를 누르고 스마트폰을 Chromebook 카메라를 향해 세워 두면, 화면의 색 격자로 곡이 전송됩니다. Wi-Fi·인터넷이 필요 없습니다.</li></ul>
     <p class="note">곡은 이 기기 안에 저장되므로 USB를 빼도 재생할 수 있습니다. 같은 곡은 두 번 들어가지 않습니다.</p>`},
   {t: '2. 곡 정리하기', b: x => `
     ${x.song(x.n.sa, '0:30')}${x.song(x.n.sb, '2:50')}
@@ -1159,11 +1159,11 @@ I18N.zht = {
   'link.destNew': '＋ 建立新分類…',
   'link.destNewQ': '新分類的名稱',
   'link.toDest': ' → 已放入「{c}」',
-  'link.choose': '從手機接收的方式',
+  'link.choose': '從手機接收',
   'link.wifi': '透過 Wi-Fi 接收',
   'link.wifiD': '速度快。手機與 Chromebook 需連到同一個 Wi-Fi(或網路共享)。',
-  'link.opt': '以畫面代碼接收(測試版)',
-  'link.optD': '不需 Wi-Fi 或網路。用相機讀取手機上顯示的彩色方格。較花時間(每首約數分鐘)。',
+  'link.opt': '開始接收',
+  'link.optD': '顯示 QR 碼並啟動相機。讀取手機上的彩色方格,不需 Wi-Fi 或網路。',
   'err.generic': '發生未預期的錯誤。資料已保留。若持續發生,請查看設定中的「診斷」。',
   'db.blocked': '另一個分頁已開啟 Otobaco,請關閉該分頁。',
   'imp.stop': '中止',
@@ -1415,7 +1415,7 @@ I18N.zht = {
   updateReady: '有新版本。播放結束後請重新開啟應用程式', noStorage: '這個瀏覽器無法使用儲存功能', toc: '目錄', prev: '上一頁', next: '下一頁', finish: '完成',
   'ex.songA': '歌曲A', 'ex.songB': '歌曲B', 'ex.songC': '歌曲C', 'ex.songD': '歌曲D', 'ex.skA': '選手A', 'ex.skB': '選手B', 'ex.clubA': '俱樂部A', 'ex.clubB': '俱樂部B',
   'cat.play': '播放', 'cat.tracks': '歌曲調整', 'cat.sound': '音質', 'cat.skate': '滑冰', 'cat.display': '顯示', 'cat.keys': '鍵盤', 'cat.lang': '語言', 'cat.about': '資訊',
-  "set.convQ": "轉成 MP3 的音質", "set.convQ.d": "把 WMA、AIFF 等無法直接播放的歌曲轉成 MP3。「高」為 256kbps(清晰),「低」為 128kbps(容量減半)。", "opt.convQ.hi": "高", "opt.convQ.lo": "低", "cv.row": "{k}→轉成MP3", "cv.rowT": "{k} 無法直接播放。按下即可轉成 MP3", "cv.ask": "有 {n} 首 {k} 歌曲,無法直接播放。\n\n要轉成 MP3 嗎?(音質:{q}。可在設定的「歌曲調整」中變更)", "cv.later": "之後要轉換時,請按歌曲列上的「→轉成MP3」。", "cv.noFF": "轉換功能尚未準備好。請在連上網路時再試一次。", "cv.fail": "無法轉換 {s}{e}", "cv.failN": "有 {n} 首無法轉換({s})。可能有防拷保護或檔案已損壞。", "cv.done": "已將 {n} 首轉成 MP3。", "cv.stop": "停止", "cv.prep": "正在準備轉換功能… {p}%", "cv.starting": "正在開始轉換…", "cv.now": "正在轉成 MP3 {n}/{m}", "cv.cantPlay": "「{s}」是 {k},無法播放。請用歌曲列上的「→轉成MP3」轉換。", "cv.st.ready": "轉換功能:已就緒(離線也能用)", "cv.st.loading": "轉換功能:下載中… {p}%", "cv.st.error": "轉換功能:下載失敗", "cv.st.none": "轉換功能:尚未準備(連上網路後會自動準備)", "cv.prepNow": "立即準備", "cv.need": "需要轉換的歌曲:{n} 首", "cv.needNone": "沒有需要轉換的歌曲", "cv.convAll": "全部轉換({n})", "sort.l": "排序", "sort.asc": "あ→ん", "sort.desc": "ん→あ", "sort.added": "加入順", "sort.asc.t": "依五十音順(あ→ん)排列", "sort.desc.t": "依五十音倒序(ん→あ)排列", "sort.added.t": "依匯入的順序排列", "yomi": "讀音(排序用,可不填)", "yomiEx": "例:たなか はなこ", "link.btn": "從附近的手機匯入", "link.btn.t": "用手機相機掃描 QR 碼,即可透過 Wi-Fi 接收歌曲(不需 App)", "link.noMod": "無法載入接收功能。請在連上網路時重新開啟一次。", "link.done": "已從手機匯入 {n} 首。", "set.smartSort": "智慧排序", "set.smartSort.d": "關閉:只依第一個字排序(第一個字相同時依加入順序)。開啟:第一個字相同時,會比到出現差異的地方再排序。數字也會依 2→10 排列。",
+  "set.convQ": "轉成 MP3 的音質", "set.convQ.d": "把 WMA、AIFF 等無法直接播放的歌曲轉成 MP3。「高」為 256kbps(清晰),「低」為 128kbps(容量減半)。", "opt.convQ.hi": "高", "opt.convQ.lo": "低", "cv.row": "{k}→轉成MP3", "cv.rowT": "{k} 無法直接播放。按下即可轉成 MP3", "cv.ask": "有 {n} 首 {k} 歌曲,無法直接播放。\n\n要轉成 MP3 嗎?(音質:{q}。可在設定的「歌曲調整」中變更)", "cv.later": "之後要轉換時,請按歌曲列上的「→轉成MP3」。", "cv.noFF": "轉換功能尚未準備好。請在連上網路時再試一次。", "cv.fail": "無法轉換 {s}{e}", "cv.failN": "有 {n} 首無法轉換({s})。可能有防拷保護或檔案已損壞。", "cv.done": "已將 {n} 首轉成 MP3。", "cv.stop": "停止", "cv.prep": "正在準備轉換功能… {p}%", "cv.starting": "正在開始轉換…", "cv.now": "正在轉成 MP3 {n}/{m}", "cv.cantPlay": "「{s}」是 {k},無法播放。請用歌曲列上的「→轉成MP3」轉換。", "cv.st.ready": "轉換功能:已就緒(離線也能用)", "cv.st.loading": "轉換功能:下載中… {p}%", "cv.st.error": "轉換功能:下載失敗", "cv.st.none": "轉換功能:尚未準備(連上網路後會自動準備)", "cv.prepNow": "立即準備", "cv.need": "需要轉換的歌曲:{n} 首", "cv.needNone": "沒有需要轉換的歌曲", "cv.convAll": "全部轉換({n})", "sort.l": "排序", "sort.asc": "あ→ん", "sort.desc": "ん→あ", "sort.added": "加入順", "sort.asc.t": "依五十音順(あ→ん)排列", "sort.desc.t": "依五十音倒序(ん→あ)排列", "sort.added.t": "依匯入的順序排列", "yomi": "讀音(排序用,可不填)", "yomiEx": "例:たなか はなこ", "link.btn": "從附近的手機匯入", "link.btn.t": "用相機讀取手機畫面上的彩色方格來接收歌曲(不需 Wi-Fi 或網路)", "link.noMod": "無法載入接收功能。請在連上網路時重新開啟一次。", "link.done": "已從手機匯入 {n} 首。", "set.smartSort": "智慧排序", "set.smartSort.d": "關閉:只依第一個字排序(第一個字相同時依加入順序)。開啟:第一個字相同時,會比到出現差異的地方再排序。數字也會依 2→10 排列。",
   "cat.backup": "備份與還原", "bk.exp": "匯出(備份)", "bk.exp.d": "把歌曲(含音訊檔)、選手、播放清單和設定打包成一個檔案。在別的裝置上「還原」,就會變成和現在完全相同的狀態。", "bk.sum": "目前:歌曲 {a}・選手 {b}人・播放清單 {c}", "bk.save": "儲存為檔案", "bk.share": "傳送到其他裝置", "bk.shareNo": "這台裝置無法直接傳送,已改為儲存檔案。請用 Google 雲端硬碟或通訊軟體等傳送。", "bk.making": "正在建立檔案…", "bk.saved": "已將 {f}({d})儲存到下載資料夾。", "bk.sent": "已傳送 {f}。", "bk.imp": "還原", "bk.imp.d": "讀取匯出的檔案(.otobako),回到當時完全相同的狀態。這台裝置目前的歌曲、選手和播放清單將全部被取代。", "bk.pick": "選擇檔案", "bk.bad": "這不是 Otobako 的備份檔,或檔案已損壞。", "bk.confirm": "這是 {date} 建立的備份。\n歌曲 {a}・選手 {b}人・播放清單 {c}\n\n這台裝置的資料將全部被取代。要還原嗎?", "bk.restoring": "正在還原… {n}/{m} 首", "bk.done": "已還原,正在重新載入…", "bk.fail": "失敗了:{e}", "bk.space": "可用空間可能不足(約需 {d})。要繼續嗎?", "bk.empty": "目前沒有可匯出的資料。", "bk.tip": "例如:在 Chromebook 用「檔案」App 放到 Google 雲端硬碟,在手機上用「選擇檔案」從 Google 雲端硬碟選取。",
   'set.autoNext': '自動連續播放', 'set.autoNext.d': '關閉後,每首歌結束都會停下,準備好下一首等待。按播放按鈕開始。',
   'set.fadeIn': '淡入', 'set.fadeIn.d': '歌曲開始和恢復播放時,音量逐漸變大。', 'set.fadeInSec': '淡入時長',
@@ -1455,7 +1455,7 @@ TUT_I18N.zht = [
     <ul><li><b>匯入檔案</b>:選擇${x.n.sa}、${x.n.sb}…。在選擇介面的左側可以開啟 <b>Google 雲端硬碟、我的檔案和 USB 隨身碟</b>。</li>
     <li><b>匯入資料夾</b>:一次匯入資料夾中的所有歌曲。資料夾名稱直接成為<b>分類</b>。</li>
     <li>也可以把檔案拖到畫面上匯入。</li>
-    <li><b>從附近的手機匯入</b>:按「操作」裡的按鈕,用手機相機掃描出現的 QR 碼。在開啟的頁面選歌並傳送,再把手機上出現的 QR 碼對準 Chromebook 的相機即可連線(不需 App)。連線前,請先開啟手機的「網路分享(熱點)」,並讓 Chromebook 連上該 Wi-Fi。沒有網路也能傳送。</li></ul>
+    <li><b>從附近的手機匯入</b>:按「操作」裡的按鈕並選擇存放的分類,再用手機相機掃描出現的 QR 碼。在開啟的頁面選歌並按「顯示代碼」,把手機立起來對準 Chromebook 的相機,歌曲就會透過畫面上的彩色方格傳過來。不需要 Wi-Fi 或網路。</li></ul>
     <p class="note">歌曲儲存在本裝置中,拔掉 USB 隨身碟也能播放。同一首歌不會重複匯入。</p>`},
   {t: '2. 整理歌曲', b: x => `
     ${x.song(x.n.sa, '0:30')}${x.song(x.n.sb, '2:50')}
@@ -1542,11 +1542,11 @@ I18N.zhs = {
   'link.destNew': '＋ 新建分类…',
   'link.destNewQ': '新分类的名称',
   'link.toDest': ' → 已放入"{c}"',
-  'link.choose': '从手机接收的方式',
+  'link.choose': '从手机接收',
   'link.wifi': '通过 Wi-Fi 接收',
   'link.wifiD': '速度快。手机与 Chromebook 需连到同一个 Wi-Fi(或热点)。',
-  'link.opt': '用屏幕代码接收(测试版)',
-  'link.optD': '无需 Wi-Fi 或网络。用摄像头读取手机上显示的彩色方格。较花时间(每首约几分钟)。',
+  'link.opt': '开始接收',
+  'link.optD': '显示二维码并启动摄像头。读取手机上的彩色方格,无需 Wi-Fi 或网络。',
   'err.generic': '发生未预期的错误。数据已保留。若持续发生,请查看设置中的"诊断"。',
   'db.blocked': '另一个标签页已打开 Otobaco,请关闭该标签页。',
   'imp.stop': '中止',
@@ -1798,7 +1798,7 @@ I18N.zhs = {
   updateReady: '有新版本。播放结束后请重新打开应用', noStorage: '此浏览器无法使用保存功能', toc: '目录', prev: '上一页', next: '下一页', finish: '完成',
   'ex.songA': '歌曲A', 'ex.songB': '歌曲B', 'ex.songC': '歌曲C', 'ex.songD': '歌曲D', 'ex.skA': '选手A', 'ex.skB': '选手B', 'ex.clubA': '俱乐部A', 'ex.clubB': '俱乐部B',
   'cat.play': '播放', 'cat.tracks': '歌曲调整', 'cat.sound': '音质', 'cat.skate': '滑冰', 'cat.display': '显示', 'cat.keys': '键盘', 'cat.lang': '语言', 'cat.about': '信息',
-  "set.convQ": "转成 MP3 的音质", "set.convQ.d": "把 WMA、AIFF 等无法直接播放的歌曲转成 MP3。“高”为 256kbps(清晰),“低”为 128kbps(容量减半)。", "opt.convQ.hi": "高", "opt.convQ.lo": "低", "cv.row": "{k}→转成MP3", "cv.rowT": "{k} 无法直接播放。点一下即可转成 MP3", "cv.ask": "有 {n} 首 {k} 歌曲,无法直接播放。\n\n要转成 MP3 吗?(音质:{q}。可在设置的“歌曲调整”中更改)", "cv.later": "之后要转换时,请点歌曲行上的“→转成MP3”。", "cv.noFF": "转换功能尚未准备好。请在联网时再试一次。", "cv.fail": "无法转换 {s}{e}", "cv.failN": "有 {n} 首无法转换({s})。可能有防复制保护或文件已损坏。", "cv.done": "已将 {n} 首转成 MP3。", "cv.stop": "停止", "cv.prep": "正在准备转换功能… {p}%", "cv.starting": "正在开始转换…", "cv.now": "正在转成 MP3 {n}/{m}", "cv.cantPlay": "“{s}”是 {k},无法播放。请用歌曲行上的“→转成MP3”转换。", "cv.st.ready": "转换功能:已就绪(离线也能用)", "cv.st.loading": "转换功能:下载中… {p}%", "cv.st.error": "转换功能:下载失败", "cv.st.none": "转换功能:尚未准备(联网后会自动准备)", "cv.prepNow": "立即准备", "cv.need": "需要转换的歌曲:{n} 首", "cv.needNone": "没有需要转换的歌曲", "cv.convAll": "全部转换({n})", "sort.l": "排序", "sort.asc": "あ→ん", "sort.desc": "ん→あ", "sort.added": "添加顺", "sort.asc.t": "按五十音顺序(あ→ん)排列", "sort.desc.t": "按五十音倒序(ん→あ)排列", "sort.added.t": "按导入的顺序排列", "yomi": "读音(排序用,可不填)", "yomiEx": "例:たなか はなこ", "link.btn": "从附近的手机导入", "link.btn.t": "用手机相机扫描二维码,即可通过 Wi-Fi 接收歌曲(无需 App)", "link.noMod": "无法加载接收功能。请在联网时重新打开一次。", "link.done": "已从手机导入 {n} 首。", "set.smartSort": "智能排序", "set.smartSort.d": "关闭:只按第一个字排序(第一个字相同时按添加顺序)。开启:第一个字相同时,会比到出现差异的地方再排序。数字也会按 2→10 排列。",
+  "set.convQ": "转成 MP3 的音质", "set.convQ.d": "把 WMA、AIFF 等无法直接播放的歌曲转成 MP3。“高”为 256kbps(清晰),“低”为 128kbps(容量减半)。", "opt.convQ.hi": "高", "opt.convQ.lo": "低", "cv.row": "{k}→转成MP3", "cv.rowT": "{k} 无法直接播放。点一下即可转成 MP3", "cv.ask": "有 {n} 首 {k} 歌曲,无法直接播放。\n\n要转成 MP3 吗?(音质:{q}。可在设置的“歌曲调整”中更改)", "cv.later": "之后要转换时,请点歌曲行上的“→转成MP3”。", "cv.noFF": "转换功能尚未准备好。请在联网时再试一次。", "cv.fail": "无法转换 {s}{e}", "cv.failN": "有 {n} 首无法转换({s})。可能有防复制保护或文件已损坏。", "cv.done": "已将 {n} 首转成 MP3。", "cv.stop": "停止", "cv.prep": "正在准备转换功能… {p}%", "cv.starting": "正在开始转换…", "cv.now": "正在转成 MP3 {n}/{m}", "cv.cantPlay": "“{s}”是 {k},无法播放。请用歌曲行上的“→转成MP3”转换。", "cv.st.ready": "转换功能:已就绪(离线也能用)", "cv.st.loading": "转换功能:下载中… {p}%", "cv.st.error": "转换功能:下载失败", "cv.st.none": "转换功能:尚未准备(联网后会自动准备)", "cv.prepNow": "立即准备", "cv.need": "需要转换的歌曲:{n} 首", "cv.needNone": "没有需要转换的歌曲", "cv.convAll": "全部转换({n})", "sort.l": "排序", "sort.asc": "あ→ん", "sort.desc": "ん→あ", "sort.added": "添加顺", "sort.asc.t": "按五十音顺序(あ→ん)排列", "sort.desc.t": "按五十音倒序(ん→あ)排列", "sort.added.t": "按导入的顺序排列", "yomi": "读音(排序用,可不填)", "yomiEx": "例:たなか はなこ", "link.btn": "从附近的手机导入", "link.btn.t": "用摄像头读取手机屏幕上的彩色方格来接收歌曲(无需 Wi-Fi 或网络)", "link.noMod": "无法加载接收功能。请在联网时重新打开一次。", "link.done": "已从手机导入 {n} 首。", "set.smartSort": "智能排序", "set.smartSort.d": "关闭:只按第一个字排序(第一个字相同时按添加顺序)。开启:第一个字相同时,会比到出现差异的地方再排序。数字也会按 2→10 排列。",
   "cat.backup": "备份与恢复", "bk.exp": "导出(备份)", "bk.exp.d": "把歌曲(含音频文件)、选手、播放列表和设置打包成一个文件。在别的设备上“恢复”,就会变成和现在完全相同的状态。", "bk.sum": "当前:歌曲 {a}・选手 {b}人・播放列表 {c}", "bk.save": "保存为文件", "bk.share": "发送到其他设备", "bk.shareNo": "这台设备无法直接发送,已改为保存文件。请用 Google 云端硬盘或聊天软件等发送。", "bk.making": "正在创建文件…", "bk.saved": "已将 {f}({d})保存到下载文件夹。", "bk.sent": "已发送 {f}。", "bk.imp": "恢复", "bk.imp.d": "读取导出的文件(.otobako),回到当时完全相同的状态。这台设备当前的歌曲、选手和播放列表将全部被替换。", "bk.pick": "选择文件", "bk.bad": "这不是 Otobako 的备份文件,或文件已损坏。", "bk.confirm": "这是 {date} 创建的备份。\n歌曲 {a}・选手 {b}人・播放列表 {c}\n\n这台设备的数据将全部被替换。要恢复吗?", "bk.restoring": "正在恢复… {n}/{m} 首", "bk.done": "已恢复,正在重新加载…", "bk.fail": "失败了:{e}", "bk.space": "可用空间可能不足(约需 {d})。要继续吗?", "bk.empty": "目前没有可导出的数据。", "bk.tip": "例如:在 Chromebook 用“文件”应用放到 Google 云端硬盘,在手机上用“选择文件”从 Google 云端硬盘选取。",
   'set.autoNext': '自动连续播放', 'set.autoNext.d': '关闭后,每首歌结束都会停下,准备好下一首等待。按播放按钮开始。',
   'set.fadeIn': '淡入', 'set.fadeIn.d': '歌曲开始和恢复播放时,音量逐渐变大。', 'set.fadeInSec': '淡入时长',
@@ -1838,7 +1838,7 @@ TUT_I18N.zhs = [
     <ul><li><b>导入文件</b>:选择${x.n.sa}、${x.n.sb}…。在选择界面的左侧可以打开 <b>Google 云端硬盘、我的文件和 U 盘</b>。</li>
     <li><b>导入文件夹</b>:一次导入文件夹中的所有歌曲。文件夹名称直接成为<b>分类</b>。</li>
     <li>也可以把文件拖到画面上导入。</li>
-    <li><b>从附近的手机导入</b>:按“操作”里的按钮,用手机相机扫描出现的二维码。在打开的页面选歌并发送,再把手机上出现的二维码对准 Chromebook 的摄像头即可连接(无需 App)。连接前,请先打开手机的“热点”,并让 Chromebook 连上该 Wi-Fi。没有网络也能传送。</li></ul>
+    <li><b>从附近的手机导入</b>:按“操作”里的按钮并选择存放的分类,再用手机相机扫描出现的二维码。在打开的页面选歌并按“显示代码”,把手机立起来对准 Chromebook 的摄像头,歌曲就会通过屏幕上的彩色方格传过来。不需要 Wi-Fi 或网络。</li></ul>
     <p class="note">歌曲保存在本设备中,拔掉 U 盘也能播放。同一首歌不会重复导入。</p>`},
   {t: '2. 整理歌曲', b: x => `
     ${x.song(x.n.sa, '0:30')}${x.song(x.n.sb, '2:50')}

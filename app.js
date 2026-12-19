@@ -2,7 +2,7 @@
 'use strict';
 {
 const $ = id => document.getElementById(id);
-const VERSION = '4.4.0';
+const VERSION = '4.5.0';
 
 /* ========== 設定 ========== */
 const DEF = {
@@ -497,7 +497,7 @@ const loadOpt = () => window.OtobacoOptical ? Promise.resolve(true) : (optLoad |
   document.head.appendChild(sc);
 }));
 const pageUrl = f => new URL(f, location.href).href.split('#')[0].split('?')[0];
-// 受け取り方を選ぶ:行先の分類 → Wi-Fi(速い)/画面のコード(試験版・Wi-Fi不要)
+// スマホから受け取る:行先の分類を選んで、画面のコードの受け取りを始める
 const DEST_KEY = 'otobaco-dest', NEW_DEST = '__otobaco_new_cat__';
 function destOptions(sel) {
   const cats = [...new Set(tracks.flatMap(catsOf))].sort(catCmp);
@@ -512,7 +512,6 @@ $('bLink').onclick = () => {
   const sh = openSheet(t('link.choose'), `<div class="lkdest"><label for="lkDest">${ic('folder')}<b>${t('link.dest')}</b></label>
     <select id="lkDest">${destOptions(dest)}</select><p class="set-d">${t('link.destD')}</p></div>
     <div class="lkch">
-    <button class="lkc" data-m="wifi">${ic('phone')}<span><b>${t('link.wifi')}</b><small>${t('link.wifiD')}</small></span></button>
     <button class="lkc" data-m="opt">${ic('grid')}<span><b>${t('link.opt')}</b><small>${t('link.optD')}</small></span></button></div>`);
   const selEl = sh.querySelector('#lkDest');
   let prev = selEl.value;
@@ -526,7 +525,7 @@ $('bLink').onclick = () => {
     const m = e.target.closest('[data-m]')?.dataset.m; if (!m) return;
     const cat = selEl.value === UNC || selEl.value === NEW_DEST ? '' : selEl.value;
     try { localStorage.setItem(DEST_KEY, cat); } catch {}
-    sh.remove(); m === 'wifi' ? linkReceive(cat) : optReceive(cat);
+    sh.remove(); optReceive(cat);
   };
 };
 // 受け取った曲を1曲ずつ順番に取り込み、最後にまとめて知らせる
@@ -546,14 +545,9 @@ function receiveSink(cat) {
 }
 async function optReceive(cat) {
   if (!(await loadOpt())) { toast(t('link.noMod'), 4500); return; }
-  await loadLink(); // QRを作る部品を借りる
+  await loadLink(); // QRを作る部品
   const sink = receiveSink(cat);
   window.OtobacoOptical.openReceive({url: pageUrl('code.html'), qr: window.OtobakoLink?.qr, destLabel: catLabel(cat || UNC), onFile: sink.onFile, onDone: sink.onDone});
-}
-async function linkReceive(cat) {
-  if (!(await loadLink())) { toast(t('link.noMod'), 4500); return; }
-  const sink = receiveSink(cat);
-  window.OtobakoLink.openReceive({sendUrl: pageUrl('send.html'), onFile: sink.onFile, onDone: sink.onDone});
 }
 let dragN = 0;
 addEventListener('dragenter', e => { if (e.dataTransfer?.types.includes('Files')) { dragN++; $('drop').classList.add('on'); } });
@@ -2087,7 +2081,7 @@ $('bSet').onclick = () => openSettings();
 $('bSet2').onclick = () => openSettings();
 
 /* ========== 診断(技術者が原因を調べるための画面) ========== */
-const PRE_FILES = ['./', './index.html', './app.js', './i18n.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './otobako-link.js', './send.html', './code.html', './otobaco-optical.js'];
+const PRE_FILES = ['./', './index.html', './app.js', './i18n.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './otobako-link.js', './code.html', './otobaco-optical.js'];
 const CACHE_NAME = 'otobaco-' + VERSION;
 async function cacheStatus() {
   try {

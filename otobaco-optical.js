@@ -1,4 +1,4 @@
-/* Otobaco 画面コード送受信(試験版)
+/* Otobaco 画面コード送受信
  * スマホの画面に色のマス目を次々と表示し、カメラで読み取って曲を送る。Wi-Fi もネットも使わない。
  * 誤り訂正:リード・ソロモン符号(255,215)+消失訂正 / 読み落とし対策:ファウンテン符号 / 帯ごとのパケット
  * このファイルは、画面側の部品と、裏で計算するワーカーの両方を兼ねる。 */
@@ -546,6 +546,11 @@ const CSS = `
 .obo-camctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
 .obo-camctl select{flex:1 1 180px;min-width:0;min-height:40px}
 .obo-camctl button{min-height:40px;gap:6px}
+.obo-af{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:calc(13px*var(--fz,1))}
+.obo-af>span{color:var(--sub,#5b6474);font-weight:700}
+.obo-af .seg{display:inline-flex}
+.obo-af input[type=range]{flex:1 1 160px;accent-color:var(--acc,#1f6feb)}
+.obo-af small{color:var(--sub,#5b6474)}
 .obo-camctl button[aria-pressed=true]{background:color-mix(in srgb,var(--acc,#1f6feb) 16%,transparent);border-color:var(--acc,#1f6feb);color:var(--ink,#141a26)}
 .obo-st{margin:8px 0 0;font-size:calc(14px*var(--fz,1));font-weight:600;min-height:1.5em;color:var(--sub,#5b6474)}
 .obo-gauge{display:block;width:100%;max-width:320px;margin:0 auto -6px}
@@ -645,6 +650,47 @@ function openReceive(opt = {}) {
   mirBtn.onclick = () => { const on = !cam.classList.contains('mir'); setMirror(on); (camPref.mir ||= {})[curDev || 'default'] = on; saveCam(); };
   camSel.onchange = () => { camPref.id = camSel.value; saveCam(); startCam(camSel.value); };
   const camCtl = el('div', {class: 'obo-camctl'}, camSel, mirBtn);
+  // ピント(オートフォーカス)の扱い:自動/読めたら固定(おすすめ)/手動
+  let track = null, afMode = 'lock', afLocked = false, afCap = null, afLostAt = 0;
+  const afSeg = el('span', {class: 'seg', role: 'group', 'aria-label': 'ピント'});
+  const afSlider = el('input', {type: 'range', 'aria-label': 'ピントの位置'}); afSlider.hidden = true;
+  const afNote = el('small');
+  const afBox = el('div', {class: 'obo-af'}, el('span', null, 'ピント'), afSeg, afSlider, afNote);
+  const AF_MODES = [['auto', '自動'], ['lock', '読めたら固定'], ['manual', '手動']];
+  const applyAF = async c => { try { await track?.applyConstraints({advanced: [c]}); return true; } catch { return false; } };
+  async function setAF(mode, save = true) {
+    afMode = mode; afLocked = false;
+    [...afSeg.children].forEach(b => b.classList.toggle('on', b.dataset.m === mode));
+    if (save) { (camPref.af ||= {})[curDev || 'default'] = mode; saveCam(); }
+    afSlider.hidden = mode !== 'manual' || !afCap?.focusDistance;
+    if (!afCap) return;
+    if (mode === 'manual' && afCap.focusDistance) {
+      const fd = camPref.fd?.[curDev || 'default'] ?? track?.getSettings?.().focusDistance ?? afCap.focusDistance.min;
+      afSlider.value = fd; await applyAF({focusMode: 'manual', focusDistance: +fd});
+      afNote.textContent = '映像を見ながら、コードがくっきりする位置に合わせてください';
+    } else if (afCap.modes.includes('continuous')) { await applyAF({focusMode: 'continuous'}); afNote.textContent = mode === 'lock' ? 'コードが読めた時点でピントを止めます' : ''; }
+  }
+  // 読めたらピントを止める(ピントが前後に動き続けてぼやけるのを防ぐ)
+  async function lockAF() {
+    if (!afCap || afLocked) return; afLocked = true;
+    const cur = track?.getSettings?.().focusDistance;
+    const ok = afCap.modes.includes('manual') ? await applyAF(cur != null ? {focusMode: 'manual', focusDistance: cur} : {focusMode: 'manual'})
+      : afCap.modes.includes('single-shot') ? await applyAF({focusMode: 'single-shot'}) : false;
+    afNote.textContent = ok ? 'ピントを固定しました' : 'このカメラはピントを固定できません';
+  }
+  afSlider.oninput = () => { (camPref.fd ||= {})[curDev || 'default'] = +afSlider.value; saveCam(); applyAF({focusMode: 'manual', focusDistance: +afSlider.value}); };
+  for (const [m, n] of AF_MODES) afSeg.append(el('button', {type: 'button', 'data-m': m, onclick: () => setAF(m)}, n));
+  function setupAF(tr) {
+    track = tr; afCap = null;
+    const cap = tr.getCapabilities?.() || {}, modes = cap.focusMode || [];
+    if (modes.includes('continuous') || modes.includes('manual')) afCap = {modes, focusDistance: cap.focusDistance && cap.focusDistance.max > cap.focusDistance.min ? cap.focusDistance : null};
+    if (afCap?.focusDistance) { afSlider.min = afCap.focusDistance.min; afSlider.max = afCap.focusDistance.max; afSlider.step = afCap.focusDistance.step || (afCap.focusDistance.max - afCap.focusDistance.min) / 100; }
+    afSeg.hidden = !afCap;
+    [...afSeg.children].forEach(b => { if (b.dataset.m === 'manual') b.hidden = !afCap?.focusDistance; });
+    if (!afCap) { afSlider.hidden = true; afNote.textContent = 'このカメラはピントの切り替えに対応していません(ピントが固定のカメラかもしれません)'; return; }
+    let m = camPref.af?.[curDev || 'default'] || 'lock'; if (m === 'manual' && !afCap.focusDistance) m = 'lock';
+    setAF(m, false);
+  }
   const qr = opt.url && opt.qr ? opt.qr(opt.url) : null;
   body.append(el('div', {class: 'obo-grid'},
     el('div', null, qr ? el('div', {class: 'obo-qr'}, qr) : null,
@@ -653,14 +699,14 @@ function openReceive(opt = {}) {
         el('li', null, '開いたページで曲を選び、「コードを表示する」を押す'),
         el('li', null, 'スマホを横向きにして、画面の明るさを最大にする'),
         el('li', null, 'スマホの画面を、このカメラに向けて立てかける'))),
-    el('div', null, cam, camCtl, stTxt, el('p', {class: 'obo-tip'}, '読み取りが始まると、速さのメーターと、もっと速くするためのおすすめが表示されます。'))));
+    el('div', null, cam, camCtl, afBox, stTxt, el('p', {class: 'obo-tip'}, '読み取りが始まると、速さのメーターと、もっと速くするためのおすすめが表示されます。'))));
   // 受け取り中の画面
   const pctB = el('b', null, '0%'), pctS = el('span'), bar = el('i'), adv = el('div'), kv = el('div', {class: 'obo-kv'}), files = el('ul', {class: 'obo-files'});
   function showReading() {
     gauge = gaugeSVG();
     body.replaceChildren(el('div', {class: 'obo-grid'},
       el('div', null, gauge, el('div', {class: 'obo-prog'}, pctB, pctS), el('div', {class: 'obo-bar'}, bar), adv, kv, files),
-      el('div', null, cam, camCtl, stTxt, el('p', {class: 'obo-tip'}, '読めない画面があっても、あとの画面で自動的に埋め合わせます。スマホは動かさずにそのままにしてください。'))));
+      el('div', null, cam, camCtl, afBox, stTxt, el('p', {class: 'obo-tip'}, '読めない画面があっても、あとの画面で自動的に埋め合わせます。スマホは動かさずにそのままにしてください。'))));
   }
   const kvRow = (k, v) => el('div', null, el('span', null, k), el('b', null, v));
   function updStats() {
@@ -689,7 +735,8 @@ function openReceive(opt = {}) {
       kvRow('カメラ', `${st.res || '—'}・${m.cam.toFixed(0)}枚/秒`),
       kvRow('計算', `${m.proc.toFixed(1)}枚/秒${worker ? '' : '(簡易)'}`),
       kvRow('マスの大きさ', st.cellPx ? st.cellPx.toFixed(1) + '画素' : '—'),
-      kvRow('写りのよさ', m.conf ? Math.round(m.conf * 100) + '%' : '—'));
+      kvRow('写りのよさ', m.conf ? Math.round(m.conf * 100) + '%' : '—'),
+      kvRow('ピント', !afCap ? '切り替え非対応' : afMode === 'auto' ? '自動' : afMode === 'manual' ? '手動' : afLocked ? '固定中' : '合わせ中'));
     if (!man) { const mm = readManifest(col.prefix()); if (mm) { man = mm.man; files.replaceChildren(...man.files.map(f => el('li', null, `${f.n}(${fmtB(f.s)})`))); } }
   }
   async function finish() {
@@ -721,6 +768,7 @@ function openReceive(opt = {}) {
     if (out.found) { st.cellPx = out.cellPx; if (out.conf) { st.conf += out.conf; st.confN++; } }
     if (out.ok) {
       st.last = performance.now(); st.bandsOk += out.okBands;
+      if (afMode === 'lock' && !afLocked) lockAF();
       for (const pk of out.packets) {
         if (!col || col.session !== pk.session || col.len !== pk.len) {
           if (col) stTxt.textContent = '新しい送信が始まったので、はじめから受け取り直します';
@@ -731,7 +779,11 @@ function openReceive(opt = {}) {
       }
       stTxt.textContent = 'コードを読み取っています';
       if (col && col.done()) { finish(); return; }
-    } else if (performance.now() - st.last > 1500) stTxt.textContent = out.found ? 'コードは見えています。読める画面を待っています…' : (col ? 'コードが見えません。スマホの位置を確かめてください' : 'スマホのコードを探しています…');
+    } else if (performance.now() - st.last > 1500) {
+      // 長く読めないときは、ピントの自動調整に戻してから、読めたらまた固定する
+      if (afMode === 'lock' && afLocked && st.last && performance.now() - st.last > 6000 && performance.now() - afLostAt > 6000) { afLostAt = performance.now(); setAF('lock', false); }
+      stTxt.textContent = out.found ? 'コードは見えています。読める画面を待っています…' : (col ? 'コードが見えません。スマホの位置を確かめてください' : 'スマホのコードを探しています…');
+    }
   }
   function onFrame() {
     if (!alive || finished) return;
@@ -764,13 +816,13 @@ function openReceive(opt = {}) {
       // ピント・明るさ・色合いを自動で合わせ続けるように頼む(対応しているカメラだけ)
       try {
         const cap = tr.getCapabilities?.() || {}, adv2 = [];
-        if (cap.focusMode?.includes('continuous')) adv2.push({focusMode: 'continuous'});
         if (cap.exposureMode?.includes('continuous')) adv2.push({exposureMode: 'continuous'});
         if (cap.whiteBalanceMode?.includes('continuous')) adv2.push({whiteBalanceMode: 'continuous'});
         if (adv2.length) await tr.applyConstraints({advanced: adv2}).catch(() => {});
       } catch {}
       const s2 = tr.getSettings?.() || {}; if (s2.width) st.res = `${s2.width}×${s2.height}`;
       curDev = s2.deviceId || devId || '';
+      setupAF(tr);
       // 反転:前に選んだ値。なければ、背面カメラは反転なし・それ以外(パソコンの内蔵カメラなど)は鏡のように反転
       const saved = camPref.mir?.[curDev || 'default'];
       setMirror(saved != null ? saved : s2.facingMode !== 'environment');
@@ -791,6 +843,6 @@ function openReceive(opt = {}) {
   startCam(camPref.id || '');
   return {close};
 }
-self.OtobacoOptical = {version: '2.1', PRESETS, HOLDS, geom, Encoder, paint, makeBundle, readManifest, Reader, Proc, Collector, crc32, SB, openReceive: o => openReceive({workerUrl: OPT_SRC, ...o})};
+self.OtobacoOptical = {version: '2.2', PRESETS, HOLDS, geom, Encoder, paint, makeBundle, readManifest, Reader, Proc, Collector, crc32, SB, openReceive: o => openReceive({workerUrl: OPT_SRC, ...o})};
 }
 })();
