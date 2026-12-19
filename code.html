@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="otobaco-ver" content="4.3.1">
+<meta name="otobaco-ver" content="4.4.0">
 <meta name="theme-color" content="#000000">
 <title>Otobacoに画面コードで送る</title>
 <link rel="icon" href="icon-192.png">
@@ -33,6 +33,13 @@ ul.files button{flex:none;width:40px;height:40px;border-radius:50%;border:0;back
 .seg button small{display:block;font-size:12px;font-weight:400;color:var(--sub)}
 .seg button.on{background:var(--acc);border-color:var(--acc);color:#fff}
 .seg button.on small{color:#e6eeff}
+.tg{display:flex;align-items:center;gap:12px;min-height:48px;font-size:17px;font-weight:700;cursor:pointer}
+.tg input{width:24px;height:24px;accent-color:var(--acc);flex:none}
+.note{margin:8px 0 0;font-size:14px;color:var(--sub);line-height:1.6}
+#opusBr{margin-top:8px}
+ul.files .c{display:block;font-size:13px;color:var(--sub);margin-top:2px}
+ul.files .c.ok{color:#13804b}
+@media (prefers-color-scheme:dark){ul.files .c.ok{color:#36c27c}}
 .est{margin:10px 0 0;font-size:15px;line-height:1.6}
 .est b{font-size:19px}
 .warn{color:#c42b1c;font-weight:700}
@@ -68,6 +75,17 @@ details ul{padding-left:1.2em;margin:6px 0}
     <input type="file" id="f" multiple accept="audio/*,.mp3,.m4a,.aac,.wav,.wma,.aif,.aiff,.flac,.ogg,.oga,.opus,.webm">
     <button class="pick" id="pick" type="button">♪ <span id="pickL">曲を選ぶ</span></button>
     <ul class="files" id="list"></ul>
+  </section>
+
+  <section class="card" id="opusCard">
+    <h2>曲を軽くする</h2>
+    <label class="tg"><input type="checkbox" id="opusOn"><span>Opusに変換して送る</span></label>
+    <div class="seg" id="opusBr" hidden>
+      <button type="button" data-v="96">96k<small>軽い</small></button>
+      <button type="button" data-v="128" class="on">128k<small>おすすめ</small></button>
+      <button type="button" data-v="160">160k<small>高音質</small></button>
+    </div>
+    <p class="note" id="opusNote">mp3より新しい形式(Opus)に作り直して、ほぼ同じ聞こえ方のままファイルを小さくします。高音質の曲ほど効果が大きく、小さくならない曲はそのまま送ります。</p>
   </section>
 
   <section class="card">
@@ -129,17 +147,112 @@ details ul{padding-left:1.2em;margin:6px 0}
   const fmt = b => b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
   const fmtT = s => { s = Math.round(s); return s >= 60 ? `${Math.floor(s / 60)}分${s % 60 ? (s % 60) + '秒' : ''}` : `${s}秒`; };
   const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+  // ---- Opus への作り直し(WebCodecs の AudioEncoder を使い、Ogg Opus 形式に包む) ----
+  const OGG_T = (() => { const t = new Uint32Array(256); for (let i = 0; i < 256; i++) { let r = i << 24; for (let k = 0; k < 8; k++) r = r & 0x80000000 ? (r << 1) ^ 0x04c11db7 : r << 1; t[i] = r >>> 0; } return t; })();
+  function oggPage(seg, flags, gran, serial, seq) {
+    const lace = []; for (const p of seg) { let n = p.length; while (n >= 255) { lace.push(255); n -= 255; } lace.push(n); }
+    const body = seg.reduce((a, p) => a + p.length, 0), pg = new Uint8Array(27 + lace.length + body), dv = new DataView(pg.buffer);
+    pg.set([0x4F, 0x67, 0x67, 0x53, 0, flags]); dv.setUint32(6, gran % 4294967296, true); dv.setUint32(10, Math.floor(gran / 4294967296), true);
+    dv.setUint32(14, serial, true); dv.setUint32(18, seq, true); pg[26] = lace.length; pg.set(lace, 27);
+    let o = 27 + lace.length; for (const p of seg) { pg.set(p, o); o += p.length; }
+    let c = 0; for (let i = 0; i < pg.length; i++) c = ((c << 8) ^ OGG_T[((c >>> 24) ^ pg[i]) & 255]) >>> 0;
+    dv.setUint32(22, c, true); return pg;
+  }
+  function oggOpus(packets, ch, preSkip, total) {
+    const serial = (Math.random() * 4294967295) >>> 0, pages = []; let seq = 0;
+    const head = new Uint8Array(19), hv = new DataView(head.buffer);
+    head.set([0x4F, 0x70, 0x75, 0x73, 0x48, 0x65, 0x61, 0x64, 1, ch]); hv.setUint16(10, preSkip, true); hv.setUint32(12, 48000, true);
+    pages.push(oggPage([head], 2, 0, serial, seq++));
+    const vendor = new TextEncoder().encode('Otobaco'), tags = new Uint8Array(8 + 4 + vendor.length + 4), tv = new DataView(tags.buffer);
+    tags.set(new TextEncoder().encode('OpusTags')); tv.setUint32(8, vendor.length, true); tags.set(vendor, 12);
+    pages.push(oggPage([tags], 0, 0, serial, seq++));
+    let gran = preSkip, cur = [], lace = 0;
+    for (let i = 0; i < packets.length; i++) {
+      const pk = packets[i], need = Math.floor(pk.d.length / 255) + 1;
+      if (cur.length && (lace + need > 255 || cur.length >= 50)) { pages.push(oggPage(cur, 0, gran, serial, seq++)); cur = []; lace = 0; }
+      cur.push(pk.d); lace += need; gran += pk.n;
+    }
+    pages.push(oggPage(cur, 4, Math.min(gran, preSkip + total), serial, seq++));
+    return new Blob(pages, {type: 'audio/ogg'});
+  }
+  let opusOK = null;
+  async function opusSupported() {
+    if (opusOK != null) return opusOK;
+    try { opusOK = typeof AudioEncoder !== 'undefined' && typeof OfflineAudioContext !== 'undefined' && !!(await AudioEncoder.isConfigSupported({codec: 'opus', sampleRate: 48000, numberOfChannels: 2, bitrate: 128000})).supported; }
+    catch { opusOK = false; }
+    return opusOK;
+  }
+  async function toOpus(file, kbps, onProg) {
+    const buf = await new OfflineAudioContext(2, 48000, 48000).decodeAudioData(await file.arrayBuffer());
+    const ch = Math.min(2, buf.numberOfChannels), N = buf.length, packets = []; let desc = null, err = null;
+    const enc = new AudioEncoder({output: (c, meta) => { const d = new Uint8Array(c.byteLength); c.copyTo(d); packets.push({d, n: Math.round((c.duration || 20000) * 48000 / 1e6)}); if (!desc && meta?.decoderConfig?.description) desc = new Uint8Array(meta.decoderConfig.description); }, error: e => { err = e; }});
+    enc.configure({codec: 'opus', sampleRate: 48000, numberOfChannels: ch, bitrate: kbps * 1000});
+    const step = 48000;
+    for (let off = 0; off < N; off += step) {
+      if (err) throw err;
+      const len = Math.min(step, N - off), data = new Float32Array(len * ch);
+      for (let c = 0; c < ch; c++) data.set(buf.getChannelData(c).subarray(off, off + len), c * len);
+      const ad = new AudioData({format: 'f32-planar', sampleRate: 48000, numberOfFrames: len, numberOfChannels: ch, timestamp: Math.round(off / 48000 * 1e6), data});
+      enc.encode(ad); ad.close();
+      if (enc.encodeQueueSize > 8) await new Promise(r => setTimeout(r, 5));
+      onProg?.(off / N);
+    }
+    await enc.flush(); enc.close();
+    if (err) throw err;
+    if (!packets.length) throw new Error('empty');
+    let pre = 312; if (desc && desc.length >= 12 && String.fromCharCode(...desc.subarray(0, 8)) === 'OpusHead') pre = desc[10] | desc[11] << 8;
+    const blob = oggOpus(packets, ch, pre, N);
+    // 作ったファイルが正しく再生できるか確かめる(このブラウザで確かめられないときは、作れたことを信じる)
+    try {
+      const chk = await new OfflineAudioContext(1, 48000, 48000).decodeAudioData(await blob.arrayBuffer());
+      if (Math.abs(chk.duration - buf.duration) > Math.max(0.15, buf.duration * 0.01)) throw new Error('length');
+    } catch (e) { if (e?.message === 'length') throw e; }
+    return new File([blob], file.name.replace(/\.[^.]+$/, '') + '.opus', {type: 'audio/ogg'});
+  }
+  // 曲ごとの変換結果(元の曲+ビットレートで覚えておく)
+  const conv = new Map(); let opusOn = false, opusBr = 128, convBusy = false;
+  const convKey = f => `${f.name}|${f.size}|${f.lastModified}|${opusBr}`;
+  async function runConv() {
+    if (convBusy || !opusOn) return;
+    convBusy = true;
+    try {
+      for (const f of files) {
+        const k = convKey(f); if (conv.has(k)) continue;
+        conv.set(k, {state: 'busy', p: 0}); render();
+        try {
+          const out = await toOpus(f, opusBr, p => { const c = conv.get(k); if (c && Math.round(p * 20) !== Math.round(c.p * 20)) { c.p = p; render(); } });
+          conv.set(k, out.size < f.size * 0.9 ? {state: 'ok', file: out} : {state: 'same', size: out.size});
+        } catch (e) { conv.set(k, {state: 'fail'}); }
+        render();
+        if (!opusOn) break;
+      }
+    } finally { convBusy = false; }
+    if (opusOn && files.some(f => !conv.has(convKey(f)))) runConv();
+  }
+  const sendFiles = () => files.map(f => { const c = opusOn && conv.get(convKey(f)); return c && c.state === 'ok' ? c.file : f; });
+  const converting = () => opusOn && files.some(f => { const c = conv.get(convKey(f)); return !c || c.state === 'busy'; });
+
   let files = [], dens = 'M', hold = 133;
-  try { const sv = JSON.parse(localStorage.getItem('otobaco-code') || '{}'); if (O.PRESETS.some(x => x.id === sv.dens)) dens = sv.dens; if (O.HOLDS.some(h => h.ms === sv.hold)) hold = sv.hold; } catch {}
+  try { const sv = JSON.parse(localStorage.getItem('otobaco-code') || '{}'); if (O.PRESETS.some(x => x.id === sv.dens)) dens = sv.dens; if (O.HOLDS.some(h => h.ms === sv.hold)) hold = sv.hold; opusOn = !!sv.opus; if ([96, 128, 160].includes(sv.br)) opusBr = sv.br; } catch {}
+  const saveSv = () => { try { localStorage.setItem('otobaco-code', JSON.stringify({dens, hold, opus: opusOn, br: opusBr})); } catch {} };
+  for (const b of document.querySelectorAll('#opusBr button')) b.classList.toggle('on', +b.dataset.v === opusBr);
   for (const b of document.querySelectorAll('#dens button')) b.classList.toggle('on', b.dataset.v === dens);
   for (const b of document.querySelectorAll('#spd button')) b.classList.toggle('on', +b.dataset.v === hold);
 
   function render() {
-    $('list').innerHTML = files.map((f, i) => `<li><span class="n">${esc(f.name)}</span><span class="s">${fmt(f.size)}</span><button type="button" data-i="${i}" aria-label="外す">×</button></li>`).join('');
-    const tot = files.reduce((a, f) => a + f.size, 0), p = O.PRESETS.find(x => x.id === dens), g = O.geom(p);
+    $('list').innerHTML = files.map((f, i) => {
+      const c = opusOn && conv.get(convKey(f));
+      const st = !c ? '' : c.state === 'busy' ? `<span class="c">Opusに変換中… ${Math.round(c.p * 100)}%</span>`
+        : c.state === 'ok' ? `<span class="c ok">→ ${fmt(c.file.size)}(Opus・${Math.round((1 - c.file.size / f.size) * 100)}%小さく)</span>`
+        : c.state === 'same' ? '<span class="c">小さくならないので、そのまま送ります</span>' : '<span class="c">この曲は変換できないので、そのまま送ります</span>';
+      return `<li><span class="n">${esc(f.name)}${st}</span><span class="s">${fmt(f.size)}</span><button type="button" data-i="${i}" aria-label="外す">×</button></li>`;
+    }).join('');
+    $('opusOn').checked = opusOn; $('opusBr').hidden = !opusOn;
+    const tot = sendFiles().reduce((a, f) => a + f.size, 0), p = O.PRESETS.find(x => x.id === dens), g = O.geom(p);
     const K = Math.ceil((tot + 200 + files.length * 120) / O.SB), sec = K / g.NB * hold / 1000 * 1.35;
     $('pickL').textContent = files.length ? '曲を追加で選ぶ' : '曲を選ぶ';
-    $('go').disabled = !files.length;
+    $('go').disabled = !files.length || converting();
+    if (converting()) $('go').textContent = 'Opusに変換しています…'; else if ($('go').textContent.startsWith('Opus')) $('go').textContent = 'コードを表示する';
     $('est').innerHTML = files.length
       ? `${files.length}曲・合計 ${fmt(tot)}<br>かかる時間の目安:<b>約${fmtT(sec)}</b>(うまく読めれば)` + (tot > 20e6 ? '<br><span class="warn">大きいので時間がかかります。曲を分けて送るのがおすすめです。</span>' : '')
       : '1画面に入る量:' + fmt(g.perFrame) + ' / 1秒あたり 約' + fmt(g.perFrame * 1000 / hold * 0.7);
@@ -148,14 +261,23 @@ details ul{padding-left:1.2em;margin:6px 0}
   $('f').onchange = e => {
     const seen = new Set(files.map(f => f.name + '|' + f.size));
     for (const f of e.target.files) { const k = f.name + '|' + f.size; if (f.size > 0 && !seen.has(k)) { seen.add(k); files.push(f); } }
-    e.target.value = ''; render();
+    e.target.value = ''; render(); runConv();
   };
   $('list').onclick = e => { const b = e.target.closest('button[data-i]'); if (b) { files.splice(+b.dataset.i, 1); render(); } };
+  $('opusOn').onchange = async e => {
+    if (e.target.checked && !(await opusSupported())) { e.target.checked = false; $('opusNote').innerHTML = '<span class="warn">このスマホのブラウザは、Opusへの変換に対応していません。</span>そのまま送ってください。'; return; }
+    opusOn = e.target.checked; saveSv(); render(); runConv();
+  };
+  $('opusBr').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    [...$('opusBr').children].forEach(x => x.classList.toggle('on', x === b));
+    opusBr = +b.dataset.v; saveSv(); render(); runConv();
+  };
   for (const id of ['dens', 'spd']) $(id).onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
     [...$(id).children].forEach(x => x.classList.toggle('on', x === b));
     if (id === 'dens') dens = b.dataset.v; else hold = +b.dataset.v;
-    try { localStorage.setItem('otobaco-code', JSON.stringify({dens, hold})); } catch {}
+    saveSv();
     render();
   };
 
@@ -187,10 +309,10 @@ details ul{padding-left:1.2em;margin:6px 0}
     $('progS').textContent = `表示した画面 ${s}枚(元のデータは${F}画面分)`;
   }
   $('go').onclick = async () => {
-    if (!files.length) return;
+    if (!files.length || converting()) return;
     $('go').disabled = true; $('go').textContent = '準備しています…';
     let bundle;
-    try { bundle = await O.makeBundle(files); } catch (e) { alert('曲を読み込めませんでした:' + (e?.message || e)); render(); $('go').textContent = 'コードを表示する'; return; }
+    try { bundle = await O.makeBundle(sendFiles()); } catch (e) { alert('曲を読み込めませんでした:' + (e?.message || e)); render(); $('go').textContent = 'コードを表示する'; return; }
     preset = O.PRESETS.find(x => x.id === dens);
     // 同じ曲をもう一度表示するときは、前回の続きの番号から出す
     const probe = new O.Encoder(bundle, preset, hold);
@@ -215,6 +337,7 @@ details ul{padding-left:1.2em;margin:6px 0}
   };
   document.addEventListener('visibilitychange', async () => { if (!document.hidden && enc && !wake) try { wake = await navigator.wakeLock?.request('screen'); if (wake) wake.onrelease = () => { wake = null; }; } catch {} });
   render();
+  opusSupported().then(ok => { if (!ok) { opusOn = false; $('opusOn').disabled = true; $('opusNote').innerHTML = '<span class="warn">このスマホのブラウザは、Opusへの変換に対応していません。</span>曲はそのまま送られます。'; render(); } });
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
 </script>

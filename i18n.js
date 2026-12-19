@@ -1,5 +1,5 @@
 // おとばこ ことば(日本語・English・한국어)
-self.OTOBACO_I18N_VER = '4.3.1';
+self.OTOBACO_I18N_VER = '4.4.0';
 const I18N = {
 ja: {
   'link.dest': '行先を決める',
