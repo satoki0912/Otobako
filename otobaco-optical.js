@@ -518,6 +518,7 @@ class Proc {
 if (typeof window === 'undefined' && typeof importScripts === 'function') {
   const proc = new Proc();
   self.onmessage = e => {
+    if (e.data.reset) { proc.last = null; proc.miss = 0; return; }
     const {bmp} = e.data;
     let out;
     try { out = proc.run(bmp, bmp.width, bmp.height); } catch (err) { out = {error: String(err && err.message || err)}; }
@@ -540,7 +541,12 @@ const CSS = `
 .obo-qr{text-align:center}.obo-qr canvas{width:100%;max-width:280px;height:auto;image-rendering:pixelated;border:1px solid var(--line,#e3e6eb);border-radius:10px;background:#fff}
 .obo-ol{margin:8px 0;padding-left:1.4em;line-height:1.7;font-size:calc(15px*var(--fz,1))}
 .obo-cam{position:relative;background:#111;border-radius:10px;overflow:hidden;aspect-ratio:16/9}
-.obo-cam video,.obo-cam canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform:scaleX(-1)}
+.obo-cam video,.obo-cam canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.obo-cam.mir video,.obo-cam.mir canvas{transform:scaleX(-1)}
+.obo-camctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.obo-camctl select{flex:1 1 180px;min-width:0;min-height:40px}
+.obo-camctl button{min-height:40px;gap:6px}
+.obo-camctl button[aria-pressed=true]{background:color-mix(in srgb,var(--acc,#1f6feb) 16%,transparent);border-color:var(--acc,#1f6feb);color:var(--ink,#141a26)}
 .obo-st{margin:8px 0 0;font-size:calc(14px*var(--fz,1));font-weight:600;min-height:1.5em;color:var(--sub,#5b6474)}
 .obo-gauge{display:block;width:100%;max-width:320px;margin:0 auto -6px}
 .obo-gnum{font:800 36px/1 system-ui,sans-serif;fill:var(--ink,#141a26);font-variant-numeric:tabular-nums}
@@ -628,6 +634,17 @@ function openReceive(opt = {}) {
       el('button', {class: 'ic ghost', 'aria-label': '閉じる', onclick: close}, '✕')), body));
   document.body.append(back);
   const cam = el('div', {class: 'obo-cam'}, video, ov);
+  // カメラの切り替えと、表示の左右反転(読み取りには関係しない。見やすさのため)
+  const CAM_KEY = 'otobaco-cam';
+  let camPref = {}; try { camPref = JSON.parse(localStorage.getItem(CAM_KEY) || '{}'); } catch {}
+  const saveCam = () => { try { localStorage.setItem(CAM_KEY, JSON.stringify(camPref)); } catch {} };
+  const camSel = el('select', {'aria-label': '使うカメラ'}); camSel.hidden = true;
+  const mirBtn = el('button', {class: 'ghost', type: 'button', 'aria-pressed': 'false', title: '表示を左右反転します(読み取りには影響しません)'}, '⇆ 左右反転');
+  let curDev = '';
+  const setMirror = on => { cam.classList.toggle('mir', on); mirBtn.setAttribute('aria-pressed', String(on)); };
+  mirBtn.onclick = () => { const on = !cam.classList.contains('mir'); setMirror(on); (camPref.mir ||= {})[curDev || 'default'] = on; saveCam(); };
+  camSel.onchange = () => { camPref.id = camSel.value; saveCam(); startCam(camSel.value); };
+  const camCtl = el('div', {class: 'obo-camctl'}, camSel, mirBtn);
   const qr = opt.url && opt.qr ? opt.qr(opt.url) : null;
   body.append(el('div', {class: 'obo-grid'},
     el('div', null, qr ? el('div', {class: 'obo-qr'}, qr) : null,
@@ -636,14 +653,14 @@ function openReceive(opt = {}) {
         el('li', null, '開いたページで曲を選び、「コードを表示する」を押す'),
         el('li', null, 'スマホを横向きにして、画面の明るさを最大にする'),
         el('li', null, 'スマホの画面を、このカメラに向けて立てかける'))),
-    el('div', null, cam, stTxt, el('p', {class: 'obo-tip'}, '読み取りが始まると、速さのメーターと、もっと速くするためのおすすめが表示されます。'))));
+    el('div', null, cam, camCtl, stTxt, el('p', {class: 'obo-tip'}, '読み取りが始まると、速さのメーターと、もっと速くするためのおすすめが表示されます。'))));
   // 受け取り中の画面
   const pctB = el('b', null, '0%'), pctS = el('span'), bar = el('i'), adv = el('div'), kv = el('div', {class: 'obo-kv'}), files = el('ul', {class: 'obo-files'});
   function showReading() {
     gauge = gaugeSVG();
     body.replaceChildren(el('div', {class: 'obo-grid'},
       el('div', null, gauge, el('div', {class: 'obo-prog'}, pctB, pctS), el('div', {class: 'obo-bar'}, bar), adv, kv, files),
-      el('div', null, cam, stTxt, el('p', {class: 'obo-tip'}, '読めない画面があっても、あとの画面で自動的に埋め合わせます。スマホは動かさずにそのままにしてください。'))));
+      el('div', null, cam, camCtl, stTxt, el('p', {class: 'obo-tip'}, '読めない画面があっても、あとの画面で自動的に埋め合わせます。スマホは動かさずにそのままにしてください。'))));
   }
   const kvRow = (k, v) => el('div', null, el('span', null, k), el('b', null, v));
   function updStats() {
@@ -734,10 +751,15 @@ function openReceive(opt = {}) {
   } catch { worker = null; }
   if (!worker) proc = new Proc();
   const tick = setInterval(() => { if (!alive || finished) return clearInterval(tick); updStats(); }, 600);
-  (async () => {
+  async function startCam(devId) {
+    try { stream?.getTracks().forEach(t => t.stop()); } catch {}
+    stTxt.textContent = 'カメラを準備しています…';
     try {
-      stream = await navigator.mediaDevices.getUserMedia({audio: false, video: {width: {ideal: 1920}, height: {ideal: 1080}, frameRate: {ideal: 30}}});
-      if (!alive) { stream.getTracks().forEach(t => t.stop()); return; }
+      const v = {width: {ideal: 1920}, height: {ideal: 1080}, frameRate: {ideal: 30}};
+      if (devId) v.deviceId = {exact: devId};
+      try { stream = await navigator.mediaDevices.getUserMedia({audio: false, video: v}); }
+      catch (e) { if (!devId) throw e; delete v.deviceId; stream = await navigator.mediaDevices.getUserMedia({audio: false, video: v}); }
+      if (!alive || finished) { stream.getTracks().forEach(t => t.stop()); return; }
       const tr = stream.getVideoTracks()[0];
       // ピント・明るさ・色合いを自動で合わせ続けるように頼む(対応しているカメラだけ)
       try {
@@ -747,13 +769,28 @@ function openReceive(opt = {}) {
         if (cap.whiteBalanceMode?.includes('continuous')) adv2.push({whiteBalanceMode: 'continuous'});
         if (adv2.length) await tr.applyConstraints({advanced: adv2}).catch(() => {});
       } catch {}
-      const s = tr.getSettings?.() || {}; if (s.width) st.res = `${s.width}×${s.height}`;
+      const s2 = tr.getSettings?.() || {}; if (s2.width) st.res = `${s2.width}×${s2.height}`;
+      curDev = s2.deviceId || devId || '';
+      // 反転:前に選んだ値。なければ、背面カメラは反転なし・それ以外(パソコンの内蔵カメラなど)は鏡のように反転
+      const saved = camPref.mir?.[curDev || 'default'];
+      setMirror(saved != null ? saved : s2.facingMode !== 'environment');
+      // カメラが2つ以上あれば選べるようにする
+      try {
+        const cams = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
+        camSel.hidden = cams.length < 2;
+        camSel.innerHTML = cams.map((d, i) => `<option value="${d.deviceId}">${(d.label || `カメラ ${i + 1}`).replace(/[<&]/g, '')}</option>`).join('');
+        camSel.value = curDev;
+      } catch {}
+      if (worker) worker.postMessage({reset: true}); else if (proc) proc.last = null;
       video.srcObject = stream; await video.play().catch(() => {});
-      stTxt.textContent = 'スマホのコードを探しています…'; onFrame();
+      stTxt.textContent = col ? 'コードを読み取っています' : 'スマホのコードを探しています…';
+      if (!started) { started = true; onFrame(); }
     } catch (e) { stTxt.replaceChildren(el('span', {class: 'obo-err'}, 'カメラを使えませんでした。ブラウザのカメラの許可を確認してください。')); }
-  })();
+  }
+  let started = false;
+  startCam(camPref.id || '');
   return {close};
 }
-self.OtobacoOptical = {version: '2.0', PRESETS, HOLDS, geom, Encoder, paint, makeBundle, readManifest, Reader, Proc, Collector, crc32, SB, openReceive: o => openReceive({workerUrl: OPT_SRC, ...o})};
+self.OtobacoOptical = {version: '2.1', PRESETS, HOLDS, geom, Encoder, paint, makeBundle, readManifest, Reader, Proc, Collector, crc32, SB, openReceive: o => openReceive({workerUrl: OPT_SRC, ...o})};
 }
 })();
