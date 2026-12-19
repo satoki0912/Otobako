@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>おとばこ Otobaco</title>
-<meta name="otobaco-ver" content="4.5.0">
+<meta name="otobaco-ver" content="4.5.1">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -107,7 +107,6 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--acc);margin:0}
     .skf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
     .skf label{display:grid;gap:2px;font-size:12px;color:var(--sub)}
     .skf .skfw{grid-column:1/-1}
-    .linkbtn{flex:1 1 auto;justify-content:center}
     .sortrow{gap:8px;flex-wrap:nowrap;align-items:center}
     .sortrow .seg{flex:1 1 auto;min-width:0}
     .sortrow .seg button{flex:1 1 0;padding:3px 6px;white-space:nowrap}
@@ -1154,6 +1153,9 @@ html[data-skin=win] .cvbox{border-radius:8px;background:light-dark(#f9f9f9,#2b2b
 @media (max-width:600px){.cvbox{right:12px;left:12px;width:auto;top:calc(64px + env(safe-area-inset-top));bottom:auto}}
 
 /* ===== v4.0 ===== */
+#bFiles{flex:1 1 auto;min-width:0}
+#bFiles>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:520px){#bDir{min-width:44px;padding-inline:10px}#bDir>span:last-child{display:none}}
 .lkch{display:grid;gap:10px}
 .lkdest{margin:0 0 14px;padding:12px 14px;border-radius:12px;border:1px solid var(--line2);background:light-dark(#f6f7f9,#2b2e35)}
 .lkdest label{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:calc(16px*var(--fz))}
@@ -1274,9 +1276,9 @@ html[data-skin=win] .cvbox{border-radius:8px;background:light-dark(#f9f9f9,#2b2b
         <div class="row">
           <button class="pri" id="bFiles" data-t-title="importFilesT"><span data-ic="add"></span><span data-t="importFiles"></span></button>
           <button id="bDir" data-t-title="importDirT"><span data-ic="folder"></span><span data-t="importDir"></span></button>
+          <button id="bLink" class="ic" data-t-title="link.btn.t" data-t-aria="link.btn" data-ic="phone"></button>
           <button id="bDel" class="ic danger" data-t-title="delSelT" data-ic="trash"></button>
         </div>
-        <div class="row"><button id="bLink" class="linkbtn" data-t-title="link.btn.t"><span data-ic="phone"></span><span data-t="link.btn"></span></button></div>
         <div class="row sortrow">
           <span class="muted" data-t="sort.l"></span>
           <span class="seg" id="sortSeg" role="group" data-t-aria="sort.l">

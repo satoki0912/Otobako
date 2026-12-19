@@ -1,7 +1,7 @@
 // おとばこ(Otobaco):オフライン用サービスワーカー
 // ネットにつながっているときは必ず最新のファイルを取りに行き、つながらないときだけ保存しておいた版を使う
 // 版を上げるときは、この VERSION と app.js の VERSION と index.html の otobaco-ver と i18n.js の OTOBACO_I18N_VER を同じ値にする
-const VERSION = '4.5.0';
+const VERSION = '4.5.1';
 const CACHE = 'otobaco-' + VERSION;
 // 変換部品(大きいので別の入れ物に入れ、版を上げても消さない)
 const FF_CACHE = 'otobako-ff';
