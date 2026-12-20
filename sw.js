@@ -6,7 +6,7 @@ const CACHE = 'otobaco-' + VERSION;
 // 変換部品(大きいので別の入れ物に入れ、版を上げても消さない)
 const FF_CACHE = 'otobako-ff';
 const FF_RE = /\/(ffworker\.js|ffmpeg-\d\.wasm)$/;
-const FILES = ['./', './index.html', './app.js', './i18n.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './otobako-link.js', './code.html', './otobaco-optical.js', './liquid-glass.css', './liquid-glass.js'];
+const FILES = ['./', './index.html', './app.js', './i18n.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './otobako-link.js', './code.html', './otobaco-optical.js'];
 
 self.addEventListener('install', e => {
   // cache:'reload' で、ブラウザに残っている古いファイルを使わず、サーバーから取り直す。1つでも取れなければ全体をやり直す(版が混ざらない)

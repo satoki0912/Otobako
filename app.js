@@ -12,7 +12,7 @@ const DEF = {
   pracLock: true, pracConfirm: true, bkAuto: true, bkRemind: 14, updMode: 'ask',
   eqOn: true, eq: [0, 0, 0, 0, 0],
   nextBig: true, speak: false, clock: true, marquee: true,
-  skin: 'win', glass: 'full', mode: 'auto', accent: 'blue', fs: 'm', den: 'normal', btn: 'l', libShow: 'both',
+  skin: 'win', mode: 'auto', accent: 'blue', fs: 'm', den: 'normal', btn: 'l', libShow: 'both',
   keys: null, lang: 'ja'
 };
 const KEY_DEF = {play: 'Space', next: 'Shift+ArrowRight', prev: 'Shift+ArrowLeft', fwd: 'ArrowRight', back: 'ArrowLeft', volUp: 'ArrowUp', volDown: 'ArrowDown', prog: 'KeyF', stop: 'KeyS'};
@@ -96,7 +96,7 @@ const secTxt = g => t('secN', {n: Number.isInteger(g) ? g : g.toFixed(1)});
 
 function applyLook() {
   const h = document.documentElement.dataset;
-  h.skin = S.skin; h.glass = S.glass; h.clock = S.clock ? 'on' : 'off'; h.mode = S.mode; h.acc = S.accent; h.fs = S.fs; h.den = S.den; h.btn = S.btn; h.lib = S.libShow;
+  h.skin = S.skin; h.clock = S.clock ? 'on' : 'off'; h.mode = S.mode; h.acc = S.accent; h.fs = S.fs; h.den = S.den; h.btn = S.btn; h.lib = S.libShow;
   placeStatus();
 }
 function placeStatus() {
@@ -510,7 +510,7 @@ $('bLink').onclick = () => {
   if (guard()) return;
   let dest = ''; try { dest = localStorage.getItem(DEST_KEY) || ''; } catch {}
   const sh = openSheet(t('link.choose'), `<div class="lkdest"><label for="lkDest">${ic('folder')}<b>${t('link.dest')}</b></label>
-    <select id="lkDest">${destOptions(dest)}</select><p class="set-d">${t('link.destD')}</p></div>
+    <select id="lkDest" aria-label="${esc(t('link.dest'))}">${destOptions(dest)}</select><p class="set-d">${t('link.destD')}</p></div>
     <div class="lkch">
     <button class="lkc" data-m="opt">${ic('grid')}<span><b>${t('link.opt')}</b><small>${t('link.optD')}</small></span></button></div>`);
   const selEl = sh.querySelector('#lkDest');
@@ -922,7 +922,7 @@ function visibleSk() {
 function trackOptions() {
   const groups = {};
   for (const x of tracks) for (const c of catsOf(x)) (groups[c] ||= []).push(x);
-  return Object.keys(groups).sort(catCmp).map(c => `<optgroup label="${esc(catLabel(c))}">${groups[c].map(x => `<option value="${x.id}">${esc(x.title)}(${fmt(tLen(x))})</option>`).join('')}</optgroup>`).join('');
+  return Object.keys(groups).sort(catCmp).map(c => `<optgroup label="${esc(catLabel(c))}">${groups[c].map(x => `<option value="${x.id}" data-sub="${fmt(tLen(x))}">${esc(x.title)}</option>`).join('')}</optgroup>`).join('');
 }
 function renderSk() {
   sortSk();
@@ -963,7 +963,7 @@ function renderSk() {
             <span class="row" style="gap:0;flex-wrap:nowrap"><button class="ic ghost spl" title="${t('playThis')}">${ic('play')}</button><button class="ic ghost srm" title="${t('removeFromSk')}">${ic('x')}</button></span>
           </div>` : ''; }).join('') : `<div class="muted">${t('skNoSongs')}</div>`}</div>
         <div class="row">
-          <select class="fAddSong" style="flex:1 1 160px"><option value="">${t('addSong')}</option>${opts}</select>
+          <select class="fAddSong" style="flex:1 1 160px" aria-label="${esc(t('addSong'))}"><option value="" data-ph>${t('addSong')}</option>${opts}</select>
           <button class="danger skdel"><span>${ic('trash')}</span>${t('delSk')}</button>
         </div>
       </div>` : ''}
@@ -1941,7 +1941,6 @@ const SET = [
   {id: 'prac', icon: 'prac', items: [{k: 'pracLock', type: 'sw'}, {k: 'pracConfirm', type: 'sw'}, {type: 'prac'}]},
   {id: 'display', icon: 'eye', items: [
     {k: 'skin', type: 'seg', opts: ['win', 'ios']},
-    {k: 'glass', type: 'seg', opts: ['full', 'lite']},
     {k: 'mode', type: 'seg', opts: ['auto', 'light', 'dark']},
     {k: 'accent', type: 'color'},
     {k: 'fs', type: 'seg', opts: ['s', 'm', 'l', 'xl']},
@@ -2037,7 +2036,7 @@ function renderSetBody() {
 }
 function setVal(k, v) {
   S[k] = v; saveS();
-  if (['skin', 'glass', 'mode', 'accent', 'fs', 'den', 'btn', 'libShow', 'clock'].includes(k)) { applyLook(); if (k === 'libShow') document.documentElement.classList.remove('libopen'), placeStatus(); }
+  if (['skin', 'mode', 'accent', 'fs', 'den', 'btn', 'libShow', 'clock'].includes(k)) { applyLook(); if (k === 'libShow') document.documentElement.classList.remove('libopen'), placeStatus(); }
   if (k === 'lang') { L = v; applyI18n(); netChip(); setRep(); $('gVal').textContent = secTxt(gap); $('lVal').textContent = limTxt(limit); renderAll(); updateNp(); storage(); renderSettings(); return; }
   if (k === 'eqOn') applyEq();
   if (k === 'trackVol') { applyTrackGain(); renderLib(); }
@@ -2615,6 +2614,106 @@ async function storage() {
     $('store').classList.toggle('lowst', l.low);
   } catch { $('store').textContent = ''; }
 }
+
+
+/* ========== 選択の一覧(ブラウザ標準の一覧の代わりに、Otobaco の見た目で出す) ==========
+   値の受け渡しは元の <select> のまま使う。押したときに開く一覧だけを差し替える */
+const OSel = (() => {
+  let open = null; // {sel, panel, rows, hl}
+  const close = (focus = true) => {
+    if (!open) return;
+    const {sel, panel} = open; open = null;
+    panel.remove(); sel.closest('.osel')?.setAttribute('aria-expanded', 'false');
+    if (focus) sel.focus({preventScroll: true});
+  };
+  const collapsed = new Map(); // select ごとに、たたんだ分類を覚える
+  function build(sel) {
+    const items = [], groups = [];
+    for (const ch of sel.children) {
+      if (ch.tagName === 'OPTGROUP') { const g = {label: ch.label, opts: [...ch.children].filter(o => !o.hasAttribute('data-ph'))}; groups.push(g); items.push(g); }
+      else if (ch.tagName === 'OPTION' && !ch.hasAttribute('data-ph')) items.push(ch);
+    }
+    return {items, groups, total: sel.options.length};
+  }
+  function show(sel) {
+    close(false);
+    const wrap = sel.closest('.osel'), {items, groups, total} = build(sel);
+    const key = sel.id || sel.className, col = collapsed.get(key) || new Set();
+    // 分類が多いときは、選んでいる曲の分類以外をたたんでおく
+    if (!collapsed.has(key) && groups.length > 1) for (const g of groups) if (!g.opts.some(o => o.value === sel.value)) col.add(g.label);
+    collapsed.set(key, col);
+    const panel = document.createElement('div'); panel.className = 'osel-panel'; panel.setAttribute('role', 'listbox');
+    const title = sel.getAttribute('aria-label') || '';
+    panel.innerHTML = `<div class="osel-head"><b>${esc(title)}</b><button type="button" class="ic ghost osel-x" aria-label="${esc(t('close'))}">✕</button></div>` + (total > 8 ? `<div class="osel-search"><input type="search" placeholder="${esc(t('osel.search'))}" aria-label="${esc(t('osel.search'))}"></div>` : '') + '<div class="osel-list"></div>';
+    document.body.appendChild(panel);
+    const list = panel.querySelector('.osel-list'), q = panel.querySelector('input');
+    const row = o => `<button type="button" class="osel-o${o.value === sel.value ? ' on' : ''}" role="option" aria-selected="${o.value === sel.value}" data-v="${esc(o.value)}"><span class="osel-ck">${o.value === sel.value ? '✓' : ''}</span><span class="osel-t">${esc(o.textContent)}</span>${o.dataset.sub ? `<small>${esc(o.dataset.sub)}</small>` : ''}</button>`;
+    function render() {
+      const f = (q?.value || '').trim().toLowerCase(), hit = o => !f || o.textContent.toLowerCase().includes(f);
+      let h = '';
+      for (const it of items) {
+        if (it.opts) {
+          const gHit = f && it.label.toLowerCase().includes(f), os = it.opts.filter(o => gHit || hit(o));
+          if (!os.length) continue;
+          const shut = !f && col.has(it.label);
+          h += `<button type="button" class="osel-g" data-g="${esc(it.label)}" aria-expanded="${!shut}"><span class="osel-car">›</span><b>${esc(it.label)}</b><small>${t('osel.n', {n: it.opts.length})}</small></button>`;
+          if (!shut) h += `<div class="osel-gi">${os.map(row).join('')}</div>`;
+        } else if (hit(it)) h += row(it);
+      }
+      list.innerHTML = h || `<p class="osel-none">${esc(t('osel.none'))}</p>`;
+      open && (open.hl = -1);
+    }
+    render();
+    list.onclick = e => {
+      const g = e.target.closest('.osel-g');
+      if (g) { const l = g.dataset.g; col.has(l) ? col.delete(l) : col.add(l); render(); return; }
+      const o = e.target.closest('.osel-o'); if (!o) return;
+      const changed = sel.value !== o.dataset.v;
+      sel.value = o.dataset.v; close();
+      if (changed || sel.querySelector('[data-ph]')) sel.dispatchEvent(new Event('change', {bubbles: true}));
+    };
+    panel.querySelector('.osel-x').onclick = () => close();
+    q && (q.oninput = render);
+    panel.onkeydown = e => {
+      const rows = [...list.querySelectorAll('.osel-o,.osel-g')];
+      if (e.key === 'Escape') { e.preventDefault(); close(); return; }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault(); if (!rows.length) return;
+        let i = rows.indexOf(document.activeElement); i = e.key === 'ArrowDown' ? Math.min(rows.length - 1, i + 1) : Math.max(0, i - 1);
+        rows[i].focus(); rows[i].scrollIntoView({block: 'nearest'});
+      }
+    };
+    // 置き場所:ボタンの下(入らなければ上)。狭い画面では下から出る
+    const r = wrap.getBoundingClientRect(), vw = innerWidth, vh = innerHeight;
+    if (vw < 560) panel.classList.add('sheet-mode');
+    else {
+      const w = Math.min(vw - 16, Math.max(r.width, 300)), below = vh - r.bottom - 12, above = r.top - 12, up = below < 260 && above > below;
+      panel.style.width = w + 'px'; panel.style.left = Math.max(8, Math.min(vw - w - 8, r.left)) + 'px';
+      panel.style.maxHeight = Math.min(520, up ? above : below) + 'px';
+      if (up) panel.style.bottom = (vh - r.top + 4) + 'px'; else panel.style.top = (r.bottom + 4) + 'px';
+    }
+    wrap.setAttribute('aria-expanded', 'true');
+    open = {sel, panel};
+    const cur = list.querySelector('.osel-o.on'); cur?.scrollIntoView({block: 'center'});
+    (q && total > 20 ? q : cur || list.querySelector('.osel-o,.osel-g'))?.focus({preventScroll: true});
+  }
+  function enhance(sel) {
+    if (sel.dataset.osel || sel.hasAttribute('data-native')) return;
+    sel.dataset.osel = '1';
+    const wrap = document.createElement('span'); wrap.className = 'osel'; wrap.setAttribute('aria-haspopup', 'listbox'); wrap.setAttribute('aria-expanded', 'false');
+    if (sel.style.flex) { wrap.style.flex = sel.style.flex; sel.style.flex = ''; }
+    sel.parentNode.insertBefore(wrap, sel); wrap.appendChild(sel);
+    wrap.addEventListener('click', e => { if (sel.disabled) return; e.preventDefault(); open?.sel === sel ? close() : show(sel); });
+    sel.addEventListener('keydown', e => { if ([' ', 'Enter', 'ArrowDown', 'ArrowUp', 'F4'].includes(e.key) || (e.altKey && e.key === 'ArrowDown')) { e.preventDefault(); show(sel); } });
+    sel.addEventListener('mousedown', e => e.preventDefault());
+  }
+  const scan = root => { if (root.tagName === 'SELECT') enhance(root); else root.querySelectorAll?.('select').forEach(enhance); };
+  new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) scan(n); }).observe(document.body, {childList: true, subtree: true});
+  scan(document.body);
+  document.addEventListener('pointerdown', e => { if (open && !open.panel.contains(e.target) && !e.target.closest?.('.osel')) close(false); }, true);
+  addEventListener('resize', () => close(false));
+  return {close};
+})();
 
 /* ========== 起動 ========== */
 let integBad = null;

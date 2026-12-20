@@ -2,6 +2,11 @@
 self.OTOBACO_I18N_VER = '4.6.0';
 const I18N = {
 ja: {
+  'osel.cat': '分類で絞り込む',
+  'osel.club': 'クラブで絞り込む',
+  'osel.search': 'さがす',
+  'osel.n': '{n}件',
+  'osel.none': '見つかりません',
   'link.dest': '行先を決める',
   'link.destD': '受け取った曲を入れる分類を選んでください。',
   'link.destNew': '＋ 新しい分類を作る…',
@@ -275,7 +280,6 @@ ja: {
   'set.nextBig': '次の人を大きく表示', 'set.nextBig.d': '再生バーの上に、次に流すスケーターと曲を大きく表示します。',
   'set.speak': '名前の読み上げ', 'set.speak.d': 'スケーターの曲の前に「○○さん、フリー」と読み上げてから再生します。ネット接続中のみ使えます。',
   'set.skin': 'デザイン', 'set.skin.d': '並びや使い方は同じで、見た目だけが変わります。',
-  'set.glass': 'ガラスの効果(Bのとき)', 'set.glass.d': '「しっかり」は縁で背景が曲がって見えます。動きが重いときは「軽め」にしてください。', 'opt.glass.full': 'しっかり', 'opt.glass.lite': '軽め',
   'set.mode': '明るさ', 'set.mode.d': '「自動」は Chromebook の設定に合わせます。',
   'set.accent': 'アクセントカラー', 'set.accent.d': 'デザインBのときに、ボタンや選択中の色を変えます。',
   'set.fs': '文字の大きさ', 'set.fs.d': 'アプリ全体の文字の大きさを変えます。',
@@ -294,6 +298,11 @@ ja: {
   'act.play': '再生 / 一時停止', 'act.next': '次の曲', 'act.prev': '前の曲', 'act.fwd': '早送り', 'act.back': '巻き戻し', 'act.volUp': '音量を上げる', 'act.volDown': '音量を下げる', 'act.prog': 'FP / SP の切り替え'
 },
 en: {
+  'osel.cat': 'Filter by category',
+  'osel.club': 'Filter by club',
+  'osel.search': 'Search',
+  'osel.n': '{n}',
+  'osel.none': 'No matches',
   'link.dest': 'Choose a destination',
   'link.destD': 'Choose the category for the received songs.',
   'link.destNew': '+ New category…',
@@ -567,7 +576,6 @@ en: {
   'set.nextBig': 'Show next skater large', 'set.nextBig.d': 'Shows the next skater and song in large text above the player.',
   'set.speak': 'Read names aloud', 'set.speak.d': 'Before a skater\'s song, reads "Name, free skating" aloud, then plays. Requires an internet connection.',
   'set.skin': 'Design', 'set.skin.d': 'Only the look changes; the layout and controls stay the same.',
-  'set.glass': 'Glass effect (design B)', 'set.glass.d': 'Full bends the background at the edges. Choose Light if it feels slow.', 'opt.glass.full': 'Full', 'opt.glass.lite': 'Light',
   'set.mode': 'Appearance', 'set.mode.d': '"Auto" follows your Chromebook setting.',
   'set.accent': 'Accent color', 'set.accent.d': 'Changes the color of buttons and selections in design B.',
   'set.fs': 'Text size', 'set.fs.d': 'Changes the text size of the whole app.',
@@ -586,6 +594,11 @@ en: {
   'act.play': 'Play / pause', 'act.next': 'Next song', 'act.prev': 'Previous song', 'act.fwd': 'Fast forward', 'act.back': 'Rewind', 'act.volUp': 'Volume up', 'act.volDown': 'Volume down', 'act.prog': 'Switch FP / SP'
 },
 ko: {
+  'osel.cat': '분류로 좁히기',
+  'osel.club': '클럽으로 좁히기',
+  'osel.search': '검색',
+  'osel.n': '{n}건',
+  'osel.none': '찾을 수 없습니다',
   'link.dest': '저장할 곳 정하기',
   'link.destD': '받은 곡을 넣을 분류를 고르세요.',
   'link.destNew': '＋ 새 분류 만들기…',
@@ -859,7 +872,6 @@ ko: {
   'set.nextBig': '다음 사람 크게 표시', 'set.nextBig.d': '재생 바 위에 다음에 틀 스케이터와 곡을 크게 표시합니다.',
   'set.speak': '이름 읽어 주기', 'set.speak.d': '스케이터의 곡 앞에 「○○ 선수, 프리」라고 읽은 뒤 재생합니다. 인터넷 연결 중에만 사용할 수 있습니다.',
   'set.skin': '디자인', 'set.skin.d': '배치와 사용법은 같고 겉모습만 바뀝니다.',
-  'set.glass': '유리 효과(B일 때)', 'set.glass.d': '"충실"은 가장자리에서 배경이 굴절돼 보입니다. 느리면 "가볍게"로 바꾸세요.', 'opt.glass.full': '충실', 'opt.glass.lite': '가볍게',
   'set.mode': '밝기', 'set.mode.d': '「자동」은 크롬북 설정을 따릅니다.',
   'set.accent': '강조 색상', 'set.accent.d': '디자인 B에서 버튼과 선택 색을 바꿉니다.',
   'set.fs': '글자 크기', 'set.fs.d': '앱 전체의 글자 크기를 바꿉니다.',
@@ -1157,6 +1169,11 @@ ko: [
 };
 
 I18N.zht = {
+  'osel.cat': '依分類篩選',
+  'osel.club': '依俱樂部篩選',
+  'osel.search': '搜尋',
+  'osel.n': '{n} 項',
+  'osel.none': '找不到',
   'link.dest': '選擇存放位置',
   'link.destD': '請選擇收到的歌曲要放入的分類。',
   'link.destNew': '＋ 建立新分類…',
@@ -1430,7 +1447,6 @@ I18N.zht = {
   'set.nextBig': '放大顯示下一位', 'set.nextBig.d': '在播放欄上方以大字顯示下一位選手和歌曲。',
   'set.speak': '朗讀姓名', 'set.speak.d': '在選手的歌曲前朗讀「○○,自由滑」再播放。僅聯網時可用。',
   'set.skin': '設計', 'set.skin.d': '佈局和用法不變,只改變外觀。',
-  'set.glass': '玻璃效果(B設計時)', 'set.glass.d': '「完整」會讓邊緣的背景產生折射。若感覺卡頓請選「輕量」。', 'opt.glass.full': '完整', 'opt.glass.lite': '輕量',
   'set.mode': '明暗', 'set.mode.d': '「自動」跟隨 Chromebook 的設定。',
   'set.accent': '強調色', 'set.accent.d': '在設計B中更改按鈕和選中項的顏色。',
   'set.fs': '文字大小', 'set.fs.d': '更改整個應用程式的文字大小。',
@@ -1541,6 +1557,11 @@ TUT_I18N.zht = [
 ];
 
 I18N.zhs = {
+  'osel.cat': '按分类筛选',
+  'osel.club': '按俱乐部筛选',
+  'osel.search': '搜索',
+  'osel.n': '{n} 项',
+  'osel.none': '找不到',
   'link.dest': '选择存放位置',
   'link.destD': '请选择收到的歌曲要放入的分类。',
   'link.destNew': '＋ 新建分类…',
@@ -1814,7 +1835,6 @@ I18N.zhs = {
   'set.nextBig': '放大显示下一位', 'set.nextBig.d': '在播放栏上方以大字显示下一位选手和歌曲。',
   'set.speak': '朗读姓名', 'set.speak.d': '在选手的歌曲前朗读「○○,自由滑」再播放。仅联网时可用。',
   'set.skin': '设计', 'set.skin.d': '布局和用法不变,只改变外观。',
-  'set.glass': '玻璃效果(B设计时)', 'set.glass.d': '“完整”会让边缘的背景产生折射。若感觉卡顿请选“轻量”。', 'opt.glass.full': '完整', 'opt.glass.lite': '轻量',
   'set.mode': '明暗', 'set.mode.d': '「自动」跟随 Chromebook 的设置。',
   'set.accent': '强调色', 'set.accent.d': '在设计B中更改按钮和选中项的颜色。',
   'set.fs': '文字大小', 'set.fs.d': '更改整个应用的文字大小。',

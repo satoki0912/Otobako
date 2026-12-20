@@ -10,7 +10,7 @@
 <link rel="icon" href="icon-192.png">
 <script>
 (function(){var h=document.documentElement.dataset,s={};try{s=JSON.parse(localStorage.getItem("otobako-settings")||"{}");if(!s.skin)s.skin=localStorage.getItem("otobako-skin")||"win"}catch(e){}
-h.skin=s.skin||"win";h.clock=s.clock===false?"off":"on";h.mode=s.mode||"auto";h.acc=s.accent||"blue";h.fs=s.fs||"m";h.den=s.den||"normal";h.btn=s.btn||"l";h.lib=s.libShow||"both";h.glass=s.glass||"full";})();
+h.skin=s.skin||"win";h.clock=s.clock===false?"off":"on";h.mode=s.mode||"auto";h.acc=s.accent||"blue";h.fs=s.fs||"m";h.den=s.den||"normal";h.btn=s.btn||"l";h.lib=s.libShow||"both";})();
 </script>
 <style>
 
@@ -198,7 +198,7 @@ input[type=range]{flex:1;accent-color:var(--acc);height:20px}
   main{padding:2px 8px 6px;gap:6px}
   .bar{padding:10px 10px 8px;gap:8px}
   .bar .row{flex-wrap:nowrap}
-  #q,#skQ{flex:1 1 auto!important}#catF,#skClub{flex:0 1 42%!important}
+  #q,#skQ{flex:1 1 auto!important}.osel:has(>#catF),.osel:has(>#skClub){flex:0 1 42%!important}
   #catIn{flex:1 1 auto!important}
   #plSel{flex:1 1 auto!important}
   .bar button{flex:none}
@@ -1153,6 +1153,31 @@ html[data-skin=win] .cvbox{border-radius:8px;background:light-dark(#f9f9f9,#2b2b
 @media (max-width:600px){.cvbox{right:12px;left:12px;width:auto;top:calc(64px + env(safe-area-inset-top));bottom:auto}}
 
 /* ===== v4.0 ===== */
+/* 独自の選択一覧 */
+.osel{position:relative;display:inline-flex;min-width:min(9em,100%);cursor:pointer}
+.osel>select{width:100%!important;flex:1 1 auto!important;min-width:0;pointer-events:none}
+.osel-panel{position:fixed;z-index:130;display:flex;flex-direction:column;background:light-dark(#ffffff,#1f2127);color:var(--ink);border:1px solid var(--line2);border-radius:12px;box-shadow:0 16px 44px rgba(0,0,0,.3);overflow:hidden}
+.osel-panel.sheet-mode{left:0;right:0;bottom:0;max-height:72vh;border-radius:16px 16px 0 0;padding-bottom:env(safe-area-inset-bottom)}
+.osel-head{display:flex;align-items:center;gap:8px;padding:8px 8px 6px 14px;border-bottom:1px solid var(--line)}
+.osel-head b{flex:1;min-width:0;font-size:calc(15px*var(--fz));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.osel-panel:not(.sheet-mode) .osel-head:has(b:empty){display:none}
+.osel-search{padding:8px 10px;border-bottom:1px solid var(--line)}
+.osel-search input{width:100%}
+.osel-list{overflow:auto;padding:6px;overscroll-behavior:contain}
+html .osel-panel button.osel-o,html .osel-panel button.osel-g{border:0!important;box-shadow:none!important;outline-offset:-2px;backdrop-filter:none;background:transparent}
+.osel-o,.osel-g{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:6px 10px;border:0;border-radius:8px;background:transparent;color:var(--ink);text-align:left;justify-content:flex-start;font-weight:400;font-size:calc(15px*var(--fz))}
+html .osel-panel button.osel-o:hover,html .osel-panel button.osel-g:hover,html .osel-panel button.osel-o:focus-visible,html .osel-panel button.osel-g:focus-visible{background:light-dark(#eef2f8,#2b2f37)}
+html .osel-panel button.osel-o.on{background:color-mix(in srgb,var(--acc) 12%,transparent);color:var(--acc)}
+.osel-o.on{color:var(--acc);font-weight:700}
+.osel-ck{width:1.1em;flex:none;text-align:center}
+.osel-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.osel-o small,.osel-g small{color:var(--sub);font-weight:400;font-variant-numeric:tabular-nums;flex:none}
+.osel-g{margin-top:2px;font-weight:700}
+.osel-g b{flex:1;min-width:0}
+.osel-car{display:inline-block;width:1.1em;text-align:center;transition:transform .15s;color:var(--sub)}
+.osel-g[aria-expanded=true] .osel-car{transform:rotate(90deg)}
+.osel-gi{padding-left:14px;border-left:2px solid var(--line);margin:0 0 4px 16px}
+.osel-none{padding:14px;color:var(--sub);text-align:center;margin:0}
 #bFiles{flex:1 1 auto;min-width:0}
 #bFiles>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (max-width:520px){#bDir{min-width:44px;padding-inline:10px}#bDir>span:last-child{display:none}}
@@ -1253,7 +1278,6 @@ html[data-skin=win] .cvbox{border-radius:8px;background:light-dark(#f9f9f9,#2b2b
 .pracchip[hidden]{display:none}
 @media (max-width:700px){.pr-ctl{grid-template-columns:1fr 1fr}.pr-b.big{grid-column:1/-1;order:-1}.pr-cd{position:static;transform:none;text-align:center}.pr-name{padding-right:0}}
 </style>
-<link rel="stylesheet" href="liquid-glass.css">
 </head>
 <body>
 <input type="file" id="fFiles" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.oga,.opus,.flac,.webm" multiple hidden>
@@ -1290,7 +1314,7 @@ html[data-skin=win] .cvbox{border-radius:8px;background:light-dark(#f9f9f9,#2b2b
         </div>
         <div id="barSongs" style="display:flex;flex-direction:column;gap:8px">
           <div class="row">
-            <select id="catF" style="flex:1 1 140px"></select>
+            <select id="catF" style="flex:1 1 140px" data-t-aria="osel.cat"></select>
             <button id="bFold" class="ghost" data-t-title="foldT" data-t="foldAll"></button>
           </div>
           <div class="row">
@@ -1305,7 +1329,7 @@ html[data-skin=win] .cvbox{border-radius:8px;background:light-dark(#f9f9f9,#2b2b
         </div>
         <div id="barSk" style="display:none;flex-direction:column;gap:8px">
           <div class="row">
-            <select id="skClub" style="flex:1 1 140px"></select>
+            <select id="skClub" style="flex:1 1 140px" data-t-aria="osel.club"></select>
             <button id="bSkNew"><span data-ic="add"></span><span data-t="skNew"></span></button>
           </div>
           <div class="row">
@@ -1384,6 +1408,5 @@ html[data-skin=win] .cvbox{border-radius:8px;background:light-dark(#f9f9f9,#2b2b
 <audio id="au" preload="auto"></audio>
 <script src="i18n.js"></script>
 <script src="app.js"></script>
-<script src="liquid-glass.js"></script>
 </body>
 </html>
