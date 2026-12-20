@@ -28,16 +28,8 @@ html[data-skin=ios]:not(#lg){
 }
 html[data-skin=ios][data-glass=lite]:not(#lg){--lg-blur:24px;--lg-sat:170%}
 
-/* ---------- 壁紙:ガラスが屈折・ぼかしで拾う「中身」を用意する ---------- */
+/* ---------- 壁紙 ---------- */
 html[data-skin=ios]:not(#lg) body{background-attachment:fixed}
-html[data-skin=ios]:not(#lg) body::before{content:"";position:fixed;inset:-4%;z-index:-1;pointer-events:none;opacity:.92;
-  background:
-    radial-gradient(circle at 13% 80%,color-mix(in srgb,var(--bg2) 82%,#fff) 0 8.5%,transparent 8.9%),
-    radial-gradient(circle at 87% 22%,color-mix(in srgb,var(--bg3) 80%,#fff) 0 12%,transparent 12.4%),
-    radial-gradient(circle at 66% 90%,color-mix(in srgb,var(--bg1) 76%,#fff) 0 6.5%,transparent 6.9%),
-    radial-gradient(circle at 31% 10%,color-mix(in srgb,var(--bg2) 70%,var(--acc)) 0 5.5%,transparent 5.9%),
-    radial-gradient(circle at 52% 52%,color-mix(in srgb,var(--bg3) 60%,var(--acc)) 0 3.5%,transparent 3.9%);
-  filter:blur(1.2px)}
 
 /* ---------- ガラスの板(パネル・再生バー・次の曲バー) ---------- */
 html[data-skin=ios]:not(#lg) main>section,
@@ -91,6 +83,12 @@ html[data-skin=ios]:not(#lg) .bgrp{background:linear-gradient(180deg,var(--lg-bt
 html[data-skin=ios]:not(#lg) .bgrp>button{background:transparent!important;box-shadow:none!important}
 html[data-skin=ios]:not(#lg) .bgrp>button.pri{background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 70%,#fff),var(--acc))!important}
 html[data-skin=ios]:not(#lg) .help{background:linear-gradient(180deg,var(--lg-btn1),var(--lg-btn2))!important;box-shadow:var(--lg-rim-s),0 5px 16px light-dark(rgba(28,44,100,.12),rgba(0,0,0,.34))!important}
+
+/* ---------- アクセントカラー選択の丸(色が消えないように) ---------- */
+html[data-skin=ios]:not(#lg) .swc,
+html[data-skin=ios]:not(#lg) .swc:hover,
+html[data-skin=ios]:not(#lg) .swc:active{background:light-dark(var(--c),var(--c2))!important;box-shadow:inset 0 0 0 2px rgba(255,255,255,.45),inset 0 1.5px .5px -.5px rgba(255,255,255,.9),0 3px 10px rgba(20,30,70,.22)!important}
+html[data-skin=ios]:not(#lg) .swc.on{box-shadow:inset 0 0 0 2px rgba(255,255,255,.55),0 0 0 3px var(--ink),0 4px 12px rgba(20,30,70,.25)!important}
 
 /* ---------- 切り替え(セグメント):ガラスのつまみ ---------- */
 html[data-skin=ios]:not(#lg) .seg{background:light-dark(rgba(110,116,140,.16),rgba(255,255,255,.07))!important;box-shadow:inset 0 1px 3px light-dark(rgba(20,30,70,.14),rgba(0,0,0,.45)),inset 0 -.5px 0 var(--lg-hair)!important;padding:3px}
