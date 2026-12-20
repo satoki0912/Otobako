@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>おとばこ Otobaco</title>
-<meta name="otobaco-ver" content="4.5.1">
+<meta name="otobaco-ver" content="4.6.0">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <script>
 (function(){var h=document.documentElement.dataset,s={};try{s=JSON.parse(localStorage.getItem("otobako-settings")||"{}");if(!s.skin)s.skin=localStorage.getItem("otobako-skin")||"win"}catch(e){}
-h.skin=s.skin||"win";h.clock=s.clock===false?"off":"on";h.mode=s.mode||"auto";h.acc=s.accent||"blue";h.fs=s.fs||"m";h.den=s.den||"normal";h.btn=s.btn||"l";h.lib=s.libShow||"both";})();
+h.skin=s.skin||"win";h.clock=s.clock===false?"off":"on";h.mode=s.mode||"auto";h.acc=s.accent||"blue";h.fs=s.fs||"m";h.den=s.den||"normal";h.btn=s.btn||"l";h.lib=s.libShow||"both";h.glass=s.glass||"full";})();
 </script>
 <style>
 
@@ -1253,6 +1253,7 @@ html[data-skin=win] .cvbox{border-radius:8px;background:light-dark(#f9f9f9,#2b2b
 .pracchip[hidden]{display:none}
 @media (max-width:700px){.pr-ctl{grid-template-columns:1fr 1fr}.pr-b.big{grid-column:1/-1;order:-1}.pr-cd{position:static;transform:none;text-align:center}.pr-name{padding-right:0}}
 </style>
+<link rel="stylesheet" href="liquid-glass.css">
 </head>
 <body>
 <input type="file" id="fFiles" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.oga,.opus,.flac,.webm" multiple hidden>
@@ -1383,5 +1384,6 @@ html[data-skin=win] .cvbox{border-radius:8px;background:light-dark(#f9f9f9,#2b2b
 <audio id="au" preload="auto"></audio>
 <script src="i18n.js"></script>
 <script src="app.js"></script>
+<script src="liquid-glass.js"></script>
 </body>
 </html>

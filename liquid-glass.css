@@ -1,0 +1,256 @@
+/* ==========================================================================
+   おとばこ:iOS 26「Liquid Glass」仕上げ(Bスキン専用)
+   - html[data-skin=ios] のときだけ効きます(Aスキンには影響しません)
+   - 屈折(レンズ効果)は liquid-glass.js が Chromium 系ブラウザでだけ追加します
+   - このファイルは src を自動展開したものです。手で直すときは各規則の先頭の
+     html[data-skin=ios]:not(#lg) を消さずに残してください(既存CSSに勝つため)
+   ========================================================================== */
+
+html[data-skin=ios]:not(#lg){
+  --lg-hair:light-dark(rgba(255,255,255,.55),rgba(255,255,255,.14));
+  --lg-tl:light-dark(rgba(255,255,255,1),rgba(255,255,255,.5));
+  --lg-br:light-dark(rgba(255,255,255,.75),rgba(255,255,255,.18));
+  --lg-glow:light-dark(rgba(255,255,255,.26),rgba(255,255,255,.05));
+  --lg-drop:light-dark(rgba(36,52,110,.20),rgba(0,0,0,.5));
+  --lg-fill:light-dark(rgba(255,255,255,.24),rgba(24,28,44,.30));
+  --lg-fill2:light-dark(rgba(255,255,255,.08),rgba(24,28,44,.14));
+  --lg-btn1:light-dark(rgba(255,255,255,.74),rgba(255,255,255,.18));
+  --lg-btn2:light-dark(rgba(255,255,255,.32),rgba(255,255,255,.06));
+  --lg-row:light-dark(rgba(255,255,255,.42),rgba(255,255,255,.07));
+  --lg-rowh:light-dark(rgba(255,255,255,.66),rgba(255,255,255,.13));
+  --lg-ease:cubic-bezier(.34,1.56,.64,1);
+  --lg-blur:10px;
+  --lg-sat:185%;
+  --lg-rim:inset 0 0 0 .6px var(--lg-hair),inset 1.2px 1.8px .6px -1px var(--lg-tl),inset -1px -1.5px .6px -1px var(--lg-br),inset 0 0 24px var(--lg-glow);
+  --lg-rim-s:inset 0 0 0 .5px var(--lg-hair),inset 0 1px .5px -.2px var(--lg-tl),inset 0 -1px .5px -.4px var(--lg-br);
+  --ink:light-dark(rgba(0,0,0,.9),rgba(255,255,255,.96));
+  --sub:light-dark(rgba(30,32,48,.62),rgba(235,238,250,.68));
+}
+html[data-skin=ios][data-glass=lite]:not(#lg){--lg-blur:24px;--lg-sat:170%}
+
+/* ---------- 壁紙:ガラスが屈折・ぼかしで拾う「中身」を用意する ---------- */
+html[data-skin=ios]:not(#lg) body{background-attachment:fixed}
+html[data-skin=ios]:not(#lg) body::before{content:"";position:fixed;inset:-4%;z-index:-1;pointer-events:none;opacity:.92;
+  background:
+    radial-gradient(circle at 13% 80%,color-mix(in srgb,var(--bg2) 82%,#fff) 0 8.5%,transparent 8.9%),
+    radial-gradient(circle at 87% 22%,color-mix(in srgb,var(--bg3) 80%,#fff) 0 12%,transparent 12.4%),
+    radial-gradient(circle at 66% 90%,color-mix(in srgb,var(--bg1) 76%,#fff) 0 6.5%,transparent 6.9%),
+    radial-gradient(circle at 31% 10%,color-mix(in srgb,var(--bg2) 70%,var(--acc)) 0 5.5%,transparent 5.9%),
+    radial-gradient(circle at 52% 52%,color-mix(in srgb,var(--bg3) 60%,var(--acc)) 0 3.5%,transparent 3.9%);
+  filter:blur(1.2px)}
+
+/* ---------- ガラスの板(パネル・再生バー・次の曲バー) ---------- */
+html[data-skin=ios]:not(#lg) main>section,
+html[data-skin=ios]:not(#lg) footer,
+html[data-skin=ios]:not(#lg) #nextBar,
+html[data-skin=ios]:not(#lg) #playWarn{
+  background:linear-gradient(150deg,var(--lg-fill),var(--lg-fill2) 55%,var(--lg-fill))!important;
+  -webkit-backdrop-filter:blur(var(--lg-blur)) saturate(var(--lg-sat)) brightness(1.04);
+  backdrop-filter:blur(var(--lg-blur)) saturate(var(--lg-sat)) brightness(1.04);
+  border:0!important;
+  box-shadow:var(--lg-rim),0 18px 48px var(--lg-drop),0 2px 8px light-dark(rgba(30,40,90,.07),rgba(0,0,0,.25))!important}
+html[data-skin=ios]:not(#lg) main>section{border-radius:30px}
+html[data-skin=ios]:not(#lg) footer{border-radius:44px;margin:0 12px 12px}
+html[data-skin=ios]:not(#lg) #nextBar{border-radius:30px}
+html[data-skin=ios]:not(#lg) #sLib,
+html[data-skin=ios]:not(#lg) #sPl{background:linear-gradient(150deg,var(--lg-fill),var(--lg-fill2) 55%,var(--lg-fill))!important}
+
+/* ---------- スクロール端(ハードな罫線ではなく、端でふわっと消える) ---------- */
+html[data-skin=ios]:not(#lg) .bar{border-bottom:0!important}
+html[data-skin=ios]:not(#lg) .status{border-top:0!important}
+html[data-skin=ios]:not(#lg) .list{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 14px,#000 calc(100% - 20px),transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 14px,#000 calc(100% - 20px),transparent 100%);padding-top:10px;padding-bottom:16px}
+html[data-skin=ios]:not(#lg) .list::-webkit-scrollbar{width:10px}
+html[data-skin=ios]:not(#lg) .list::-webkit-scrollbar-thumb{border-radius:99px;border:3px solid transparent;background-clip:content-box}
+
+/* ---------- ボタン:小さなガラスのカプセル(押すと弾んで光る) ---------- */
+html[data-skin=ios]:not(#lg) button{
+  background:linear-gradient(180deg,var(--lg-btn1),var(--lg-btn2))!important;
+  box-shadow:var(--lg-rim-s),0 5px 16px light-dark(rgba(28,44,100,.12),rgba(0,0,0,.34))!important;
+  transition:transform .42s var(--lg-ease),box-shadow .25s,background-color .2s,filter .2s;
+  --px:50%;--py:0%;
+  will-change:transform}
+html[data-skin=ios]:not(#lg) button:hover{filter:brightness(1.06) saturate(1.1)}
+html[data-skin=ios]:not(#lg) button:active{transform:scale(.93)!important;
+  background:radial-gradient(130% 130% at var(--px) var(--py),light-dark(rgba(255,255,255,.95),rgba(255,255,255,.42)),transparent 62%),linear-gradient(180deg,var(--lg-btn1),var(--lg-btn2))!important;
+  transition-duration:.12s}
+html[data-skin=ios]:not(#lg) button.ghost,
+html[data-skin=ios]:not(#lg) .acts button,
+html[data-skin=ios]:not(#lg) .mini button{background:transparent!important;box-shadow:none!important}
+html[data-skin=ios]:not(#lg) button.ghost:hover,
+html[data-skin=ios]:not(#lg) .acts button:hover,
+html[data-skin=ios]:not(#lg) .mini button:hover{background:var(--lg-row)!important}
+html[data-skin=ios]:not(#lg) button.ghost:active,
+html[data-skin=ios]:not(#lg) .acts button:active,
+html[data-skin=ios]:not(#lg) .mini button:active{transform:scale(.88)!important}
+html[data-skin=ios]:not(#lg) button.pri{
+  color:#fff!important;text-shadow:0 1px 1px rgba(0,0,0,.18);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 70%,#fff),var(--acc) 62%,color-mix(in srgb,var(--acc) 88%,#000))!important;
+  box-shadow:inset 0 0 0 .6px rgba(255,255,255,.35),inset 0 1.5px .5px -.5px rgba(255,255,255,.9),inset 0 -2px 6px -2px rgba(0,0,0,.28),0 8px 22px color-mix(in srgb,var(--acc) 42%,transparent)!important}
+html[data-skin=ios]:not(#lg) button.pri:active{background:radial-gradient(130% 130% at var(--px) var(--py),rgba(255,255,255,.6),transparent 60%),linear-gradient(180deg,color-mix(in srgb,var(--acc) 70%,#fff),var(--acc))!important}
+html[data-skin=ios]:not(#lg) .bgrp{background:linear-gradient(180deg,var(--lg-btn1),var(--lg-btn2))!important;box-shadow:var(--lg-rim-s),0 5px 16px light-dark(rgba(28,44,100,.12),rgba(0,0,0,.34))!important}
+html[data-skin=ios]:not(#lg) .bgrp>button{background:transparent!important;box-shadow:none!important}
+html[data-skin=ios]:not(#lg) .bgrp>button.pri{background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 70%,#fff),var(--acc))!important}
+html[data-skin=ios]:not(#lg) .help{background:linear-gradient(180deg,var(--lg-btn1),var(--lg-btn2))!important;box-shadow:var(--lg-rim-s),0 5px 16px light-dark(rgba(28,44,100,.12),rgba(0,0,0,.34))!important}
+
+/* ---------- 切り替え(セグメント):ガラスのつまみ ---------- */
+html[data-skin=ios]:not(#lg) .seg{background:light-dark(rgba(110,116,140,.16),rgba(255,255,255,.07))!important;box-shadow:inset 0 1px 3px light-dark(rgba(20,30,70,.14),rgba(0,0,0,.45)),inset 0 -.5px 0 var(--lg-hair)!important;padding:3px}
+html[data-skin=ios]:not(#lg) .seg button{background:transparent!important;box-shadow:none!important;transition:transform .42s var(--lg-ease),background-color .25s,box-shadow .25s,color .2s}
+html[data-skin=ios]:not(#lg) .seg button.on{
+  background:linear-gradient(180deg,light-dark(rgba(255,255,255,.98),rgba(255,255,255,.34)),light-dark(rgba(255,255,255,.78),rgba(255,255,255,.18)))!important;
+  color:var(--ink)!important;
+  box-shadow:var(--lg-rim-s),0 3px 10px light-dark(rgba(20,30,70,.2),rgba(0,0,0,.4))!important}
+html[data-skin=ios]:not(#lg) .seg button:active{transform:scale(.94)!important}
+html[data-skin=ios]:not(#lg) .rnd .seg button[data-p=FP].on,
+html[data-skin=ios]:not(#lg) .tg.FP.on{background:linear-gradient(180deg,color-mix(in srgb,var(--fp) 68%,#fff),var(--fp))!important;color:#fff!important;box-shadow:var(--lg-rim-s),0 4px 12px color-mix(in srgb,var(--fp) 40%,transparent)!important}
+html[data-skin=ios]:not(#lg) .rnd .seg button[data-p=SP].on,
+html[data-skin=ios]:not(#lg) .tg.SP.on{background:linear-gradient(180deg,color-mix(in srgb,var(--sp) 68%,#fff),var(--sp))!important;color:#fff!important;box-shadow:var(--lg-rim-s),0 4px 12px color-mix(in srgb,var(--sp) 40%,transparent)!important}
+
+/* ---------- 入力欄:ガラスにへこませた細長い溝 ---------- */
+html[data-skin=ios]:not(#lg) input[type=text],
+html[data-skin=ios]:not(#lg) input[type=search],
+html[data-skin=ios]:not(#lg) input[type=number],
+html[data-skin=ios]:not(#lg) select{
+  background:light-dark(rgba(255,255,255,.34),rgba(255,255,255,.07))!important;
+  box-shadow:inset 0 1.5px 3px light-dark(rgba(20,30,70,.13),rgba(0,0,0,.4)),inset 0 -.5px 0 var(--lg-hair)!important;
+  border-radius:999px!important;padding-left:14px;padding-right:14px}
+html[data-skin=ios]:not(#lg) select{padding-right:10px}
+html[data-skin=ios]:not(#lg) input[type=text]:focus,
+html[data-skin=ios]:not(#lg) input[type=search]:focus,
+html[data-skin=ios]:not(#lg) input[type=number]:focus{box-shadow:inset 0 1.5px 3px light-dark(rgba(20,30,70,.13),rgba(0,0,0,.4)),0 0 0 3.5px color-mix(in srgb,var(--acc) 42%,transparent)!important}
+
+/* ---------- 曲・プレイリストの行:ガラスの短冊 ---------- */
+html[data-skin=ios]:not(#lg) .list>.it,
+html[data-skin=ios]:not(#lg) .gb>.it,
+html[data-skin=ios]:not(#lg) .sk,
+html[data-skin=ios]:not(#lg) .sks,
+html[data-skin=ios]:not(#lg) .list>.it:nth-child(even),
+html[data-skin=ios]:not(#lg) .gb>.it:nth-child(even),
+html[data-skin=ios]:not(#lg) #skList>.sk:nth-child(even){
+  background:var(--lg-row)!important;border-radius:22px!important;
+  box-shadow:var(--lg-rim-s)!important;
+  margin-bottom:6px;transition:transform .4s var(--lg-ease),background-color .2s,box-shadow .25s}
+html[data-skin=ios]:not(#lg) .list>.it:hover,
+html[data-skin=ios]:not(#lg) .gb>.it:hover{background:var(--lg-rowh)!important}
+html[data-skin=ios]:not(#lg) .list>.it:active,
+html[data-skin=ios]:not(#lg) .gb>.it:active{transform:scale(.985)}
+html[data-skin=ios]:not(#lg) .list>.it.now,
+html[data-skin=ios]:not(#lg) .gb>.it.now,
+html[data-skin=ios]:not(#lg) .sk.now{
+  --ink:light-dark(rgba(0,0,0,.92),#fff);--sub:light-dark(rgba(20,30,70,.7),rgba(255,255,255,.78));
+  color:var(--ink)!important;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 36%,transparent),color-mix(in srgb,var(--acc) 20%,transparent))!important;
+  box-shadow:inset 0 0 0 .8px color-mix(in srgb,var(--acc) 55%,rgba(255,255,255,.6)),inset 0 1.5px .5px -.6px var(--lg-tl),0 8px 22px color-mix(in srgb,var(--acc) 26%,transparent)!important}
+html[data-skin=ios]:not(#lg) .it.now .t,
+html[data-skin=ios]:not(#lg) .it.now .num{color:var(--ink)!important;font-weight:700}
+html[data-skin=ios]:not(#lg) .it.now .t{color:color-mix(in srgb,var(--acc) 75%,var(--ink))!important}
+html[data-skin=ios]:not(#lg) .gh{background:light-dark(rgba(255,255,255,.4),rgba(255,255,255,.08))!important;-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);box-shadow:var(--lg-rim-s)!important;border-radius:20px!important}
+
+/* ---------- 内側のカード(時計・計算パネル・選択バー) ---------- */
+html[data-skin=ios]:not(#lg) .calc,
+html[data-skin=ios]:not(#lg) .clock{background:linear-gradient(160deg,light-dark(rgba(255,255,255,.55),rgba(255,255,255,.10)),light-dark(rgba(255,255,255,.22),rgba(255,255,255,.04)))!important;border-radius:26px!important;box-shadow:var(--lg-rim)!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+html[data-skin=ios]:not(#lg) .clock{border-radius:24px!important}
+html[data-skin=ios]:not(#lg) #selBar{background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 26%,transparent),color-mix(in srgb,var(--acc) 14%,transparent));box-shadow:inset 0 0 0 .6px color-mix(in srgb,var(--acc) 40%,rgba(255,255,255,.6));border-radius:18px}
+
+/* ---------- 再生バー ---------- */
+html[data-skin=ios]:not(#lg) .ctl>button{background:transparent!important;box-shadow:none!important}
+html[data-skin=ios]:not(#lg) .ctl>button:hover{background:var(--lg-row)!important}
+html[data-skin=ios]:not(#lg) .ctl>button:active{transform:scale(.88)!important}
+html[data-skin=ios]:not(#lg) .ctl #bPP{
+  background:linear-gradient(180deg,var(--lg-btn1),var(--lg-btn2))!important;color:var(--ink)!important;
+  box-shadow:var(--lg-rim),0 10px 28px light-dark(rgba(28,44,100,.22),rgba(0,0,0,.5))!important;
+  -webkit-backdrop-filter:none;backdrop-filter:none}
+html[data-skin=ios]:not(#lg) .ctl #bPP:active{transform:scale(.9)!important}
+html[data-skin=ios]:not(#lg) .ctl .on{color:var(--acc)!important;background:color-mix(in srgb,var(--acc) 18%,transparent)!important;box-shadow:inset 0 0 0 .6px color-mix(in srgb,var(--acc) 40%,transparent)!important}
+html[data-skin=ios]:not(#lg) .art{background:linear-gradient(145deg,#0b0f1a,#1a2440)!important;border-radius:20px!important;box-shadow:inset 0 0 0 .6px rgba(255,255,255,.22),inset 0 1.5px .5px -.5px rgba(255,255,255,.55),0 8px 22px color-mix(in srgb,var(--acc) 34%,rgba(0,0,0,.25))!important}
+
+/* ---------- スライダー:細い溝とガラスのつまみ(押すとふくらむ) ---------- */
+html[data-skin=ios]:not(#lg) input[type=range]::-webkit-slider-runnable-track{height:6px!important;border-radius:99px!important;background:linear-gradient(var(--acc),var(--acc)) 0 0/var(--p) 100% no-repeat,light-dark(rgba(110,116,140,.28),rgba(255,255,255,.16))!important;box-shadow:inset 0 1px 2px light-dark(rgba(20,30,70,.22),rgba(0,0,0,.4))}
+html[data-skin=ios]:not(#lg) input[type=range]::-webkit-slider-thumb{
+  width:38px!important;height:26px!important;margin-top:-10px!important;border:0!important;border-radius:99px!important;
+  background:linear-gradient(180deg,rgba(255,255,255,.98),rgba(240,244,255,.82))!important;
+  box-shadow:inset 0 0 0 .6px rgba(255,255,255,.8),inset 0 -2px 4px -1px rgba(60,80,140,.22),0 4px 14px rgba(20,30,70,.3),0 0 0 .5px rgba(0,0,0,.06)!important;
+  transition:transform .35s var(--lg-ease),box-shadow .25s}
+html[data-skin=ios]:not(#lg) input[type=range]:active::-webkit-slider-thumb{transform:scale(1.22,1.12);background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(235,242,255,.6))!important}
+
+/* ---------- スイッチ:押すとつまみが伸びるガラス玉 ---------- */
+html[data-skin=ios]:not(#lg) .sw{background:light-dark(rgba(110,116,140,.32),rgba(255,255,255,.16))!important;box-shadow:inset 0 1px 3px light-dark(rgba(20,30,70,.2),rgba(0,0,0,.45))!important;transition:background-color .3s!important}
+html[data-skin=ios]:not(#lg) .sw i{background:linear-gradient(180deg,#fff,#eef2ff)!important;box-shadow:inset 0 -2px 4px -1px rgba(60,80,140,.2),0 3px 10px rgba(20,30,70,.3)!important;transition:transform .42s var(--lg-ease),width .3s var(--lg-ease)!important}
+html[data-skin=ios]:not(#lg) .sw:active i{width:38px!important}
+html[data-skin=ios]:not(#lg) .sw.on:active i{transform:translateX(14px)!important}
+html[data-skin=ios]:not(#lg) .sw.on{background:light-dark(#34c759,#30d158)!important;box-shadow:inset 0 1px 3px rgba(0,0,0,.18),0 0 18px color-mix(in srgb,#34c759 40%,transparent)!important}
+
+/* ---------- 切替タブ(狭い画面):浮かぶガラスのカプセル ---------- */
+html[data-skin=ios]:not(#lg) .tabs{margin:max(8px,env(safe-area-inset-top)) 12px 6px;padding:4px!important;border-radius:999px;background:linear-gradient(180deg,var(--lg-fill),var(--lg-fill2))!important;-webkit-backdrop-filter:blur(var(--lg-blur)) saturate(var(--lg-sat));backdrop-filter:blur(var(--lg-blur)) saturate(var(--lg-sat));box-shadow:var(--lg-rim),0 10px 30px var(--lg-drop)}
+html[data-skin=ios]:not(#lg) .tabs button.on{background:linear-gradient(180deg,light-dark(rgba(255,255,255,.95),rgba(255,255,255,.3)),light-dark(rgba(255,255,255,.7),rgba(255,255,255,.14)))!important;box-shadow:var(--lg-rim-s),0 3px 10px light-dark(rgba(20,30,70,.18),rgba(0,0,0,.4))!important}
+
+/* ---------- ダイアログ・ポップ・トースト:本物のガラスとして背後を透かす ---------- */
+html[data-skin=ios]:not(#lg) .set,
+html[data-skin=ios]:not(#lg) .tut,
+html[data-skin=ios]:not(#lg) .pop,
+html[data-skin=ios]:not(#lg) .toast{
+  background:linear-gradient(150deg,light-dark(rgba(255,255,255,.72),rgba(34,38,56,.66)),light-dark(rgba(255,255,255,.54),rgba(30,34,50,.54)))!important;
+  -webkit-backdrop-filter:blur(30px) saturate(190%) brightness(1.05);backdrop-filter:blur(30px) saturate(190%) brightness(1.05);
+  border:0!important;
+  box-shadow:var(--lg-rim),0 30px 80px light-dark(rgba(20,30,80,.32),rgba(0,0,0,.6))!important}
+html[data-skin=ios]:not(#lg) .set,
+html[data-skin=ios]:not(#lg) .tut{border-radius:36px!important}
+html[data-skin=ios]:not(#lg) .pop{border-radius:28px!important}
+html[data-skin=ios]:not(#lg) .toast{border-radius:999px!important}
+html[data-skin=ios]:not(#lg) .set-back,
+html[data-skin=ios]:not(#lg) .tut-back{background:light-dark(rgba(20,30,70,.16),rgba(0,0,0,.34))!important}
+html[data-skin=ios]:not(#lg) .set-nav{background:transparent!important;border-right-color:light-dark(rgba(60,70,110,.12),rgba(255,255,255,.08))!important}
+html[data-skin=ios]:not(#lg) .set-nav button.on{background:light-dark(rgba(255,255,255,.78),rgba(255,255,255,.16))!important;color:var(--acc)!important;box-shadow:var(--lg-rim-s)!important}
+html[data-skin=ios]:not(#lg) .set-nav button.on svg.i{color:var(--acc)}
+html[data-skin=ios]:not(#lg) .set-h,
+html[data-skin=ios]:not(#lg) .tut-f{border-color:light-dark(rgba(60,70,110,.12),rgba(255,255,255,.08))!important}
+html[data-skin=ios]:not(#lg) .set-r{background:light-dark(rgba(255,255,255,.4),rgba(255,255,255,.06))!important;box-shadow:var(--lg-rim-s)!important;border-radius:22px!important}
+html[data-skin=ios]:not(#lg) .set-r.end{background:transparent!important;box-shadow:none!important}
+html[data-skin=ios]:not(#lg) .ex-row,
+html[data-skin=ios]:not(#lg) .ex-grid{background:light-dark(rgba(255,255,255,.4),rgba(255,255,255,.07))!important;box-shadow:var(--lg-rim-s)}
+
+/* ---------- 屈折(JSが付ける):端のレンズ効果を邪魔しない微調整 ---------- */
+html[data-skin=ios]:not(#lg) [data-lg-refract]{isolation:isolate}
+
+/* ---------- アクセシビリティ・性能・古いブラウザ ---------- */
+@media (prefers-contrast:more){
+  html[data-skin=ios]:not(#lg){--lg-fill:light-dark(rgba(255,255,255,.78),rgba(18,20,32,.82));--lg-fill2:light-dark(rgba(255,255,255,.7),rgba(18,20,32,.74));--lg-hair:light-dark(rgba(0,0,0,.4),rgba(255,255,255,.5));--lg-row:light-dark(rgba(255,255,255,.9),rgba(255,255,255,.14))}
+}
+@media (prefers-reduced-transparency:reduce){
+  html[data-skin=ios]:not(#lg){--lg-fill:light-dark(rgba(246,248,255,.96),rgba(26,29,44,.96));--lg-fill2:light-dark(rgba(240,244,255,.96),rgba(26,29,44,.96));--lg-row:light-dark(rgba(255,255,255,.9),rgba(255,255,255,.1))}
+  html[data-skin=ios]:not(#lg) main>section,
+html[data-skin=ios]:not(#lg) footer,
+html[data-skin=ios]:not(#lg) #nextBar,
+html[data-skin=ios]:not(#lg) #playWarn,
+html[data-skin=ios]:not(#lg) .set,
+html[data-skin=ios]:not(#lg) .tut,
+html[data-skin=ios]:not(#lg) .pop,
+html[data-skin=ios]:not(#lg) .toast,
+html[data-skin=ios]:not(#lg) .tabs,
+html[data-skin=ios]:not(#lg) .gh{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  html[data-skin=ios]:not(#lg) .set,
+html[data-skin=ios]:not(#lg) .tut,
+html[data-skin=ios]:not(#lg) .pop,
+html[data-skin=ios]:not(#lg) .toast{background:light-dark(#f4f6fc,#242738)!important}
+}
+@media (prefers-reduced-motion:reduce){
+  html[data-skin=ios]:not(#lg) button,
+html[data-skin=ios]:not(#lg) .seg button,
+html[data-skin=ios]:not(#lg) .it,
+html[data-skin=ios]:not(#lg) .sw i,
+html[data-skin=ios]:not(#lg) input[type=range]::-webkit-slider-thumb{transition:none!important}
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  html[data-skin=ios]:not(#lg) main>section,
+html[data-skin=ios]:not(#lg) footer,
+html[data-skin=ios]:not(#lg) #nextBar,
+html[data-skin=ios]:not(#lg) #playWarn,
+html[data-skin=ios]:not(#lg) .tabs{background:light-dark(rgba(244,247,255,.94),rgba(26,29,44,.94))!important}
+  html[data-skin=ios]:not(#lg) .set,
+html[data-skin=ios]:not(#lg) .tut,
+html[data-skin=ios]:not(#lg) .pop,
+html[data-skin=ios]:not(#lg) .toast{background:light-dark(#f4f6fc,#242738)!important}
+}
+@media (max-width:820px){
+  html[data-skin=ios]:not(#lg) main>section{border-radius:28px}
+  html[data-skin=ios]:not(#lg) footer{border-radius:34px}
+}

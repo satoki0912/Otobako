@@ -2,7 +2,7 @@
 'use strict';
 {
 const $ = id => document.getElementById(id);
-const VERSION = '4.5.1';
+const VERSION = '4.6.0';
 
 /* ========== 設定 ========== */
 const DEF = {
@@ -12,7 +12,7 @@ const DEF = {
   pracLock: true, pracConfirm: true, bkAuto: true, bkRemind: 14, updMode: 'ask',
   eqOn: true, eq: [0, 0, 0, 0, 0],
   nextBig: true, speak: false, clock: true, marquee: true,
-  skin: 'win', mode: 'auto', accent: 'blue', fs: 'm', den: 'normal', btn: 'l', libShow: 'both',
+  skin: 'win', glass: 'full', mode: 'auto', accent: 'blue', fs: 'm', den: 'normal', btn: 'l', libShow: 'both',
   keys: null, lang: 'ja'
 };
 const KEY_DEF = {play: 'Space', next: 'Shift+ArrowRight', prev: 'Shift+ArrowLeft', fwd: 'ArrowRight', back: 'ArrowLeft', volUp: 'ArrowUp', volDown: 'ArrowDown', prog: 'KeyF', stop: 'KeyS'};
@@ -96,7 +96,7 @@ const secTxt = g => t('secN', {n: Number.isInteger(g) ? g : g.toFixed(1)});
 
 function applyLook() {
   const h = document.documentElement.dataset;
-  h.skin = S.skin; h.clock = S.clock ? 'on' : 'off'; h.mode = S.mode; h.acc = S.accent; h.fs = S.fs; h.den = S.den; h.btn = S.btn; h.lib = S.libShow;
+  h.skin = S.skin; h.glass = S.glass; h.clock = S.clock ? 'on' : 'off'; h.mode = S.mode; h.acc = S.accent; h.fs = S.fs; h.den = S.den; h.btn = S.btn; h.lib = S.libShow;
   placeStatus();
 }
 function placeStatus() {
@@ -1941,6 +1941,7 @@ const SET = [
   {id: 'prac', icon: 'prac', items: [{k: 'pracLock', type: 'sw'}, {k: 'pracConfirm', type: 'sw'}, {type: 'prac'}]},
   {id: 'display', icon: 'eye', items: [
     {k: 'skin', type: 'seg', opts: ['win', 'ios']},
+    {k: 'glass', type: 'seg', opts: ['full', 'lite']},
     {k: 'mode', type: 'seg', opts: ['auto', 'light', 'dark']},
     {k: 'accent', type: 'color'},
     {k: 'fs', type: 'seg', opts: ['s', 'm', 'l', 'xl']},
@@ -2036,7 +2037,7 @@ function renderSetBody() {
 }
 function setVal(k, v) {
   S[k] = v; saveS();
-  if (['skin', 'mode', 'accent', 'fs', 'den', 'btn', 'libShow', 'clock'].includes(k)) { applyLook(); if (k === 'libShow') document.documentElement.classList.remove('libopen'), placeStatus(); }
+  if (['skin', 'glass', 'mode', 'accent', 'fs', 'den', 'btn', 'libShow', 'clock'].includes(k)) { applyLook(); if (k === 'libShow') document.documentElement.classList.remove('libopen'), placeStatus(); }
   if (k === 'lang') { L = v; applyI18n(); netChip(); setRep(); $('gVal').textContent = secTxt(gap); $('lVal').textContent = limTxt(limit); renderAll(); updateNp(); storage(); renderSettings(); return; }
   if (k === 'eqOn') applyEq();
   if (k === 'trackVol') { applyTrackGain(); renderLib(); }

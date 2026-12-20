@@ -1,12 +1,12 @@
 // おとばこ(Otobaco):オフライン用サービスワーカー
 // ネットにつながっているときは必ず最新のファイルを取りに行き、つながらないときだけ保存しておいた版を使う
 // 版を上げるときは、この VERSION と app.js の VERSION と index.html の otobaco-ver と i18n.js の OTOBACO_I18N_VER を同じ値にする
-const VERSION = '4.5.1';
+const VERSION = '4.6.0';
 const CACHE = 'otobaco-' + VERSION;
 // 変換部品(大きいので別の入れ物に入れ、版を上げても消さない)
 const FF_CACHE = 'otobako-ff';
 const FF_RE = /\/(ffworker\.js|ffmpeg-\d\.wasm)$/;
-const FILES = ['./', './index.html', './app.js', './i18n.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './otobako-link.js', './code.html', './otobaco-optical.js'];
+const FILES = ['./', './index.html', './app.js', './i18n.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './otobako-link.js', './code.html', './otobaco-optical.js', './liquid-glass.css', './liquid-glass.js'];
 
 self.addEventListener('install', e => {
   // cache:'reload' で、ブラウザに残っている古いファイルを使わず、サーバーから取り直す。1つでも取れなければ全体をやり直す(版が混ざらない)
